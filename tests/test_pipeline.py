@@ -101,15 +101,15 @@ def test_fetch_with_retry_gives_up(monkeypatch):
 
 
 def test_home_k_zero_keeps_home_advantage_fixed():
-    m = EloModel()
+    m = EloModel(home_k=0)
     m.update("A", "B", 90, 110)
-    assert m.home_adv == 100.0
+    assert m.home_adv == 60.0
 
 
 def test_learned_home_advantage_tracks_a_vanishing_home_edge():
     # Two normal seasons, then two "bubble" seasons with no home edge at all.
     games = simulate_seasons(seasons=4, home_edge=[3, 3, 0, 0], seed=2)
-    fixed, _ = run_elo(games, EloModel(home_adv=80))
+    fixed, _ = run_elo(games, EloModel(home_adv=80, home_k=0))
     learned, model = run_elo(games, EloModel(home_adv=80, home_k=0.5))
     assert model.home_adv < 40  # it noticed home teams stopped over-performing
     bubble = fixed["season"].isin(["2017-18", "2018-19"])
@@ -139,7 +139,7 @@ def test_elo_with_b2b_penalty_beats_ignoring_fatigue():
     games = simulate_seasons(seasons=4, b2b_penalty=3, seed=6)  # ~85 Elo points
     tired = add_rest_days(games)
     tired = tired["home_b2b"] != tired["away_b2b"]
-    plain, _ = run_elo(games, EloModel(home_adv=80))
+    plain, _ = run_elo(games, EloModel(home_adv=80, b2b_penalty=0))
     aware, _ = run_elo(games, EloModel(home_adv=80, b2b_penalty=80))
     later = plain["season"] != "2015-16"
     assert summarize(aware[later & tired])["log_loss"] < summarize(plain[later & tired])["log_loss"]

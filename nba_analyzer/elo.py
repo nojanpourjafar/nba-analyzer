@@ -27,12 +27,13 @@ ELO_PER_POINT = 28.0  # FiveThirtyEight's conversion: 28 Elo points ~ 1 point of
 
 @dataclass
 class EloModel:
-    k: float = 20.0
-    home_adv: float = 100.0
+    # Defaults are the settings walk-forward tuning chose on NBA seasons 2015-16 to 2024-25.
+    k: float = 15.0
+    home_adv: float = 60.0
     mean: float = 1505.0
-    carryover: float = 0.75  # fraction of a rating kept going into a new season
-    home_k: float = 0.0  # learning rate for home_adv; 0 keeps it fixed
-    b2b_penalty: float = 0.0  # Elo points subtracted from a team playing a back-to-back
+    carryover: float = 0.65  # fraction of a rating kept going into a new season
+    home_k: float = 0.5  # learning rate for home_adv; 0 keeps it fixed
+    b2b_penalty: float = 50.0  # Elo points subtracted from a team playing a back-to-back
     travel_penalty: float = 0.0  # Elo points per 1,000 miles flown more than the opponent
     ratings: dict[str, float] = field(default_factory=dict)
 

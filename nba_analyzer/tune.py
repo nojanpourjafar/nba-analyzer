@@ -15,13 +15,15 @@ from nba_analyzer.elo import EloModel, run_elo
 from nba_analyzer.evaluate import summarize
 from nba_analyzer.features import add_rest_days, add_travel
 
+# Centred on what walk-forward tuning chose on NBA seasons 2015-16 to 2024-25, and widened
+# where those choices sat at the edge of the previous grid. travel_penalty is left out because
+# real data never picked it; pass a grid with it to search it anyway.
 DEFAULT_GRID: dict[str, list[float]] = {
-    "k": [10, 15, 20, 25],
-    "home_adv": [60, 80, 100, 120],
-    "carryover": [0.65, 0.8, 1.0],
+    "k": [10, 15, 20],
+    "home_adv": [20, 40, 60, 80],
+    "carryover": [0.5, 0.65, 0.8],
     "home_k": [0.0, 0.5, 1.0],  # 0 = fixed home advantage
-    "b2b_penalty": [0, 50],  # Elo points; roughly 28 Elo per point of margin
-    "travel_penalty": [0, 20],  # Elo points per 1,000 extra miles flown
+    "b2b_penalty": [0, 50, 100],  # Elo points; roughly 28 Elo per point of margin
 }
 
 
