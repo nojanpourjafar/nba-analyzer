@@ -15,7 +15,7 @@ _TEAMS = [
     ("ATL", "Atlanta", "Hawks", []),
     ("BOS", "Boston", "Celtics", []),
     ("BKN", "Brooklyn", "Nets", ["BRK", "BKLYN"]),
-    ("CHA", "Charlotte", "Hornets", ["CHO", "CHH"]),
+    ("CHA", "Charlotte", "Hornets", ["CHO", "CHH", "Charlotte Bobcats", "Bobcats"]),
     ("CHI", "Chicago", "Bulls", []),
     ("CLE", "Cleveland", "Cavaliers", ["Cavs"]),
     ("DAL", "Dallas", "Mavericks", ["Mavs"]),

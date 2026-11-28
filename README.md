@@ -21,6 +21,7 @@ python scripts/fetch.py --start 2015 --end 2024   # pulls 2015-16 .. 2024-25 int
 python scripts/tune.py --burn-in 1 --test 2       # pick all Elo settings on early seasons, test on later ones
 python scripts/walk_forward.py                    # re-tune before every season on past seasons only, score it
 python scripts/backtest.py --burn-in 1            # Elo backtest + calibration table
+python scripts/import_odds.py --start 2015 --end 2024  # historical moneylines -> data/odds.csv
 python scripts/backtest.py --odds data/odds.csv   # ... plus model vs market on games with odds
 python scripts/backtest.py --home-k 0.5           # learn home advantage as seasons go (0 = fixed)
 python scripts/backtest.py --b2b-penalty 30       # teams on a back-to-back count as 30 Elo weaker
@@ -31,6 +32,16 @@ The odds file needs the columns `date, home, away, home_ml, away_ml`. The last t
 moneyline odds, and team names can be written any common
 way ("Golden State Warriors", "GS", "GSW"). The market's probabilities have
 the bookmaker's margin removed before they're scored.
+
+`import_odds.py` builds that file from `OddsData.sqlite` in the public
+[kyleskom/NBA-Machine-Learning-Sports-Betting](https://github.com/kyleskom/NBA-Machine-Learning-Sports-Betting)
+project (downloaded into `data/` on first run, never committed). That project has no license file,
+so treat the data as for personal research only.
+
+First result (2016-17 to 2024-25, 10,737 games): the market's fair probabilities beat the Elo model
+(log loss 0.601 vs 0.622, accuracy 67.5% vs 64.8%), and a blend fitted season by season on past
+seasons puts essentially all its weight on the market. Everything Elo knows is already in the
+price; beating it needs information Elo doesn't have, such as injuries and lineups.
 
 No network? `python scripts/tune.py --simulate` runs the whole tuning loop on simulated seasons.
 
@@ -63,6 +74,7 @@ calibration table went from favouring home teams by 5-8 points to within about 2
 | `nba_analyzer/elo.py` | Elo model: home-court advantage (fixed or learned), back-to-back and travel penalties, margin-of-victory multiplier, season regression |
 | `nba_analyzer/evaluate.py` | Accuracy, Brier score, log loss, calibration table vs a naive baseline |
 | `nba_analyzer/features.py` | Pre-game features: rest days, back-to-backs and travel miles for each team |
+| `nba_analyzer/odds_import.py` | Read historical moneylines from the public OddsData.sqlite file |
 | `nba_analyzer/market.py` | Betting odds to probabilities, with the bookmaker margin removed |
 | `nba_analyzer/teams.py` | Team-name aliases for odds sources, plus each team's arena location |
 | `nba_analyzer/tune.py` | Grid search over Elo parameters (including whether to learn home advantage), train/test split by season |
