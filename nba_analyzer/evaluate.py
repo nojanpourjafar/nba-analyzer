@@ -87,3 +87,46 @@ def margin_errors(results: pd.DataFrame) -> dict[str, float]:
         "margin_rmse": float(np.sqrt(np.mean((pred - actual) ** 2))),
         "baseline_margin_mae": float(np.mean(np.abs(base - actual))),
     }
+
+
+SPREAD_BREAKEVEN = 110 / 210  # win rate needed to break even on standard -110 spread bets
+
+
+def against_the_spread(results: pd.DataFrame, edges=(0, 2, 4)) -> pd.DataFrame:
+    """Compare the model's spread with the market's, and simulate betting where they disagree.
+
+    Needs spread (model), market_spread and the final score. For each edge, a bet is placed on
+    every game where the model's expected margin differs from the market's by at least that
+    many points, on the side the model prefers. A margin exactly on the line is a push (no
+    bet). At standard -110 prices a bettor needs to win 52.4% of bets to break even.
+    """
+    d = results.dropna(subset=["market_spread"])
+    if d.empty:
+        raise ValueError("No games have a market spread to compare against")
+    margin = d["home_pts"] - d["away_pts"]
+    gap = d["spread"] - d["market_spread"]  # > 0: model likes home more than the market does
+    rows = []
+    for edge in edges:
+        bet = (gap.abs() >= edge) & (gap != 0) & (margin != d["market_spread"])
+        home_covers = margin > d["market_spread"]
+        won = (home_covers == (gap > 0))[bet]
+        rows.append(
+            {
+                "edge": edge,
+                "bets": int(bet.sum()),
+                "won": int(won.sum()),
+                "win_rate": float(won.mean()) if len(won) else float("nan"),
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def spread_errors(results: pd.DataFrame) -> dict[str, float]:
+    """Mean absolute miss (points) of the model's and the market's spreads on the same games."""
+    d = results.dropna(subset=["market_spread"])
+    margin = d["home_pts"] - d["away_pts"]
+    return {
+        "games": len(d),
+        "model_mae": float((d["spread"] - margin).abs().mean()),
+        "market_mae": float((d["market_spread"] - margin).abs().mean()),
+    }

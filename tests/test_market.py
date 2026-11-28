@@ -93,3 +93,19 @@ def test_attach_market_rejects_duplicate_prices():
     )
     with pytest.raises(ValueError, match="share a date"):
         attach_market(_games(), odds)
+
+
+def test_attach_market_carries_the_spread_when_present():
+    odds = pd.DataFrame(
+        {
+            "date": pd.to_datetime(["2024-01-01"]),
+            "home": ["BOS"],
+            "away": ["NYK"],
+            "home_ml": [-200],
+            "away_ml": [170],
+            "home_spread": [5.5],
+        }
+    )
+    out = attach_market(_games(), odds)
+    assert out.loc[0, "market_spread"] == 5.5
+    assert np.isnan(out.loc[1, "market_spread"])

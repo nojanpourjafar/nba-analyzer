@@ -2,7 +2,15 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from nba_analyzer.evaluate import accuracy, brier, calibration_table, compare_to_market, log_loss
+from nba_analyzer.evaluate import (
+    accuracy,
+    against_the_spread,
+    brier,
+    calibration_table,
+    compare_to_market,
+    log_loss,
+    spread_errors,
+)
 
 
 def test_coin_flip_reference_scores():
@@ -53,3 +61,32 @@ def test_compare_to_market_needs_prices():
     results = pd.DataFrame({"p_home": [0.6], "p_market": [np.nan], "home_win": [1]})
     with pytest.raises(ValueError):
         compare_to_market(results)
+
+
+def test_against_the_spread_counts_wins_losses_and_pushes():
+    results = pd.DataFrame(
+        {
+            "spread": [8.0, 1.0, 5.0, 3.0, 2.0],  # model's expected home margin
+            "market_spread": [5.0, 4.0, 5.0, 2.5, 6.0],
+            "home_pts": [110, 100, 104, 100, 106],
+            "away_pts": [100, 103, 100, 99, 100],  # margins 10, -3, 4, 1, 6
+        }
+    )
+    t = against_the_spread(results, edges=(0, 3)).set_index("edge")
+    # gap +3: home, covers (10 > 5) -> won. gap -3: away, home -3 < 4 -> won.
+    # gap 0: no bet. gap +0.5: home, 1 < 2.5 -> lost. gap -4: margin 6 == line -> push, no bet.
+    assert (t.loc[0, "bets"], t.loc[0, "won"]) == (3, 2)
+    assert (t.loc[3, "bets"], t.loc[3, "won"]) == (2, 2)
+
+
+def test_spread_errors():
+    results = pd.DataFrame(
+        {
+            "spread": [4.0, -2.0],
+            "market_spread": [3.0, np.nan],
+            "home_pts": [110, 100],
+            "away_pts": [100, 104],
+        }
+    )
+    e = spread_errors(results)
+    assert e == {"games": 1, "model_mae": 6.0, "market_mae": 7.0}

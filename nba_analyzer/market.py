@@ -45,19 +45,22 @@ def vig(p_home_raw, p_away_raw):
 
 
 ODDS_COLUMNS = ["date", "home", "away", "home_ml", "away_ml"]
+OPTIONAL_ODDS_COLUMNS = ["home_spread"]  # expected home margin; positive = home favoured
 
 
 def load_odds(path) -> pd.DataFrame:
     """Read an odds CSV with columns date, home, away, home_ml, away_ml (American odds).
 
-    Team names may be written any common way ("Golden State Warriors", "GS", ...); they are
-    converted to the abbreviations data/games.csv uses.
+    An optional home_spread column (the point spread as an expected home margin, positive when
+    the home team is favoured) is kept if present. Team names may be written any common way
+    ("Golden State Warriors", "GS", ...); they are converted to the abbreviations
+    data/games.csv uses.
     """
     odds = pd.read_csv(path, parse_dates=["date"])
     missing = set(ODDS_COLUMNS) - set(odds.columns)
     if missing:
         raise ValueError(f"Odds file is missing columns: {sorted(missing)}")
-    odds = odds[ODDS_COLUMNS].copy()
+    odds = odds[ODDS_COLUMNS + [c for c in OPTIONAL_ODDS_COLUMNS if c in odds.columns]].copy()
     odds["home"] = normalize_teams(odds["home"])
     odds["away"] = normalize_teams(odds["away"])
     return odds
@@ -66,7 +69,8 @@ def load_odds(path) -> pd.DataFrame:
 def attach_market(games: pd.DataFrame, odds: pd.DataFrame) -> pd.DataFrame:
     """Add the market's margin-free home win probability to each game, matched on date + teams.
 
-    Adds `p_market` (NaN where no odds were found) and `vig`. Raises if the odds contain
+    Adds `p_market` (NaN where no odds were found) and `vig`, plus `market_spread` when the
+    odds have a home_spread column. Raises if the odds contain
     duplicate rows for one game, since there'd be no way to tell which price to trust.
     """
     keys = ["date", "home", "away"]
@@ -76,4 +80,6 @@ def attach_market(games: pd.DataFrame, odds: pd.DataFrame) -> pd.DataFrame:
     raw_h = american_to_prob(odds["home_ml"])
     raw_a = american_to_prob(odds["away_ml"])
     priced = odds[keys].assign(p_market=fair_probs(raw_h, raw_a)[0], vig=vig(raw_h, raw_a))
+    if "home_spread" in odds.columns:
+        priced["market_spread"] = odds["home_spread"].to_numpy()
     return games.merge(priced, on=keys, how="left", validate="one_to_one")

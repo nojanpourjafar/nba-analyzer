@@ -10,7 +10,15 @@ import argparse
 import pandas as pd
 
 from nba_analyzer.elo import EloModel, run_elo
-from nba_analyzer.evaluate import calibration_table, compare_to_market, margin_errors, summarize
+from nba_analyzer.evaluate import (
+    SPREAD_BREAKEVEN,
+    against_the_spread,
+    calibration_table,
+    compare_to_market,
+    margin_errors,
+    spread_errors,
+    summarize,
+)
 from nba_analyzer.market import attach_market, load_odds
 
 
@@ -62,6 +70,16 @@ def main() -> None:
         print(f"\nModel vs market ({priced} of {len(scored)} scored games have odds):")
         if priced:
             print(compare_to_market(scored).to_string(float_format="%.4f"))
+        if "market_spread" in scored and scored["market_spread"].notna().any():
+            e = spread_errors(scored)
+            print(
+                f"\nPoint spread vs actual margin ({e['games']} games): model misses by "
+                f"{e['model_mae']:.2f} points, market by {e['market_mae']:.2f}"
+            )
+            print(f"Betting the model's side against the line (break-even {SPREAD_BREAKEVEN:.1%}):")
+            ats = against_the_spread(scored)
+            for r in ats.itertuples():
+                print(f"  disagree by >= {r.edge} pts: {r.won}/{r.bets} won ({r.win_rate:.1%})")
     if args.home_k:
         print(f"\nLearned home advantage now: {model.home_adv:.0f} Elo points (started at {args.home_adv:g})")
     print("\nTop 5 current ratings:")

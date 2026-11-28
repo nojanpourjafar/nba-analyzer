@@ -43,6 +43,12 @@ First result (2016-17 to 2024-25, 10,737 games): the market's fair probabilities
 seasons puts essentially all its weight on the market. Everything Elo knows is already in the
 price; beating it needs information Elo doesn't have, such as injuries and lineups.
 
+Point spreads say the same: the market's spread misses the final margin by 10.2 points on average,
+the model's by 10.6, and betting the model's side against the spread wins 50.0% of the time
+(51.3% when it disagrees with the line by 4+ points), short of the 52.4% needed to break even
+at standard -110 prices. (The source stores spreads unsigned up to 2021-22; the importer takes
+the sign from the moneyline.)
+
 No network? `python scripts/tune.py --simulate` runs the whole tuning loop on simulated seasons.
 
 `fetch.py` calls stats.nba.com through `nba_api`. The site throttles rapid requests, so each season is
