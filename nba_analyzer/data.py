@@ -98,6 +98,7 @@ def season_label(start_year: int) -> str:
     return f"{start_year}-{str(start_year + 1)[-2:]}"
 
 
+BOX_COLUMNS = ["fga", "fta", "fg3m", "oreb", "dreb", "ast", "stl", "blk", "tov", "pf"]
 PLAYER_COLUMNS = ["game_id", "season", "date", "team", "player_id", "player", "minutes", "plus_minus", "pts"]
 
 
@@ -140,6 +141,9 @@ def to_player_games(raw: pd.DataFrame, season: str) -> pd.DataFrame:
             "pts": pd.to_numeric(raw["PTS"], errors="coerce").fillna(0).astype(int),
         }
     )
+    for col in BOX_COLUMNS:  # box-score stats, for player ratings (both sources provide them)
+        if col.upper() in raw:
+            out[col] = pd.to_numeric(raw[col.upper()], errors="coerce").fillna(0).astype(int).to_numpy()
     out = out[out["minutes"] > 0]
     order = ["date", "game_id", "team", "minutes"]
     return out.sort_values(order, ascending=[True, True, True, False]).reset_index(drop=True)

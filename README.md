@@ -18,6 +18,7 @@ ruff check . && ruff format --check .
 
 ```bash
 python scripts/fetch_sdv.py --start 2015 --end 2026 # games, player logs, injury reports (recommended)
+python scripts/evaluate.py --odds data/odds.csv    # full model, season by season, vs Elo and the market
 python scripts/fetch.py --start 2015 --end 2024   # pulls 2015-16 .. 2024-25 into data/games.csv
 python scripts/fetch_players.py --start 2015 --end 2024  # every player's minutes per game -> data/player_games.csv
 python scripts/availability_check.py --odds data/odds.csv # do missing players explain Elo's / the market's misses?
@@ -68,7 +69,8 @@ anything to the market price.
 | Is the model well calibrated? | Yes: within about 2 points in every probability bucket |
 | Does tuning help, out of sample? | Yes: 7 of 7 seasons, with and without player data |
 | Do rest, home court and missing players matter? | Yes: back-to-back ~1.8 pts, missing starter ~2 pts vs Elo |
-| Does the model beat the market? | No: log loss 0.622 vs 0.601 |
+| Does the model beat the market? | No: log loss 0.622 vs 0.601 (Elo only) |
+| Do player ratings + pre-game injury reports help? | Yes: on 7,035 games (2019-20 to 2024-25) log loss 0.626 -> 0.615 and accuracy 64.6% -> 66.1%, closing about 45% of the gap to the market (0.602, 67.6%) |
 | Does model + market beat the market? | No: a blend fitted on past seasons wins 2-3 of 7 seasons, average gain -0.0003 |
 | Does missing-player info beat the spread? | No: 51.4% / 52.0% / 53.5% at gaps of 20 / 30 / 45+ minutes vs 52.4% break-even; the best is +0.9 standard errors, within chance |
 
@@ -115,6 +117,8 @@ calibration table went from favouring home teams by 5-8 points to within about 2
 | `nba_analyzer/odds_import.py` | Read historical moneylines from the public OddsData.sqlite file |
 | `nba_analyzer/market.py` | Betting odds to probabilities, with the bookmaker margin removed |
 | `nba_analyzer/teams.py` | Team-name aliases for odds sources, plus each team's arena location |
+| `nba_analyzer/players.py` | Player ratings from box scores (weights fitted on 2015-18 only), using past games only |
+| `nba_analyzer/model.py` | Full model: Elo + lineup strength from player ratings and pre-game injury reports, re-fitted each season |
 | `nba_analyzer/tune.py` | Grid search over Elo parameters (including whether to learn home advantage), train/test split by season |
 | `nba_analyzer/simulate.py` | Simulated seasons with known team strengths, for tests and offline demos |
 | `scripts/` | Command-line entry points |
