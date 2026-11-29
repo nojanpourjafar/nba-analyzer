@@ -71,3 +71,42 @@ def add_travel(games: pd.DataFrame) -> pd.DataFrame:
     out["home_travel"] = out["game_id"].map(miles["home"]).astype(int)
     out["away_travel"] = out["game_id"].map(miles["away"]).astype(int)
     return out
+
+
+def add_availability(games: pd.DataFrame, player_games: pd.DataFrame, window: int = 10) -> pd.DataFrame:
+    """Add home_missing / away_missing: rotation minutes a team is without in this game.
+
+    A player's expected minutes are his average over the team's previous `window` games this
+    season (counting games he sat out as 0), using only earlier games. A team's missing minutes
+    for a game are the expected minutes of every player who doesn't appear in it: a star who
+    averages 36 and sits out adds about 36. Expectations reset each season.
+
+    Caveat: "doesn't appear" uses the box score, which is mostly known before tip-off from
+    injury reports, but late scratches are not, so this is slightly optimistic as a pre-game
+    feature. Games without player data get NaN.
+    """
+    pg = player_games.assign(game_id=player_games["game_id"].astype(str))
+    rows = []
+    for (_season, _team), team_pg in pg.groupby(["season", "team"], sort=False):
+        mins = team_pg.pivot_table(
+            index=["date", "game_id"], columns="player_id", values="minutes", aggfunc="sum"
+        )
+        mins = mins.sort_index().fillna(0.0)
+        expected = mins.rolling(window, min_periods=1).mean().shift(1)  # past games only
+        missing = (expected * (mins == 0)).sum(axis=1)  # min_count default: first game -> 0
+        rows.append(
+            pd.DataFrame(
+                {
+                    "game_id": mins.index.get_level_values("game_id"),
+                    "team": _team,
+                    "missing": missing.to_numpy(),
+                }
+            )
+        )
+    lookup = pd.concat(rows).set_index(["game_id", "team"])["missing"]
+
+    out = games.copy()
+    gid = out["game_id"].astype(str)
+    out["home_missing"] = pd.MultiIndex.from_arrays([gid, out["home"]]).map(lookup.get).astype(float)
+    out["away_missing"] = pd.MultiIndex.from_arrays([gid, out["away"]]).map(lookup.get).astype(float)
+    return out

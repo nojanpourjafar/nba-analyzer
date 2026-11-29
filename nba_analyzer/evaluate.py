@@ -130,3 +130,42 @@ def spread_errors(results: pd.DataFrame) -> dict[str, float]:
         "model_mae": float((d["spread"] - margin).abs().mean()),
         "market_mae": float((d["market_spread"] - margin).abs().mean()),
     }
+
+
+def availability_effect(results: pd.DataFrame, spread_col: str = "spread") -> dict:
+    """How much missing players explain what a spread got wrong.
+
+    Regresses the spread's miss (actual home margin minus `spread_col`) on the missing-minutes
+    gap (home_missing - away_missing). A clearly negative slope means teams missing more
+    minutes do worse than that spread expected, i.e. the spread ignores who is out.
+    Returns the slope in points per missing minute and per 36 missing minutes (about one
+    starter), its standard error, and the average miss by size of the gap.
+    """
+    d = results.dropna(subset=["home_missing", "away_missing", spread_col])
+    gap = (d["home_missing"] - d["away_missing"]).to_numpy(dtype=float)
+    miss = (d["home_pts"] - d["away_pts"] - d[spread_col]).to_numpy(dtype=float)
+    gap_c = gap - gap.mean()
+    slope = float(gap_c @ (miss - miss.mean()) / (gap_c @ gap_c))
+    resid = miss - miss.mean() - slope * gap_c
+    se = float(np.sqrt(resid @ resid / (len(d) - 2) / (gap_c @ gap_c)))
+    bins = [-np.inf, -30, -10, 10, 30, np.inf]
+    labels = [
+        "away missing 30+ more",
+        "away 10-30 more",
+        "within 10",
+        "home 10-30 more",
+        "home missing 30+ more",
+    ]
+    table = (
+        pd.DataFrame({"gap": pd.cut(gap, bins, labels=labels), "miss": miss})
+        .groupby("gap", observed=False)["miss"]
+        .agg(games="size", avg_miss="mean")
+        .round(2)
+    )
+    return {
+        "games": len(d),
+        "slope": slope,
+        "per_starter": 36 * slope,
+        "se_per_starter": 36 * se,
+        "table": table,
+    }

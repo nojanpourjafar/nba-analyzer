@@ -1,3 +1,4 @@
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -90,3 +91,47 @@ def test_travel_follows_each_teams_trip():
 def test_travel_rejects_unknown_teams():
     with pytest.raises(ValueError, match="SEA"):
         add_travel(_games([("1", "2023-24", "2024-01-01", "SEA", "BOS")]))
+
+
+def _pg(rows):
+    return pd.DataFrame(rows, columns=["game_id", "season", "date", "team", "player_id", "minutes"]).assign(
+        date=lambda d: pd.to_datetime(d["date"])
+    )
+
+
+def test_missing_minutes_count_who_sat_out():
+    from nba_analyzer.features import add_availability
+
+    season = "2023-24"
+    days = ["2024-01-01", "2024-01-03", "2024-01-05", "2024-01-07"]
+    rows = []
+    for g, day in enumerate(days, start=1):
+        rows.append((str(g), season, day, "BOS", 2, 12.0))  # bench player, every game
+        if g != 2 and g != 4:
+            rows.append((str(g), season, day, "BOS", 1, 36.0))  # star sits games 2 and 4
+        rows.append((str(g), season, day, "NYK", 3, 30.0))
+    schedule = [(str(g), season, d, "BOS", "NYK") for g, d in enumerate(days, start=1)]
+    games = _games([*schedule, ("9", season, "2024-01-09", "BOS", "NYK")])
+    out = add_availability(games, _pg(rows))
+    # game 1: no history. game 2: star expected 36, sits. game 3: he plays.
+    # game 4: expected (36 + 0 + 36) / 3 = 24, sits. game 9: no player data at all.
+    assert out["home_missing"].tolist()[:4] == [0.0, 36.0, 0.0, 24.0]
+    assert out["away_missing"].tolist()[:4] == [0.0, 0.0, 0.0, 0.0]
+    assert np.isnan(out.loc[4, "home_missing"])
+
+
+def test_missing_minutes_reset_each_season():
+    from nba_analyzer.features import add_availability
+
+    rows = [
+        ("1", "2022-23", "2023-04-01", "BOS", 1, 36.0),
+        ("2", "2023-24", "2023-10-25", "BOS", 2, 30.0),  # star gone over the summer
+    ]
+    games = _games(
+        [
+            ("1", "2022-23", "2023-04-01", "BOS", "NYK"),
+            ("2", "2023-24", "2023-10-25", "BOS", "NYK"),
+        ]
+    )
+    out = add_availability(games, _pg(rows))
+    assert out["home_missing"].tolist() == [0.0, 0.0]  # not counted as missing in the new season

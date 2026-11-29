@@ -90,3 +90,29 @@ def test_spread_errors():
     )
     e = spread_errors(results)
     assert e == {"games": 1, "model_mae": 6.0, "market_mae": 7.0}
+
+
+def test_availability_effect_recovers_a_known_slope():
+    from nba_analyzer.evaluate import availability_effect
+
+    rng = np.random.default_rng(0)
+    n = 20000
+    home_missing = rng.exponential(15, n)
+    away_missing = rng.exponential(15, n)
+    spread = rng.normal(2, 6, n)
+    # Each missing minute costs 0.1 points that the spread doesn't know about.
+    margin = np.round(spread - 0.1 * (home_missing - away_missing) + rng.normal(0, 12, n))
+    results = pd.DataFrame(
+        {
+            "spread": spread,
+            "home_missing": home_missing,
+            "away_missing": away_missing,
+            "home_pts": 100 + np.maximum(margin, 0),
+            "away_pts": 100 + np.maximum(-margin, 0),
+        }
+    )
+    e = availability_effect(results)
+    assert e["slope"] == pytest.approx(-0.1, abs=0.02)
+    assert e["per_starter"] == pytest.approx(-3.6, abs=0.7)
+    t = e["table"]
+    assert t.loc["home missing 30+ more", "avg_miss"] < 0 < t.loc["away missing 30+ more", "avg_miss"]
