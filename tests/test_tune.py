@@ -76,3 +76,12 @@ def test_walk_forward_tunes_each_season_on_its_past_only():
 def test_walk_forward_needs_enough_seasons():
     with pytest.raises(ValueError):
         walk_forward(simulate_seasons(seasons=3), burn_in=1, min_train=2)
+
+
+def test_grid_adds_missing_penalty_only_with_player_data():
+    from nba_analyzer.tune import DEFAULT_GRID, grid_for
+
+    games = simulate_seasons(seasons=1)
+    assert grid_for(games) is DEFAULT_GRID
+    with_players = games.assign(home_missing=0.0, away_missing=0.0)
+    assert grid_for(with_players)["missing_penalty"] == [0, 1, 2, 3]

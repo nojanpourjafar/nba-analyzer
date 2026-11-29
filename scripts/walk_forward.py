@@ -8,16 +8,15 @@ This is the most honest test of the tuning: it is exactly what you could have do
 
 import argparse
 
-import pandas as pd
-
 from nba_analyzer.simulate import demo_seasons
-from nba_analyzer.tune import walk_forward
+from nba_analyzer.tune import grid_for, load_games, walk_forward
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--games", default="data/games.csv")
     ap.add_argument("--simulate", action="store_true", help="use simulated seasons instead of --games")
+    ap.add_argument("--players", help="data/player_games.csv: also tune the missing-players penalty")
     ap.add_argument("--burn-in", type=int, default=1, help="warm-up seasons, never scored or tuned on")
     ap.add_argument("--min-train", type=int, default=2, help="seasons of history before the first test")
     ap.add_argument("--metric", choices=["log_loss", "brier"], default="log_loss")
@@ -25,8 +24,10 @@ def main() -> None:
 
     if args.simulate:
         games = demo_seasons()
+        grid = grid_for(games)
     else:
-        games = pd.read_csv(args.games, parse_dates=["date"], dtype={"game_id": str})
+        games = load_games(args.games, args.players)
+    grid = grid_for(games)
 
     seasons = sorted(games["season"].unique())
     targets = max(len(seasons) - args.burn_in - args.min_train, 0)
@@ -39,7 +40,7 @@ def main() -> None:
             print("    (defaults did better this season)", flush=True)
 
     table = walk_forward(
-        games, burn_in=args.burn_in, min_train=args.min_train, metric=args.metric, progress=report
+        games, grid=grid, burn_in=args.burn_in, min_train=args.min_train, metric=args.metric, progress=report
     )
     print()
     table["gain"] = table["default"] - table["tuned"]

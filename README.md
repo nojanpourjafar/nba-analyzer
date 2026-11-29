@@ -20,6 +20,7 @@ ruff check . && ruff format --check .
 python scripts/fetch.py --start 2015 --end 2024   # pulls 2015-16 .. 2024-25 into data/games.csv
 python scripts/fetch_players.py --start 2015 --end 2024  # every player's minutes per game -> data/player_games.csv
 python scripts/availability_check.py --odds data/odds.csv # do missing players explain Elo's / the market's misses?
+python scripts/walk_forward.py --players data/player_games.csv  # also tune a penalty for missing players
 python scripts/tune.py --burn-in 1 --test 2       # pick all Elo settings on early seasons, test on later ones
 python scripts/walk_forward.py                    # re-tune before every season on past seasons only, score it
 python scripts/backtest.py --burn-in 1            # Elo backtest + calibration table
@@ -79,7 +80,7 @@ calibration table went from favouring home teams by 5-8 points to within about 2
 | File | Purpose |
 |---|---|
 | `nba_analyzer/data.py` | Fetch seasons (games and player game logs), collapse two team rows into one row per game |
-| `nba_analyzer/elo.py` | Elo model: home-court advantage (fixed or learned), back-to-back and travel penalties, margin-of-victory multiplier, season regression |
+| `nba_analyzer/elo.py` | Elo model: home-court advantage (fixed or learned), back-to-back, travel and missing-player penalties, margin-of-victory multiplier, season regression |
 | `nba_analyzer/evaluate.py` | Accuracy, Brier score, log loss, calibration table vs a naive baseline |
 | `nba_analyzer/features.py` | Pre-game features: rest days, back-to-backs, travel miles, and rotation minutes missing for each team |
 | `nba_analyzer/odds_import.py` | Read historical moneylines from the public OddsData.sqlite file |

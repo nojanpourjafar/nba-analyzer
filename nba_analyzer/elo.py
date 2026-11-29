@@ -10,6 +10,8 @@
   that many Elo points weaker for the game. Ratings themselves are not changed by it.
 - Optionally (travel_penalty > 0), each 1,000 miles a team flew more than its opponent since
   their previous games costs it that many Elo points for the game.
+- Optionally (missing_penalty > 0), each expected rotation minute a team is without (see
+  features.add_availability, which needs player game logs) costs it that many Elo points.
 """
 
 from __future__ import annotations
@@ -21,7 +23,7 @@ import pandas as pd
 
 from nba_analyzer.features import add_rest_days, add_travel
 
-CONTEXT_COLUMNS = ["home_b2b", "away_b2b", "home_travel", "away_travel"]
+CONTEXT_COLUMNS = ["home_b2b", "away_b2b", "home_travel", "away_travel", "home_missing", "away_missing"]
 ELO_PER_POINT = 28.0  # FiveThirtyEight's conversion: 28 Elo points ~ 1 point of margin
 
 
@@ -35,15 +37,19 @@ class EloModel:
     home_k: float = 0.5  # learning rate for home_adv; 0 keeps it fixed
     b2b_penalty: float = 50.0  # Elo points subtracted from a team playing a back-to-back
     travel_penalty: float = 0.0  # Elo points per 1,000 miles flown more than the opponent
+    missing_penalty: float = 0.0  # Elo points per expected rotation minute a team is without
     ratings: dict[str, float] = field(default_factory=dict)
 
     def rating(self, team: str) -> float:
         return self.ratings.get(team, self.mean)
 
-    def _fatigue(self, home_b2b=0, away_b2b=0, home_travel=0, away_travel=0) -> float:
-        """Elo points the home side loses to schedule fatigue (negative if the away side does)."""
+    def _fatigue(
+        self, home_b2b=0, away_b2b=0, home_travel=0, away_travel=0, home_missing=0, away_missing=0
+    ) -> float:
+        """Elo points the home side loses to fatigue and absences (negative if the away side does)."""
         b2b = self.b2b_penalty * (home_b2b - away_b2b)
-        return b2b + self.travel_penalty * (home_travel - away_travel) / 1000
+        travel = self.travel_penalty * (home_travel - away_travel) / 1000
+        return b2b + travel + self.missing_penalty * (home_missing - away_missing)
 
     def _diff(self, home: str, away: str, fatigue: float = 0.0) -> float:
         """Home rating edge for this game: ratings, home court, and schedule fatigue."""
@@ -93,7 +99,8 @@ def run_elo(games: pd.DataFrame, model: EloModel | None = None) -> tuple[pd.Data
 
     Only information from before each game is used, so the output is safe to backtest on.
     Back-to-back flags (and travel miles, if travel_penalty is used) are added from the
-    schedule when the games don't have them yet.
+    schedule when the games don't have them yet. missing_penalty needs player data, so the
+    games must already have home_missing / away_missing (features.add_availability).
     """
     model = model or EloModel()
     games = games.sort_values(["date", "game_id"]).reset_index(drop=True)
@@ -101,8 +108,11 @@ def run_elo(games: pd.DataFrame, model: EloModel | None = None) -> tuple[pd.Data
         games = add_rest_days(games)
     if model.travel_penalty and not {"home_travel", "away_travel"} <= set(games.columns):
         games = add_travel(games)
-    # Fatigue depends only on the schedule, so work it out for every game at once.
-    ctx = {c: games[c].to_numpy() for c in CONTEXT_COLUMNS if c in games.columns}
+    if model.missing_penalty and not {"home_missing", "away_missing"} <= set(games.columns):
+        raise ValueError("missing_penalty needs home_missing / away_missing (features.add_availability)")
+    # Fatigue and absences are known before each game, so work them out for every game at once.
+    # Games without player data count as nobody missing.
+    ctx = {c: games[c].fillna(0).to_numpy() for c in CONTEXT_COLUMNS if c in games.columns}
     fatigue = model._fatigue(**ctx) if ctx else np.zeros(len(games))
     fatigue = np.broadcast_to(fatigue, len(games)).tolist()
     columns = [games[c].tolist() for c in ("season", "home", "away", "home_pts", "away_pts")]

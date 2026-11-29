@@ -13,7 +13,7 @@ import pandas as pd
 
 from nba_analyzer.elo import EloModel, run_elo
 from nba_analyzer.evaluate import summarize
-from nba_analyzer.features import add_rest_days, add_travel
+from nba_analyzer.features import add_availability, add_rest_days, add_travel
 
 # Centred on what walk-forward tuning chose on NBA seasons 2015-16 to 2024-25, and widened
 # where those choices sat at the edge of the previous grid. travel_penalty is left out because
@@ -25,6 +25,24 @@ DEFAULT_GRID: dict[str, list[float]] = {
     "home_k": [0.0, 0.5, 1.0],  # 0 = fixed home advantage
     "b2b_penalty": [0, 50, 100],  # Elo points; roughly 28 Elo per point of margin
 }
+
+MISSING_PENALTY_GRID = [0, 1, 2, 3]  # Elo points per missing rotation minute (36 min ~ 1-4 points)
+
+
+def grid_for(games: pd.DataFrame) -> dict[str, list[float]]:
+    """DEFAULT_GRID, plus missing_penalty when the games carry player-availability columns."""
+    if {"home_missing", "away_missing"} <= set(games.columns):
+        return {**DEFAULT_GRID, "missing_penalty": MISSING_PENALTY_GRID}
+    return DEFAULT_GRID
+
+
+def load_games(path: str, players: str | None = None) -> pd.DataFrame:
+    """Read games.csv; with a player_games.csv path, also add missing rotation minutes."""
+    games = pd.read_csv(path, parse_dates=["date"], dtype={"game_id": str})
+    if players:
+        player_games = pd.read_csv(players, parse_dates=["date"], dtype={"game_id": str})
+        games = add_availability(games, player_games)
+    return games
 
 
 @dataclass

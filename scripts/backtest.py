@@ -7,8 +7,6 @@ With --odds, the model is also scored against the market on the games that have 
 
 import argparse
 
-import pandas as pd
-
 from nba_analyzer.elo import EloModel, run_elo
 from nba_analyzer.evaluate import (
     SPREAD_BREAKEVEN,
@@ -20,6 +18,7 @@ from nba_analyzer.evaluate import (
     summarize,
 )
 from nba_analyzer.market import attach_market, load_odds
+from nba_analyzer.tune import load_games
 
 
 def main() -> None:
@@ -33,11 +32,15 @@ def main() -> None:
     ap.add_argument("--home-k", type=float, default=d.home_k, help="home-edge learning rate (0 = fixed)")
     ap.add_argument("--b2b-penalty", type=float, default=d.b2b_penalty, help="Elo off on a back-to-back")
     ap.add_argument("--travel-penalty", type=float, default=d.travel_penalty, help="Elo per 1,000 extra mi")
+    ap.add_argument("--missing-penalty", type=float, default=d.missing_penalty, help="Elo per missing minute")
+    ap.add_argument("--players", help="data/player_games.csv, needed for --missing-penalty")
     ap.add_argument("--odds", help="odds CSV (date, home, away, home_ml, away_ml) to compare against")
     ap.add_argument("--out", default="data/predictions.csv")
     args = ap.parse_args()
 
-    games = pd.read_csv(args.games, parse_dates=["date"], dtype={"game_id": str})
+    if args.missing_penalty and not args.players:
+        ap.error("--missing-penalty needs --players data/player_games.csv")
+    games = load_games(args.games, args.players)
     seasons = sorted(games["season"].unique())
     if not 0 <= args.burn_in < len(seasons):
         ap.error(f"--burn-in must be between 0 and {len(seasons) - 1} (data has {len(seasons)} seasons)")
@@ -49,6 +52,7 @@ def main() -> None:
         home_k=args.home_k,
         b2b_penalty=args.b2b_penalty,
         travel_penalty=args.travel_penalty,
+        missing_penalty=args.missing_penalty,
     )
     results, model = run_elo(games, model)
     if args.odds:

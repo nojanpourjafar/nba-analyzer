@@ -1,5 +1,6 @@
 """Offline tests: reshaping logic plus an Elo sanity check on simulated seasons."""
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -220,3 +221,39 @@ def test_fetch_player_seasons_uses_retries(monkeypatch):
     p = fetch_player_seasons(["2015-16", "2016-17"], fetch=flaky)
     assert calls == ["2015-16", "2015-16", "2016-17"]
     assert p["season"].tolist() == ["2015-16", "2015-16", "2016-17", "2016-17"]
+
+
+def _games_with_absences(seed, cost_per_minute):
+    """Simulated games where each missing rotation minute costs `cost_per_minute` points."""
+    rng = np.random.default_rng(seed)
+    games = simulate_seasons(seasons=4, seed=seed)
+    home_missing = rng.choice([0, 0, 0, 12, 24, 36], len(games)).astype(float)
+    away_missing = rng.choice([0, 0, 0, 12, 24, 36], len(games)).astype(float)
+    margin = games["home_pts"] - games["away_pts"] - np.round(cost_per_minute * (home_missing - away_missing))
+    margin = margin.where(margin != 0, 1)
+    return games.assign(
+        home_pts=105 + margin.clip(lower=0),
+        away_pts=105 + (-margin).clip(lower=0),
+        home_missing=home_missing,
+        away_missing=away_missing,
+    )
+
+
+def test_missing_penalty_helps_when_absences_matter():
+    games = _games_with_absences(seed=31, cost_per_minute=0.12)  # a 36-minute star ~ 4 points
+    plain, _ = run_elo(games, EloModel(missing_penalty=0))
+    aware, _ = run_elo(games, EloModel(missing_penalty=3))  # 3 Elo/min ~ 0.11 points/min
+    later = plain["season"] != "2015-16"
+    assert summarize(aware[later])["log_loss"] < summarize(plain[later])["log_loss"] - 0.005
+
+
+def test_missing_penalty_needs_player_data():
+    with pytest.raises(ValueError, match="add_availability"):
+        run_elo(simulate_seasons(seasons=1), EloModel(missing_penalty=2))
+
+
+def test_unknown_absences_count_as_nobody_missing():
+    games = _games_with_absences(seed=32, cost_per_minute=0)
+    games.loc[games.index[:100], ["home_missing", "away_missing"]] = np.nan
+    results, _ = run_elo(games, EloModel(missing_penalty=2))
+    assert results["p_home"].notna().all()
