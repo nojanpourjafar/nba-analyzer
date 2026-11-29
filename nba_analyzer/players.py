@@ -44,11 +44,13 @@ def rate_players(
     replacement: float = REPLACEMENT,
     prior_minutes: float = PRIOR_MINUTES,
     decay: float = DECAY,
+    season_carry: float = 1.0,
 ) -> pd.DataFrame:
     """Add box_value (this game, per 48), rating (before this game) and rating_after.
 
     rating_after is what a player is rated going into his next game; it is what to use for a
-    player who sits out, since his last game is already known by then.
+    player who sits out, since his last game is already known by then. season_carry < 1 fades a
+    player's history extra at the start of each season (1.0 = no extra fade).
     """
     pg = player_games.sort_values(["date", "game_id"]).reset_index(drop=True)
     pg = pg[pg["minutes"] > 0].reset_index(drop=True)
@@ -60,9 +62,13 @@ def rate_players(
     den: dict[int, float] = {}
     before = np.empty(len(pg))
     after = np.empty(len(pg))
-    rows = zip(pg["player_id"], pg["minutes"], pg["box_value"], strict=True)
-    for i, (pid, minutes, value) in enumerate(rows):
+    last_season: dict[int, str] = {}
+    rows = zip(pg["player_id"], pg["minutes"], pg["box_value"], pg["season"], strict=True)
+    for i, (pid, minutes, value, season) in enumerate(rows):
         n, d = num.get(pid, 0.0), den.get(pid, 0.0)
+        if season_carry != 1.0 and last_season.get(pid, season) != season:
+            n, d = n * season_carry, d * season_carry  # new season: lean less on last season
+        last_season[pid] = season
         before[i] = (n + replacement * prior_minutes) / (d + prior_minutes)
         n, d = n * decay + value * minutes, d * decay + minutes
         num[pid], den[pid] = n, d

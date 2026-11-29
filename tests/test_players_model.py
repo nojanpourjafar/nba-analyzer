@@ -105,3 +105,15 @@ def test_walk_forward_never_peeks_at_later_seasons():
     second, _ = predict_walk_forward(changed)
     early = first.season == "2019-20"
     assert np.allclose(first.loc[early, "p_model"], second.loc[early, "p_model"])
+
+
+def test_season_carry_fades_last_season_at_a_new_season():
+    rows = [(str(g), "2023-24", f"2024-01-{g:02d}", "BOS", 1, 36.0, 40, 10) for g in range(1, 11)]
+    rows.append(("99", "2024-25", "2024-10-25", "BOS", 1, 36.0, 0, 0))
+    weights = pd.Series(0.0, index=["const", *BOX_STATS])
+    weights["pts"] = 0.5
+    keep = rate_players(_box(rows), weights, season_carry=1.0)
+    fade = rate_players(_box(rows), weights, season_carry=0.3)
+    # Going into the new season's first game, the faded rating leans less on last season.
+    assert fade["rating"].iloc[-1] < keep["rating"].iloc[-1]
+    assert (fade["rating"].iloc[:-1] == keep["rating"].iloc[:-1]).all()  # same within a season

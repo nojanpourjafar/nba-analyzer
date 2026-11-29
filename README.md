@@ -84,7 +84,7 @@ and this project measures it rather than assuming it.
 - **Live = backtest.** On real days, live predictions reproduce the evaluated backtest exactly.
 - **Measured against the market**, the hardest benchmark there is, rather than only against a
   naive baseline.
-- **106 offline tests** run in CI, including checks that later results can never change an
+- **107 offline tests** run in CI, including checks that later results can never change an
   earlier prediction.
 
 ## Live paper trading (2026-27)
@@ -150,6 +150,7 @@ gets the same data from anywhere. The odds file needs the columns
 | Does the model beat the market? | No: 66.1% vs 67.6%, log loss 0.615 vs 0.602 |
 | Does model + market beat the market? | No: a season-by-season blend adds nothing (with plain Elo -0.0002; with missing players -0.0003; with the full model -0.0007) |
 | Does any of it beat the spread? | No: 50.0-51.3% against the spread, and 51.4-53.5% backing the side missing fewer minutes, vs 52.4% break-even; the best is within chance |
+| Do faster-adapting player ratings help (e.g. catching a star's slump sooner)? | No: fading old games faster, or fading last season at each new season, both predicted worse. A wider search (fade, minutes window, replacement level, re-learned box weights, Elo settings, rest) found a 0.002 gain on 2019-20 to 2022-23 that vanished on untouched 2023-24 to 2026-27 (0.5962 both ways), so the settings were left as they are |
 | Has home-court advantage changed? | Yes: the learned edge settles near 34 Elo points (about 1.2 points of margin) whatever it starts from, well below the classic 100 |
 
 Earlier milestones are in the commit history: an Elo baseline (64.8%, log loss 0.622 vs the
@@ -195,7 +196,7 @@ carryover 0.65, back-to-back penalty 50, no travel penalty) are what walk-forwar
 | `nba_analyzer/tune.py` | Grid search and walk-forward tuning of Elo settings |
 | `nba_analyzer/teams.py`, `simulate.py` | Team-name aliases and arena locations; simulated seasons for tests and demos |
 | `scripts/` | Command-line entry points |
-| `tests/` | 106 offline tests |
+| `tests/` | 107 offline tests |
 | `predictions/` | Live paper-trading log and record (written by the daily job) |
 | `docs/figures/` | Charts and the GIF (`scripts/make_figures.py`) |
 
