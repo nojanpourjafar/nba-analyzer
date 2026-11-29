@@ -179,3 +179,44 @@ def test_predicted_spread_beats_average_margin_on_simulated_data():
     # Spread uses only pre-game information: adding later games can't change it.
     first, _ = run_elo(games.iloc[:500])
     assert results["spread"].iloc[:500].tolist() == first["spread"].tolist()
+
+
+def _player_raw():
+    return pd.DataFrame(
+        {
+            "GAME_ID": ["0021500001", "0021500001", "0021500001"],
+            "GAME_DATE": ["2015-10-27"] * 3,
+            "TEAM_ABBREVIATION": ["BOS", "BOS", "NYK"],
+            "PLAYER_ID": [1, 2, 3],
+            "PLAYER_NAME": ["A", "B", "C"],
+            "MIN": ["34:30", "0:00", 28],  # text, did-not-play, numeric
+            "PLUS_MINUS": [5, None, -3],
+            "PTS": [20, 0, 11],
+        }
+    )
+
+
+def test_to_player_games_parses_minutes_and_drops_non_players():
+    from nba_analyzer.data import to_player_games
+
+    p = to_player_games(_player_raw(), "2015-16")
+    assert p["player"].tolist() == ["A", "C"]  # B never got on the floor
+    assert p["minutes"].tolist() == [34.5, 28.0]
+    assert p["game_id"].tolist() == ["0021500001"] * 2  # leading zeros kept
+
+
+def test_fetch_player_seasons_uses_retries(monkeypatch):
+    from nba_analyzer.data import fetch_player_seasons
+
+    monkeypatch.setattr("nba_analyzer.data.time.sleep", lambda s: None)
+    calls = []
+
+    def flaky(season):
+        calls.append(season)
+        if len(calls) == 1:
+            raise TimeoutError("throttled")
+        return _player_raw()
+
+    p = fetch_player_seasons(["2015-16", "2016-17"], fetch=flaky)
+    assert calls == ["2015-16", "2015-16", "2016-17"]
+    assert p["season"].tolist() == ["2015-16", "2015-16", "2016-17", "2016-17"]

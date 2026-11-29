@@ -84,3 +84,62 @@ def fetch_seasons(seasons: list[str], pause: float = 1.5, **retry_kwargs) -> pd.
 def season_label(start_year: int) -> str:
     """2023 -> "2023-24"."""
     return f"{start_year}-{str(start_year + 1)[-2:]}"
+
+
+PLAYER_COLUMNS = ["game_id", "season", "date", "team", "player_id", "player", "minutes", "plus_minus", "pts"]
+
+
+def fetch_player_season_raw(season: str, season_type: str = "Regular Season") -> pd.DataFrame:
+    """Every player's line in every game of one season: one request, ~26,000 rows."""
+    from nba_api.stats.endpoints import leaguegamelog  # imported lazily so tests don't need network
+
+    log = leaguegamelog.LeagueGameLog(
+        season=season,
+        season_type_all_star=season_type,
+        player_or_team_abbreviation="P",  # P = one row per player per game
+        timeout=60,
+    )
+    return log.get_data_frames()[0]
+
+
+def _minutes(values: pd.Series) -> pd.Series:
+    """Minutes as a number. Usually numeric already; some API versions send "MM:SS" text."""
+    text = values.astype(str)
+    clock = text.str.contains(":", regex=False)
+    mins = pd.to_numeric(text.where(~clock), errors="coerce")
+    parts = text[clock].str.split(":", expand=True)
+    if not parts.empty:
+        mins[clock] = pd.to_numeric(parts[0], errors="coerce") + pd.to_numeric(parts[1], errors="coerce") / 60
+    return mins.fillna(0.0)
+
+
+def to_player_games(raw: pd.DataFrame, season: str) -> pd.DataFrame:
+    """Tidy one season of player game logs. Players who didn't play are simply absent."""
+    out = pd.DataFrame(
+        {
+            "game_id": raw["GAME_ID"].astype(str),
+            "season": season,
+            "date": pd.to_datetime(raw["GAME_DATE"]),
+            "team": raw["TEAM_ABBREVIATION"],
+            "player_id": raw["PLAYER_ID"].astype(int),
+            "player": raw["PLAYER_NAME"],
+            "minutes": _minutes(raw["MIN"]).round(1),
+            "plus_minus": pd.to_numeric(raw["PLUS_MINUS"], errors="coerce").fillna(0).astype(int),
+            "pts": pd.to_numeric(raw["PTS"], errors="coerce").fillna(0).astype(int),
+        }
+    )
+    out = out[out["minutes"] > 0]
+    order = ["date", "game_id", "team", "minutes"]
+    return out.sort_values(order, ascending=[True, True, True, False]).reset_index(drop=True)
+
+
+def fetch_player_seasons(seasons: list[str], pause: float = 1.5, **retry_kwargs) -> pd.DataFrame:
+    """Player game logs for several seasons, with the same pausing and retries as fetch_seasons."""
+    fetch = retry_kwargs.pop("fetch", fetch_player_season_raw)
+    frames = []
+    for i, season in enumerate(seasons):
+        if i:
+            time.sleep(pause)
+        raw = fetch_with_retry(season, fetch=fetch, **retry_kwargs)
+        frames.append(to_player_games(raw, season))
+    return pd.concat(frames, ignore_index=True)

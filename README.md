@@ -18,6 +18,7 @@ ruff check . && ruff format --check .
 
 ```bash
 python scripts/fetch.py --start 2015 --end 2024   # pulls 2015-16 .. 2024-25 into data/games.csv
+python scripts/fetch_players.py --start 2015 --end 2024  # every player's minutes per game -> data/player_games.csv
 python scripts/tune.py --burn-in 1 --test 2       # pick all Elo settings on early seasons, test on later ones
 python scripts/walk_forward.py                    # re-tune before every season on past seasons only, score it
 python scripts/backtest.py --burn-in 1            # Elo backtest + calibration table
@@ -76,7 +77,7 @@ calibration table went from favouring home teams by 5-8 points to within about 2
 
 | File | Purpose |
 |---|---|
-| `nba_analyzer/data.py` | Fetch seasons, collapse two team rows into one row per game |
+| `nba_analyzer/data.py` | Fetch seasons (games and player game logs), collapse two team rows into one row per game |
 | `nba_analyzer/elo.py` | Elo model: home-court advantage (fixed or learned), back-to-back and travel penalties, margin-of-victory multiplier, season regression |
 | `nba_analyzer/evaluate.py` | Accuracy, Brier score, log loss, calibration table vs a naive baseline |
 | `nba_analyzer/features.py` | Pre-game features: rest days, back-to-backs and travel miles for each team |
@@ -99,7 +100,7 @@ calibration table went from favouring home teams by 5-8 points to within about 2
 
 1. ~~Game results + Elo baseline~~
 2. ~~Tune `k` and `home_adv` on early seasons, test on later ones~~
-3. Add features: ~~rest days / back-to-backs~~, ~~travel~~, injuries
+3. Add features: ~~rest days / back-to-backs~~, ~~travel~~, player availability (data fetch done)
 4. Logistic regression / gradient boosting on Elo + features
 5. Pull historical market prices and compare model vs market (paper trading only)
 6. Dashboard
