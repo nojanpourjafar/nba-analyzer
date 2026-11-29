@@ -21,6 +21,7 @@ python scripts/fetch.py --start 2015 --end 2024   # pulls 2015-16 .. 2024-25 int
 python scripts/fetch_players.py --start 2015 --end 2024  # every player's minutes per game -> data/player_games.csv
 python scripts/availability_check.py --odds data/odds.csv # do missing players explain Elo's / the market's misses?
 python scripts/walk_forward.py --players data/player_games.csv  # also tune a penalty for missing players
+python scripts/edge_check.py --players data/player_games.csv    # can model + missing players beat the market?
 python scripts/tune.py --burn-in 1 --test 2       # pick all Elo settings on early seasons, test on later ones
 python scripts/walk_forward.py                    # re-tune before every season on past seasons only, score it
 python scripts/backtest.py --burn-in 1            # Elo backtest + calibration table
@@ -51,6 +52,13 @@ the model's by 10.6, and betting the model's side against the spread wins 50.0% 
 (51.3% when it disagrees with the line by 4+ points), short of the 52.4% needed to break even
 at standard -110 prices. (The source stores spreads unsigned up to 2021-22; the importer takes
 the sign from the moneyline.)
+
+Missing players (`fetch_players.py`, then `availability_check.py`): each missing starter's worth of
+minutes (36) costs a team about 2.2 points against Elo's spread but only about 0.5 against the
+market's, so the market prices most of it. Walk-forward tuning with `--players` picks a penalty of
+1 Elo point per missing minute and beats the plain model in 7 of 7 seasons, but still trails the
+market. `edge_check.py` tests, season by season, whether the model plus missing players adds
+anything to the market price.
 
 No network? `python scripts/tune.py --simulate` runs the whole tuning loop on simulated seasons.
 

@@ -169,3 +169,78 @@ def availability_effect(results: pd.DataFrame, spread_col: str = "spread") -> di
         "se_per_starter": 36 * se,
         "table": table,
     }
+
+
+def _fit_logistic(X: np.ndarray, y: np.ndarray, iters: int = 50) -> np.ndarray:
+    """Plain logistic regression by Newton's method (with a tiny ridge for stability)."""
+    w = np.zeros(X.shape[1])
+    for _ in range(iters):
+        p = 1 / (1 + np.exp(-X @ w))
+        H = X.T @ (X * (p * (1 - p))[:, None]) + 1e-6 * np.eye(len(w))
+        w -= np.linalg.solve(H, X.T @ (p - y))
+    return w
+
+
+def _logit(p) -> np.ndarray:
+    p = np.clip(np.asarray(p, dtype=float), 1e-4, 1 - 1e-4)
+    return np.log(p / (1 - p))
+
+
+def blend_walk_forward(
+    results: pd.DataFrame, extra: tuple[str, ...] = ("model",), min_train: int = 2
+) -> pd.DataFrame:
+    """Can anything improve on the market? Fit a blend on past seasons, score the next one.
+
+    The blend is a logistic regression of the home win on logit(p_market) plus `extra` inputs:
+    "model" (logit of p_home) and/or "missing" (missing-minutes gap per 36 minutes). For each
+    season after the first `min_train`, it is fitted on earlier seasons only and compared with
+    the market alone. A blend that keeps beating the market is evidence of an edge; weights near
+    zero on the extras mean the market already has that information.
+    """
+    d = results.dropna(subset=["p_market"])
+    if "missing" in extra:
+        d = d.dropna(subset=["home_missing", "away_missing"])
+    columns = {
+        "model": lambda df: _logit(df["p_home"]),
+        "missing": lambda df: ((df["home_missing"] - df["away_missing"]) / 36).to_numpy(dtype=float),
+    }
+
+    def design(df):
+        return np.column_stack([np.ones(len(df)), _logit(df["p_market"])] + [columns[c](df) for c in extra])
+
+    seasons = sorted(d["season"].unique())
+    rows = []
+    for i in range(min_train, len(seasons)):
+        train, test = d[d["season"].isin(seasons[:i])], d[d["season"] == seasons[i]]
+        w = _fit_logistic(design(train), train["home_win"].to_numpy())
+        p_blend = 1 / (1 + np.exp(-design(test) @ w))
+        y = test["home_win"].to_numpy()
+        row = {"season": seasons[i], "w_market": w[1]}
+        row.update({f"w_{c}": w[2 + j] for j, c in enumerate(extra)})
+        row.update({"market": log_loss(test["p_market"].to_numpy(), y), "blend": log_loss(p_blend, y)})
+        rows.append(row)
+    table = pd.DataFrame(rows)
+    table["gain"] = table["market"] - table["blend"]
+    return table
+
+
+def ats_record(results: pd.DataFrame, bet: pd.Series, pick_home: pd.Series) -> dict:
+    """Record of betting against the market's spread on games where `bet` is True.
+
+    `pick_home` says which side each bet takes. Pushes (margin exactly on the line) don't count.
+    Also returns how many standard errors the win rate sits above break-even at -110 prices
+    (around +2 or more is needed before taking it seriously).
+    """
+    margin = results["home_pts"] - results["away_pts"]
+    line = results["market_spread"]
+    placed = bet & line.notna() & (margin != line)
+    won = ((margin > line) == pick_home)[placed]
+    n = int(placed.sum())
+    rate = float(won.mean()) if n else float("nan")
+    se = np.sqrt(SPREAD_BREAKEVEN * (1 - SPREAD_BREAKEVEN) / n) if n else float("nan")
+    return {
+        "bets": n,
+        "won": int(won.sum()),
+        "win_rate": rate,
+        "z_vs_breakeven": (rate - SPREAD_BREAKEVEN) / se,
+    }
