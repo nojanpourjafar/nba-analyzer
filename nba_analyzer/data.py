@@ -32,12 +32,23 @@ def to_games(raw: pd.DataFrame, season: str) -> pd.DataFrame:
     """Collapse two team rows into one row per game with home/away columns.
 
     MATCHUP looks like "BOS vs. NYK" for the home team and "NYK @ BOS" for the away team.
+    Neutral-site games (Mexico City, Paris, NBA Cup semifinals in Las Vegas) list both teams
+    with "@". They are kept with neutral=1, the alphabetically later team as nominal home.
     """
     cols = ["GAME_ID", "GAME_DATE", "TEAM_ABBREVIATION", "MATCHUP", "PTS"]
     df = raw[cols].dropna(subset=["PTS"])
     home = df[df["MATCHUP"].str.contains(" vs. ", regex=False)]
     away = df[df["MATCHUP"].str.contains(" @ ", regex=False)]
-    g = home.merge(away, on="GAME_ID", suffixes=("_home", "_away"))
+    g = home.merge(away, on="GAME_ID", suffixes=("_home", "_away")).assign(neutral=0)
+
+    # Neutral site: both rows say "@". Pair them up with a deterministic nominal home team.
+    rest = away[~away["GAME_ID"].isin(g["GAME_ID"])].sort_values(["GAME_ID", "TEAM_ABBREVIATION"])
+    pairs = rest.groupby("GAME_ID").filter(lambda x: len(x) == 2)
+    if not pairs.empty:
+        first = pairs.groupby("GAME_ID").nth(0).set_index("GAME_ID")
+        second = pairs.groupby("GAME_ID").nth(1).set_index("GAME_ID")
+        neutral = second.add_suffix("_home").join(first.add_suffix("_away")).reset_index()
+        g = pd.concat([g, neutral.assign(neutral=1)], ignore_index=True)
 
     games = pd.DataFrame(
         {
@@ -48,6 +59,7 @@ def to_games(raw: pd.DataFrame, season: str) -> pd.DataFrame:
             "away": g["TEAM_ABBREVIATION_away"],
             "home_pts": g["PTS_home"].astype(int),
             "away_pts": g["PTS_away"].astype(int),
+            "neutral": g["neutral"].astype(int),
         }
     )
     return games.sort_values(["date", "game_id"]).reset_index(drop=True)

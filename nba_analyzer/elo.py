@@ -51,29 +51,33 @@ class EloModel:
         travel = self.travel_penalty * (home_travel - away_travel) / 1000
         return b2b + travel + self.missing_penalty * (home_missing - away_missing)
 
-    def _diff(self, home: str, away: str, fatigue: float = 0.0) -> float:
-        """Home rating edge for this game: ratings, home court, and schedule fatigue."""
-        return self.rating(home) + self.home_adv - self.rating(away) - fatigue
+    def _diff(self, home: str, away: str, fatigue: float = 0.0, neutral: int = 0) -> float:
+        """Home rating edge for this game: ratings, home court (none at a neutral site), fatigue."""
+        home_adv = 0.0 if neutral else self.home_adv
+        return self.rating(home) + home_adv - self.rating(away) - fatigue
 
-    def win_prob(self, home: str, away: str, **ctx: float) -> float:
+    def win_prob(self, home: str, away: str, neutral: int = 0, **ctx: float) -> float:
         """Probability the home team wins.
 
-        ctx may hold home_b2b / away_b2b (0 or 1) and home_travel / away_travel (miles).
+        ctx may hold home_b2b / away_b2b (0 or 1), home_travel / away_travel (miles) and
+        home_missing / away_missing (minutes). neutral=1 means no home-court advantage.
         """
-        diff = self._diff(home, away, self._fatigue(**ctx))
+        diff = self._diff(home, away, self._fatigue(**ctx), neutral)
         return 1.0 / (1.0 + 10 ** (-diff / 400.0))
 
-    def spread(self, home: str, away: str, **ctx: float) -> float:
+    def spread(self, home: str, away: str, neutral: int = 0, **ctx: float) -> float:
         """Expected home margin in points (positive = home favoured)."""
-        return self._diff(home, away, self._fatigue(**ctx)) / ELO_PER_POINT
+        return self._diff(home, away, self._fatigue(**ctx), neutral) / ELO_PER_POINT
 
-    def update(self, home: str, away: str, home_pts: int, away_pts: int, **ctx: float) -> float:
+    def update(
+        self, home: str, away: str, home_pts: int, away_pts: int, neutral: int = 0, **ctx: float
+    ) -> float:
         """Apply one game result. Returns the PRE-game home win probability."""
-        return self._step(home, away, home_pts, away_pts, self._fatigue(**ctx))[0]
+        return self._step(home, away, home_pts, away_pts, self._fatigue(**ctx), neutral)[0]
 
-    def _step(self, home: str, away: str, home_pts: int, away_pts: int, fatigue: float):
+    def _step(self, home: str, away: str, home_pts: int, away_pts: int, fatigue: float, neutral: int = 0):
         """Apply one game result given its fatigue adjustment. Returns (pre-game p, diff)."""
-        elo_diff = self._diff(home, away, fatigue)
+        elo_diff = self._diff(home, away, fatigue, neutral)
         p_home = 1.0 / (1.0 + 10 ** (-elo_diff / 400.0))
         home_won = home_pts > away_pts
         mov = abs(home_pts - away_pts)
@@ -86,7 +90,8 @@ class EloModel:
         self.ratings[home] = self.rating(home) + shift
         self.ratings[away] = self.rating(away) - shift
         # Home teams beating expectations league-wide nudges the home edge up, and vice versa.
-        self.home_adv += self.home_k * mov_mult * surprise
+        if not neutral:
+            self.home_adv += self.home_k * mov_mult * surprise
         return p_home, elo_diff
 
     def new_season(self) -> None:
@@ -116,12 +121,15 @@ def run_elo(games: pd.DataFrame, model: EloModel | None = None) -> tuple[pd.Data
     fatigue = model._fatigue(**ctx) if ctx else np.zeros(len(games))
     fatigue = np.broadcast_to(fatigue, len(games)).tolist()
     columns = [games[c].tolist() for c in ("season", "home", "away", "home_pts", "away_pts")]
+    neutral = games["neutral"].fillna(0).astype(int).tolist() if "neutral" in games else [0] * len(games)
     probs, spreads, current_season = [], [], None
-    for season, home, away, home_pts, away_pts, tired in zip(*columns, fatigue, strict=True):
+    for season, home, away, home_pts, away_pts, tired, at_neutral in zip(
+        *columns, fatigue, neutral, strict=True
+    ):
         if current_season is not None and season != current_season:
             model.new_season()
         current_season = season
-        p_home, diff = model._step(home, away, home_pts, away_pts, tired)
+        p_home, diff = model._step(home, away, home_pts, away_pts, tired, at_neutral)
         probs.append(p_home)
         spreads.append(diff / ELO_PER_POINT)  # from the pre-game rating gap
     out = games.copy()

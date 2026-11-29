@@ -17,6 +17,7 @@ ruff check . && ruff format --check .
 ## Run
 
 ```bash
+python scripts/fetch_sdv.py --start 2015 --end 2026 # games, player logs, injury reports (recommended)
 python scripts/fetch.py --start 2015 --end 2024   # pulls 2015-16 .. 2024-25 into data/games.csv
 python scripts/fetch_players.py --start 2015 --end 2024  # every player's minutes per game -> data/player_games.csv
 python scripts/availability_check.py --odds data/odds.csv # do missing players explain Elo's / the market's misses?
@@ -76,6 +77,11 @@ don't have when they close, or betting earlier, against softer opening lines.
 
 No network? `python scripts/tune.py --simulate` runs the whole tuning loop on simulated seasons.
 
+`fetch_sdv.py` downloads the same stats.nba.com game logs, plus the NBA's official injury reports,
+from [sportsdataverse-data](https://github.com/sportsdataverse/sportsdataverse-data) (CC BY 4.0),
+so it works anywhere, including servers that stats.nba.com blocks. It matches `fetch.py` game for
+game. `fetch.py` / `fetch_players.py` remain as the direct route.
+
 `fetch.py` calls stats.nba.com through `nba_api`. The site throttles rapid requests, so each season is
 retried with exponential backoff (5s, 10s, 20s, 40s) before giving up.
 
@@ -101,6 +107,7 @@ calibration table went from favouring home teams by 5-8 points to within about 2
 
 | File | Purpose |
 |---|---|
+| `nba_analyzer/sources.py` | Download game logs and injury reports from sportsdataverse, cached in `data/raw/` |
 | `nba_analyzer/data.py` | Fetch seasons (games and player game logs), collapse two team rows into one row per game |
 | `nba_analyzer/elo.py` | Elo model: home-court advantage (fixed or learned), back-to-back, travel and missing-player penalties, margin-of-victory multiplier, season regression |
 | `nba_analyzer/evaluate.py` | Accuracy, Brier score, log loss, calibration table vs a naive baseline |

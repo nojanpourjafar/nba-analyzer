@@ -257,3 +257,27 @@ def test_unknown_absences_count_as_nobody_missing():
     games.loc[games.index[:100], ["home_missing", "away_missing"]] = np.nan
     results, _ = run_elo(games, EloModel(missing_penalty=2))
     assert results["p_home"].notna().all()
+
+
+def test_to_games_keeps_neutral_site_games():
+    raw = pd.DataFrame(
+        {
+            "GAME_ID": ["001", "001", "002", "002"],
+            "GAME_DATE": ["2024-11-02"] * 2 + ["2024-11-03"] * 2,
+            "TEAM_ABBREVIATION": ["WAS", "MIA", "BOS", "NYK"],
+            "MATCHUP": ["WAS @ MIA", "MIA @ WAS", "BOS vs. NYK", "NYK @ BOS"],  # 001: Mexico City
+            "PTS": [98, 118, 110, 100],
+        }
+    )
+    g = to_games(raw, "2024-25").set_index("game_id")
+    cols = ["home", "away", "home_pts", "away_pts", "neutral"]
+    assert g.loc["001", cols].tolist() == ["WAS", "MIA", 98, 118, 1]  # nominal home: later name
+    assert g.loc["002", ["home", "away", "neutral"]].tolist() == ["BOS", "NYK", 0]
+
+
+def test_neutral_games_get_no_home_advantage():
+    m = EloModel(home_adv=60, home_k=1.0)
+    assert m.win_prob("A", "B", neutral=1) == 0.5
+    assert m.win_prob("A", "B") > 0.5
+    m.update("A", "B", 90, 110, neutral=1)
+    assert m.home_adv == 60  # a neutral-site result says nothing about home court
