@@ -1,153 +1,214 @@
 # NBA Prediction Analyzer
 
 [![CI](https://github.com/nojanpourjafar/nba-analyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/nojanpourjafar/nba-analyzer/actions/workflows/ci.yml)
+[![Paper trading](https://github.com/nojanpourjafar/nba-analyzer/actions/workflows/paper_trade.yml/badge.svg)](predictions/RECORD.md)
 
-Predicts NBA game win probabilities and measures how good those probabilities are.
-Later stages compare them against prediction-market prices (paper trading only).
+Win probabilities for every NBA game from team strength, rest, player ratings and the league's
+official pre-game injury reports, tested the strict way: every prediction uses only information
+that was public before tip-off, every season is predicted by a model fitted only on earlier
+seasons, and the result is checked against the betting market. It also makes **live predictions
+every day**, committed to this repository before the games start.
 
-## Setup
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/elo_race_dark.gif">
+  <img alt="Animated bar chart: the top 10 teams by Elo rating, week by week through the 2025-26 season, ending with OKC, SAS and BOS on top." src="docs/figures/elo_race_light.gif" width="620">
+</picture>
 
-```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt   # installs the package in editable mode, plus pytest and ruff
-pytest -q                         # offline tests
-ruff check . && ruff format --check .
-```
+## Results
 
-## Run
+On 7,035 games from 2019-20 to 2024-25 (the seasons with both injury reports and market odds):
 
-```bash
-python scripts/fetch_sdv.py --start 2015 --end 2026 # games, player logs, injury reports (recommended)
-python scripts/evaluate.py --odds data/odds.csv    # full model, season by season, vs Elo and the market
-python scripts/paper_trade.py                      # grade past predictions, predict the next two days
-python scripts/fetch.py --start 2015 --end 2024   # pulls 2015-16 .. 2024-25 into data/games.csv
-python scripts/fetch_players.py --start 2015 --end 2024  # every player's minutes per game -> data/player_games.csv
-python scripts/availability_check.py --odds data/odds.csv # do missing players explain Elo's / the market's misses?
-python scripts/walk_forward.py --players data/player_games.csv  # also tune a penalty for missing players
-python scripts/edge_check.py --players data/player_games.csv    # can model + missing players beat the market?
-python scripts/tune.py --burn-in 1 --test 2       # pick all Elo settings on early seasons, test on later ones
-python scripts/walk_forward.py                    # re-tune before every season on past seasons only, score it
-python scripts/backtest.py --burn-in 1            # Elo backtest + calibration table
-python scripts/import_odds.py --start 2015 --end 2024  # historical moneylines -> data/odds.csv
-python scripts/backtest.py --odds data/odds.csv   # ... plus model vs market on games with odds
-python scripts/backtest.py --home-k 0.5           # learn home advantage as seasons go (0 = fixed)
-python scripts/backtest.py --b2b-penalty 30       # teams on a back-to-back count as 30 Elo weaker
-python scripts/backtest.py --travel-penalty 20    # ... and 20 Elo weaker per 1,000 extra miles flown
-```
+| | Accuracy | Log loss | Brier |
+|---|---|---|---|
+| Elo only | 64.6% | 0.6255 | 0.2181 |
+| **Elo + player lineups** (this model) | **66.1%** | **0.6149** | **0.2134** |
+| Betting market (closing line, margin removed) | 67.6% | 0.6022 | 0.2077 |
 
-The odds file needs the columns `date, home, away, home_ml, away_ml`. The last two are American
-moneyline odds, and team names can be written any common
-way ("Golden State Warriors", "GS", "GSW"). The market's probabilities have
-the bookmaker's margin removed before they're scored.
+Adding player ratings and pre-game injuries closes about 45% of the gap between plain Elo and
+the market, and the model beats Elo in every season, including the current one so far.
+For context, strong public NBA models land roughly in the mid-to-high 60s; single games have too much luck in
+them for anything close to 100%.
 
-`import_odds.py` builds that file from `OddsData.sqlite` in the public
-[kyleskom/NBA-Machine-Learning-Sports-Betting](https://github.com/kyleskom/NBA-Machine-Learning-Sports-Betting)
-project (downloaded into `data/` on first run, never committed). That project has no license file,
-so treat the data as for personal research only.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/log_loss_by_season_dark.png">
+  <img alt="Line chart of log loss per season from 2019-20 to 2026-27: the model is below Elo every season and above the market, which has odds through 2024-25." src="docs/figures/log_loss_by_season_light.png" width="720">
+</picture>
 
-First result (2016-17 to 2024-25, 10,737 games): the market's fair probabilities beat the Elo model
-(log loss 0.601 vs 0.622, accuracy 67.5% vs 64.8%), and a blend fitted season by season on past
-seasons puts essentially all its weight on the market. Everything Elo knows is already in the
-price; beating it needs information Elo doesn't have, such as injuries and lineups.
+It is also **well calibrated**: when it says 70%, the home team wins about 70% of the time.
 
-Point spreads say the same: the market's spread misses the final margin by 10.2 points on average,
-the model's by 10.6, and betting the model's side against the spread wins 50.0% of the time
-(51.3% when it disagrees with the line by 4+ points), short of the 52.4% needed to break even
-at standard -110 prices. (The source stores spreads unsigned up to 2021-22; the importer takes
-the sign from the moneyline.)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/calibration_dark.png">
+  <img alt="Calibration chart: predicted vs actual home-win rate, with the points lying close to the diagonal." src="docs/figures/calibration_light.png" width="420">
+</picture>
 
-Missing players (`fetch_players.py`, then `availability_check.py`): each missing starter's worth of
-minutes (36) costs a team about 2.2 points against Elo's spread but only about 0.5 against the
-market's, so the market prices most of it. Walk-forward tuning with `--players` picks a penalty of
-1 Elo point per missing minute and beats the plain model in 7 of 7 seasons, but still trails the
-market. `edge_check.py` tests, season by season, whether the model plus missing players adds
-anything to the market price.
+**What it doesn't do: beat the betting market.** A blend of model and market, fitted season by
+season on past seasons only, adds nothing to the market price, and betting the model's side
+against the spread wins 50.0-51.3% of the time, short of the 52.4% needed to break even. Closing
+lines already contain what this model knows. That is the expected result for an efficient market,
+and this project measures it rather than assuming it.
+
+## How it works
+
+1. **Data.** Game logs, player box scores and the NBA's official injury reports for 2015-16 to
+   today ([sportsdataverse-data](https://github.com/sportsdataverse/sportsdataverse-data), a
+   copy of stats.nba.com that matches it game for game), plus historical closing odds.
+2. **Elo.** FiveThirtyEight-style team ratings with a margin-of-victory multiplier, a home-court
+   edge that is learned as seasons go (it collapsed in the 2020 bubble), a back-to-back penalty,
+   and no home edge at neutral sites (Mexico City, Paris, NBA Cup games in Las Vegas).
+3. **Player ratings.** A simple box plus-minus: how points, shots, rebounds, assists, steals and
+   turnovers relate to a team's scoring margin while a player is on the floor, learned from
+   2015-16 to 2017-18 only, then applied to every later game as a fading, minutes-weighted
+   average shrunk toward replacement level.
+
+   <picture>
+     <source media="(prefers-color-scheme: dark)" srcset="docs/figures/top_players_dark.png">
+     <img alt="Bar chart of the 12 highest-rated players this season, led by Nikola Jokić and Victor Wembanyama." src="docs/figures/top_players_light.png" width="560">
+   </picture>
+4. **Pre-game injuries.** For each game, the last official injury report at least an hour before
+   tip-off. Of players listed there, 99.9% of "Out", 98% of "Doubtful", 49% of "Questionable" and
+   10% of "Probable" go on to sit; each team's expected lineup is its rotation's ratings
+   weighted by usual minutes and those odds of playing.
+5. **The model.** A logistic regression on Elo's predicted margin and the lineup-strength gap,
+   re-fitted before each season on earlier seasons only.
+
+## Not fooling yourself
+
+- **No look-ahead.** Ratings, rest, injuries and lineups use only what was known before each game.
+  Even the learned home edge waits a day before using results, since games on the same night overlap.
+- **Out-of-sample everything.** Each season is predicted by a model fitted only on earlier seasons
+  (walk-forward); player-rating weights come from seasons before any season that is scored.
+- **Live = backtest.** On real days, live predictions reproduce the evaluated backtest exactly.
+- **Measured against the market**, the hardest benchmark there is, rather than only against a
+  naive baseline.
+- **106 offline tests** run in CI, including checks that later results can never change an
+  earlier prediction.
 
 ## Live paper trading (2026-27)
 
-Every day before the first tip-off, a GitHub Actions job (`.github/workflows/paper_trade.yml`)
-downloads fresh data, predicts the next two days' games with the evaluated model and commits them
-to [`predictions/paper_log.csv`](predictions/paper_log.csv). A game's first prediction is never
-changed, and the commit history proves it was made before the game. The running record, graded
-automatically, is in [`predictions/RECORD.md`](predictions/RECORD.md). Live predictions use the
-newest injury report available that morning, so they may do slightly worse than the backtest,
-which uses the report an hour before tip-off.
+Every morning a GitHub Actions job ([`paper_trade.yml`](.github/workflows/paper_trade.yml))
+downloads fresh data, grades yesterday's predictions and predicts the next two days' games with
+exactly the evaluated model, then commits them to
+[`predictions/paper_log.csv`](predictions/paper_log.csv). A game's first prediction is never
+changed, and the commit history proves it was made before the game. The running record is in
+**[`predictions/RECORD.md`](predictions/RECORD.md)**. Live predictions use the newest injury report
+available that morning, so they may do slightly worse than the backtest, which uses the report an
+hour before tip-off.
 
-## Findings so far (2016-17 to 2024-25, closing lines)
+## Quick start
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt            # the package (editable) plus pytest and ruff
+pytest -q                                  # offline tests
+
+python scripts/fetch_sdv.py --start 2015 --end 2026         # games, player logs, injury reports
+python scripts/import_odds.py --start 2015 --end 2024       # historical closing odds -> data/odds.csv
+python scripts/evaluate.py --odds data/odds.csv             # the full model vs Elo vs the market
+python scripts/paper_trade.py                               # grade past picks, predict the next two days
+pip install -e ".[report]" && python scripts/make_figures.py  # rebuild the charts and GIF
+```
+
+No network? `python scripts/tune.py --simulate` and `python scripts/walk_forward.py --simulate`
+run on simulated seasons.
+
+<details>
+<summary><b>All scripts</b></summary>
+
+```bash
+python scripts/fetch.py --start 2015 --end 2024            # games straight from stats.nba.com (nba_api)
+python scripts/fetch_players.py --start 2015 --end 2024    # player minutes straight from stats.nba.com
+python scripts/backtest.py --burn-in 1                     # Elo backtest + calibration table
+python scripts/backtest.py --odds data/odds.csv            # ... plus model vs market, moneylines and spreads
+python scripts/backtest.py --b2b-penalty 50 --home-k 0.5   # any Elo setting can be overridden
+python scripts/tune.py --burn-in 1 --test 2                # tune Elo on early seasons, test on later ones
+python scripts/walk_forward.py                             # re-tune before every season, score it
+python scripts/walk_forward.py --players data/player_games.csv  # also tune a missing-minutes penalty
+python scripts/availability_check.py --odds data/odds.csv  # do missing players explain Elo's / the market's misses?
+python scripts/edge_check.py --players data/player_games.csv    # can model + missing players beat the market?
+```
+
+`fetch.py` / `fetch_players.py` call stats.nba.com through `nba_api`, which throttles rapid
+requests (each season is retried with backoff) and blocks many cloud servers; `fetch_sdv.py`
+gets the same data from anywhere. The odds file needs the columns
+`date, home, away, home_ml, away_ml` (American moneylines; any common team naming) and optionally
+`home_spread`; the bookmaker's margin is removed before scoring.
+
+</details>
+
+## Findings
 
 | Question | Answer |
 |---|---|
-| Is the model well calibrated? | Yes: within about 2 points in every probability bucket |
-| Does tuning help, out of sample? | Yes: 7 of 7 seasons, with and without player data |
-| Do rest, home court and missing players matter? | Yes: back-to-back ~1.8 pts, missing starter ~2 pts vs Elo |
-| Does the model beat the market? | No: log loss 0.622 vs 0.601 (Elo only) |
-| Do player ratings + pre-game injury reports help? | Yes: on 7,035 games (2019-20 to 2024-25) log loss 0.626 -> 0.615 and accuracy 64.6% -> 66.1%, closing about 45% of the gap to the market (0.602, 67.6%) |
-| Does model + market beat the market? | No: a blend fitted on past seasons wins 2-3 of 7 seasons, average gain -0.0003 |
-| Does missing-player info beat the spread? | No: 51.4% / 52.0% / 53.5% at gaps of 20 / 30 / 45+ minutes vs 52.4% break-even; the best is +0.9 standard errors, within chance |
+| Is the model well calibrated? | Yes: within about 2 points in nearly every probability bucket |
+| Does tuning help, out of sample? | Yes: walk-forward tuning beat the earlier defaults in 7 of 7 seasons |
+| Do rest, home court and missing players matter? | Yes: a back-to-back costs ~1.8 points; a missing starter ~2 points against Elo's spread |
+| Do player ratings + pre-game injury reports help? | Yes: accuracy 64.6% -> 66.1%, log loss 0.626 -> 0.615 on 7,035 games |
+| Does the model beat the market? | No: 66.1% vs 67.6%, log loss 0.615 vs 0.602 |
+| Does model + market beat the market? | No: a season-by-season blend adds nothing (with plain Elo -0.0002; with missing players -0.0003; with the full model -0.0007) |
+| Does any of it beat the spread? | No: 50.0-51.3% against the spread, and 51.4-53.5% backing the side missing fewer minutes, vs 52.4% break-even; the best is within chance |
+| Has home-court advantage changed? | Yes: the learned edge settles near 34 Elo points (about 1.2 points of margin) whatever it starts from, well below the classic 100 |
 
-Closing lines already contain what this model knows. Beating them would need information they
-don't have when they close, or betting earlier, against softer opening lines.
+Earlier milestones are in the commit history: an Elo baseline (64.8%, log loss 0.622 vs the
+market's 0.601 on 10,737 games), point spreads (the market's miss the final margin by 10.2 points
+on average, the model's by 10.6), and missing minutes from box scores (a missing starter costs
+about 2.2 points against Elo but only about 0.5 against the market, which already prices most of it).
 
-No network? `python scripts/tune.py --simulate` runs the whole tuning loop on simulated seasons.
+<details>
+<summary><b>Tuning without fooling yourself</b></summary>
 
-`fetch_sdv.py` downloads the same stats.nba.com game logs, plus the NBA's official injury reports,
-from [sportsdataverse-data](https://github.com/sportsdataverse/sportsdataverse-data) (CC BY 4.0),
-so it works anywhere, including servers that stats.nba.com blocks. It matches `fetch.py` game for
-game. `fetch.py` / `fetch_players.py` remain as the direct route.
+`tune.py` splits seasons into burn-in (warms up ratings, never scored), train (ranks parameter
+combinations) and test (the last seasons, used only to report how the chosen combination does).
+`walk_forward.py` repeats that for every season, tuning on all seasons before it, which is exactly
+what you could have done live. The Elo defaults (k 15, home advantage 60 learned at rate 0.5,
+carryover 0.65, back-to-back penalty 50, no travel penalty) are what walk-forward chose on
+2015-16 to 2024-25.
+</details>
 
-`fetch.py` calls stats.nba.com through `nba_api`. The site throttles rapid requests, so each season is
-retried with exponential backoff (5s, 10s, 20s, 40s) before giving up.
+<details>
+<summary><b>Reading the numbers</b></summary>
 
-## Tuning without fooling yourself
+- **Log loss / Brier**: lower is better; they reward confident predictions that turn out right
+  and punish confident ones that don't. A coin flip scores 0.693 / 0.25.
+- **Calibration**: within each bucket, predicted should match actual.
+- **Accuracy**: good NBA models sit in the mid-60s percent. Much higher usually means data leakage.
+- **Spread**: the expected home margin (28 Elo points = 1 point). Even sharp betting lines miss the
+  final margin by about 10 points on average.
+</details>
 
-`tune.py` splits seasons into three groups: burn-in (warms up ratings, never scored), train
-(used to rank parameter combos) and test (the last `--test` seasons, used only to report how the
-chosen combo does). Ratings flow continuously through all of them, since that only uses past games,
-but the parameters are chosen without looking at test scores. The script prints the held-out score
-of both the defaults and the tuned parameters; if tuning doesn't beat the defaults there, the
-"improvement" was noise.
-
-`walk_forward.py` goes one step further and repeats that for every season: tune on all seasons
-before it, then score it. That is exactly what you could have done live, so it is the number to
-trust. Try `python scripts/walk_forward.py --simulate` to see the format offline.
-
-The model's defaults are the settings walk-forward chose on real seasons 2015-16 to 2024-25
-(k 15, home advantage 60 learned at rate 0.5, carryover 0.65, back-to-back penalty 50, no
-travel penalty). On those seasons tuning beat the old defaults in 7 of 7 seasons, and the
-calibration table went from favouring home teams by 5-8 points to within about 2 points.
-
-## What's here
+## Project layout
 
 | File | Purpose |
 |---|---|
-| `nba_analyzer/sources.py` | Download game logs and injury reports from sportsdataverse, cached in `data/raw/` |
-| `nba_analyzer/data.py` | Fetch seasons (games and player game logs), collapse two team rows into one row per game |
-| `nba_analyzer/elo.py` | Elo model: home-court advantage (fixed or learned), back-to-back, travel and missing-player penalties, margin-of-victory multiplier, season regression |
-| `nba_analyzer/evaluate.py` | Accuracy, Brier score, log loss, calibration table vs a naive baseline |
-| `nba_analyzer/features.py` | Pre-game features: rest days, back-to-backs, travel miles, and rotation minutes missing for each team |
-| `nba_analyzer/odds_import.py` | Read historical moneylines from the public OddsData.sqlite file |
-| `nba_analyzer/market.py` | Betting odds to probabilities, with the bookmaker margin removed |
-| `nba_analyzer/teams.py` | Team-name aliases for odds sources, plus each team's arena location |
-| `nba_analyzer/players.py` | Player ratings from box scores (weights fitted on 2015-18 only), using past games only |
-| `nba_analyzer/model.py` | Full model: Elo + lineup strength from player ratings and pre-game injury reports, re-fitted each season |
+| `nba_analyzer/sources.py` | Download game logs, injury reports and schedules from sportsdataverse, cached in `data/raw/` |
+| `nba_analyzer/data.py` | Fetch from stats.nba.com; build one row per game (neutral sites included) and player game logs |
+| `nba_analyzer/elo.py` | Elo: learned home edge, back-to-back / travel / missing-player penalties, neutral sites, season regression |
+| `nba_analyzer/players.py` | Player ratings from box scores, using earlier games only |
+| `nba_analyzer/features.py` | Rest, back-to-backs, travel, pre-game injury snapshots, missing minutes, lineup strength |
+| `nba_analyzer/model.py` | The full model: Elo + lineup strength, re-fitted before each season |
 | `nba_analyzer/live.py` | Live predictions with the evaluated model, and the append-only paper-trading log |
-| `nba_analyzer/tune.py` | Grid search over Elo parameters (including whether to learn home advantage), train/test split by season |
-| `nba_analyzer/simulate.py` | Simulated seasons with known team strengths, for tests and offline demos |
+| `nba_analyzer/evaluate.py` | Accuracy, Brier, log loss, calibration, market blends, against-the-spread records |
+| `nba_analyzer/market.py`, `odds_import.py` | Odds to margin-free probabilities; historical odds import |
+| `nba_analyzer/tune.py` | Grid search and walk-forward tuning of Elo settings |
+| `nba_analyzer/teams.py`, `simulate.py` | Team-name aliases and arena locations; simulated seasons for tests and demos |
 | `scripts/` | Command-line entry points |
-| `tests/` | Offline tests, including an Elo check on simulated seasons |
+| `tests/` | 106 offline tests |
+| `predictions/` | Live paper-trading log and record (written by the daily job) |
+| `docs/figures/` | Charts and the GIF (`scripts/make_figures.py`) |
 
-## Reading the backtest
+## Data and credits
 
-- **Brier / log loss**: lower is better. Beating the baseline (always predicting the league home-win rate) is the first bar.
-- **Calibration**: in each bucket, `predicted` should be close to `actual`. If games you call 70% are won 60% of the time, the model is overconfident.
-- **Accuracy**: good NBA models land somewhere around the mid-60s percent. Much higher usually means data leakage.
-- **Predicted margin**: each game gets a `spread` (expected home margin, 28 Elo points = 1 point). NBA results are noisy, so even sharp betting lines miss by about 10 points on average; beat the "always predict the average margin" baseline first.
+- Game logs, player box scores, injury reports and schedules:
+  [sportsdataverse-data](https://github.com/sportsdataverse/sportsdataverse-data) (CC BY 4.0),
+  republished from stats.nba.com; or stats.nba.com directly via [nba_api](https://github.com/swar/nba_api).
+- Historical odds: `OddsData.sqlite` from
+  [kyleskom/NBA-Machine-Learning-Sports-Betting](https://github.com/kyleskom/NBA-Machine-Learning-Sports-Betting),
+  downloaded at run time and never committed. That project has no license file, so treat the odds
+  as for personal research only. Up to 2021-22 it stores spreads without a sign; the importer
+  takes the sign from the moneyline.
+- The Elo design follows FiveThirtyEight's published NBA Elo methodology.
 
-## Roadmap
+## Ideas for later
 
-1. ~~Game results + Elo baseline~~
-2. ~~Tune `k` and `home_adv` on early seasons, test on later ones~~
-3. Add features: ~~rest days / back-to-backs~~, ~~travel~~, player availability (data fetch done)
-4. Logistic regression / gradient boosting on Elo + features
-5. ~~Pull historical market prices and compare model vs market~~ (no edge on closing lines; see Findings)
-6. Dashboard
+- Opening lines (softer than closing lines) are the most plausible place for an edge, if a source turns up.
+- Lineup-level and play-by-play ratings instead of box-score ratings.
+- A small web dashboard over the live predictions.
