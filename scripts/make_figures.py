@@ -107,12 +107,13 @@ def top_players(players: pd.DataFrame, t: dict, path: Path, n: int = 12) -> None
     latest = rated.sort_values("date").groupby("player_id").tail(1).set_index("player_id")
     top = latest.loc[played[played >= 200].index].nlargest(n, "rating_after")[::-1]
     fig, ax = plt.subplots(figsize=(7.5, 5.2), dpi=150)
-    fig.subplots_adjust(top=0.82, left=0.28, right=0.93, bottom=0.08)
+    fig.subplots_adjust(top=0.76, left=0.28, right=0.93, bottom=0.08)
     styled(
         ax,
         t,
-        f"Highest-rated players, {season}",
-        "Points per 48 minutes above an average player, from box scores (earlier games only)",
+        f"Model's current player ratings ({season} players)",
+        "Points per 48 min, from box scores. A fading average of recent games, so it still\n"
+        "carries part of last season early on. Not a ranking of this season alone.",
     )
     ax.grid(axis="y", visible=False)
     ax.grid(axis="x", color=t["grid"], linewidth=0.8)

@@ -62,8 +62,12 @@ and this project measures it rather than assuming it.
 
    <picture>
      <source media="(prefers-color-scheme: dark)" srcset="docs/figures/top_players_dark.png">
-     <img alt="Bar chart of the 12 highest-rated players this season, led by Nikola Jokić and Victor Wembanyama." src="docs/figures/top_players_light.png" width="560">
+     <img alt="Bar chart of the model's 12 highest player ratings among this season's players, led by Nikola Jokić and Victor Wembanyama." src="docs/figures/top_players_light.png" width="560">
    </picture>
+
+   Ratings fade old games out gradually, so early in a season they still lean on last season (that
+   is deliberate: a dozen games are a noisy sample). Like any simple box-score metric they reward
+   efficiency, so a high-volume scorer with ordinary efficiency rates lower than his points suggest.
 4. **Pre-game injuries.** For each game, the last official injury report at least an hour before
    tip-off. Of players listed there, 99.9% of "Out", 98% of "Doubtful", 49% of "Questionable" and
    10% of "Probable" go on to sit; each team's expected lineup is its rotation's ratings
