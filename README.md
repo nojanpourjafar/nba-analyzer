@@ -60,6 +60,20 @@ market's, so the market prices most of it. Walk-forward tuning with `--players` 
 market. `edge_check.py` tests, season by season, whether the model plus missing players adds
 anything to the market price.
 
+## Findings so far (2016-17 to 2024-25, closing lines)
+
+| Question | Answer |
+|---|---|
+| Is the model well calibrated? | Yes: within about 2 points in every probability bucket |
+| Does tuning help, out of sample? | Yes: 7 of 7 seasons, with and without player data |
+| Do rest, home court and missing players matter? | Yes: back-to-back ~1.8 pts, missing starter ~2 pts vs Elo |
+| Does the model beat the market? | No: log loss 0.622 vs 0.601 |
+| Does model + market beat the market? | No: a blend fitted on past seasons wins 2-3 of 7 seasons, average gain -0.0003 |
+| Does missing-player info beat the spread? | No: 51.4% / 52.0% / 53.5% at gaps of 20 / 30 / 45+ minutes vs 52.4% break-even; the best is +0.9 standard errors, within chance |
+
+Closing lines already contain what this model knows. Beating them would need information they
+don't have when they close, or betting earlier, against softer opening lines.
+
 No network? `python scripts/tune.py --simulate` runs the whole tuning loop on simulated seasons.
 
 `fetch.py` calls stats.nba.com through `nba_api`. The site throttles rapid requests, so each season is
@@ -112,5 +126,5 @@ calibration table went from favouring home teams by 5-8 points to within about 2
 2. ~~Tune `k` and `home_adv` on early seasons, test on later ones~~
 3. Add features: ~~rest days / back-to-backs~~, ~~travel~~, player availability (data fetch done)
 4. Logistic regression / gradient boosting on Elo + features
-5. Pull historical market prices and compare model vs market (paper trading only)
+5. ~~Pull historical market prices and compare model vs market~~ (no edge on closing lines; see Findings)
 6. Dashboard
