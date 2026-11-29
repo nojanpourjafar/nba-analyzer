@@ -281,3 +281,22 @@ def test_neutral_games_get_no_home_advantage():
     assert m.win_prob("A", "B") > 0.5
     m.update("A", "B", 90, 110, neutral=1)
     assert m.home_adv == 60  # a neutral-site result says nothing about home court
+
+
+def test_home_edge_learning_waits_until_the_next_day():
+    games = pd.DataFrame(
+        {
+            "game_id": ["1", "2", "3"],
+            "season": "2023-24",
+            "date": pd.to_datetime(["2024-01-01", "2024-01-01", "2024-01-02"]),
+            "home": ["A", "C", "E"],
+            "away": ["B", "D", "F"],
+            "home_pts": [130, 100, 100],
+            "away_pts": [100, 101, 101],
+        }
+    )
+    results, model = run_elo(games, EloModel(home_adv=60, home_k=5.0, b2b_penalty=0))
+    p = results["p_home"].tolist()
+    assert p[0] == p[1]  # same day: game 2 can't use game 1's result (all teams are new)
+    assert p[2] != p[0]  # next day: the home edge has moved
+    assert model.home_adv != 60

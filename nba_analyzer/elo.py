@@ -120,18 +120,27 @@ def run_elo(games: pd.DataFrame, model: EloModel | None = None) -> tuple[pd.Data
     ctx = {c: games[c].fillna(0).to_numpy() for c in CONTEXT_COLUMNS if c in games.columns}
     fatigue = model._fatigue(**ctx) if ctx else np.zeros(len(games))
     fatigue = np.broadcast_to(fatigue, len(games)).tolist()
-    columns = [games[c].tolist() for c in ("season", "home", "away", "home_pts", "away_pts")]
+    columns = [games[c].tolist() for c in ("season", "date", "home", "away", "home_pts", "away_pts")]
     neutral = games["neutral"].fillna(0).astype(int).tolist() if "neutral" in games else [0] * len(games)
-    probs, spreads, current_season = [], [], None
-    for season, home, away, home_pts, away_pts, tired, at_neutral in zip(
+    probs, spreads, current_season, current_day = [], [], None, None
+    day_home_adv, pending = model.home_adv, 0.0
+    for season, day, home, away, home_pts, away_pts, tired, at_neutral in zip(
         *columns, fatigue, neutral, strict=True
     ):
+        if day != current_day:
+            # Same-day games overlap in time, so home-edge learning from them applies only from
+            # the next day on (no team plays twice in a day, so ratings need no such care).
+            day_home_adv += pending
+            pending, current_day = 0.0, day
         if current_season is not None and season != current_season:
             model.new_season()
         current_season = season
+        model.home_adv = day_home_adv
         p_home, diff = model._step(home, away, home_pts, away_pts, tired, at_neutral)
+        pending += model.home_adv - day_home_adv
         probs.append(p_home)
         spreads.append(diff / ELO_PER_POINT)  # from the pre-game rating gap
+    model.home_adv = day_home_adv + pending
     out = games.copy()
     out["p_home"] = probs
     out["spread"] = spreads

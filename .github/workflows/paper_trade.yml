@@ -1,0 +1,39 @@
+name: Paper trading
+
+# Every day before the first tip-off: grade yesterday's predictions and predict the next two
+# days' games. The commit is the public timestamp proving each prediction came before its game.
+on:
+  schedule:
+    - cron: "17 15 * * *" # 15:17 UTC = 10:17 ET in winter, 11:17 ET in summer
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: paper-trading
+  cancel-in-progress: false
+
+jobs:
+  predict:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -e .
+      - run: python scripts/paper_trade.py
+      - name: Commit new predictions and the updated record
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add predictions/
+          if git diff --cached --quiet; then
+            echo "Nothing new to commit"
+            exit 0
+          fi
+          git commit -m "Paper trading: $(date -u +%Y-%m-%d) predictions and record"
+          git pull --rebase origin main
+          git push origin HEAD:main

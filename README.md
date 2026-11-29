@@ -19,6 +19,7 @@ ruff check . && ruff format --check .
 ```bash
 python scripts/fetch_sdv.py --start 2015 --end 2026 # games, player logs, injury reports (recommended)
 python scripts/evaluate.py --odds data/odds.csv    # full model, season by season, vs Elo and the market
+python scripts/paper_trade.py                      # grade past predictions, predict the next two days
 python scripts/fetch.py --start 2015 --end 2024   # pulls 2015-16 .. 2024-25 into data/games.csv
 python scripts/fetch_players.py --start 2015 --end 2024  # every player's minutes per game -> data/player_games.csv
 python scripts/availability_check.py --odds data/odds.csv # do missing players explain Elo's / the market's misses?
@@ -61,6 +62,16 @@ market's, so the market prices most of it. Walk-forward tuning with `--players` 
 1 Elo point per missing minute and beats the plain model in 7 of 7 seasons, but still trails the
 market. `edge_check.py` tests, season by season, whether the model plus missing players adds
 anything to the market price.
+
+## Live paper trading (2026-27)
+
+Every day before the first tip-off, a GitHub Actions job (`.github/workflows/paper_trade.yml`)
+downloads fresh data, predicts the next two days' games with the evaluated model and commits them
+to [`predictions/paper_log.csv`](predictions/paper_log.csv). A game's first prediction is never
+changed, and the commit history proves it was made before the game. The running record, graded
+automatically, is in [`predictions/RECORD.md`](predictions/RECORD.md). Live predictions use the
+newest injury report available that morning, so they may do slightly worse than the backtest,
+which uses the report an hour before tip-off.
 
 ## Findings so far (2016-17 to 2024-25, closing lines)
 
@@ -119,6 +130,7 @@ calibration table went from favouring home teams by 5-8 points to within about 2
 | `nba_analyzer/teams.py` | Team-name aliases for odds sources, plus each team's arena location |
 | `nba_analyzer/players.py` | Player ratings from box scores (weights fitted on 2015-18 only), using past games only |
 | `nba_analyzer/model.py` | Full model: Elo + lineup strength from player ratings and pre-game injury reports, re-fitted each season |
+| `nba_analyzer/live.py` | Live predictions with the evaluated model, and the append-only paper-trading log |
 | `nba_analyzer/tune.py` | Grid search over Elo parameters (including whether to learn home advantage), train/test split by season |
 | `nba_analyzer/simulate.py` | Simulated seasons with known team strengths, for tests and offline demos |
 | `scripts/` | Command-line entry points |

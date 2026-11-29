@@ -27,6 +27,7 @@ DATASETS = {
     "team_game_logs": "nba_stats_team_game_logs/team_game_logs_{end}.parquet",
     "player_game_logs": "nba_stats_player_game_logs/player_game_logs_{end}.parquet",
     "injury_report": "nba_stats_injury_report/injury_report_{end}.parquet",
+    "schedule": "nba_stats_schedules/nba_schedule_{end}.parquet",
 }
 REGULAR_SEASON = "002"  # game IDs starting 002 are regular-season games
 
@@ -36,14 +37,17 @@ def season_end(season: str) -> int:
     return int(season[:4]) + 1
 
 
-def download(dataset: str, season: str, cache_dir: str | Path = "data/raw", retries: int = 3) -> Path | None:
+def download(
+    dataset: str, season: str, cache_dir: str | Path = "data/raw", retries: int = 3, refresh: bool = False
+) -> Path | None:
     """Path to the cached parquet file for one season, downloading it if needed.
 
+    refresh=True downloads again even if cached (the current season's files grow daily).
     Returns None when sportsdataverse has no file for that season (e.g. injury reports before
     2018-19). Other failures are retried with a short backoff, then raised.
     """
     path = Path(cache_dir) / DATASETS[dataset].split("/")[1].format(end=season_end(season))
-    if path.exists() and _is_parquet(path):
+    if path.exists() and _is_parquet(path) and not refresh:
         return path
     url = f"{BASE}/{DATASETS[dataset].format(end=season_end(season))}"
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -157,3 +161,26 @@ def load_injuries(seasons: list[str], cache_dir="data/raw") -> pd.DataFrame:
     abbr = {t["id"]: t["abbreviation"] for t in teams.get_teams()}
     out["team"] = out.pop("team_id").map(abbr)
     return out[INJURY_COLUMNS].sort_values(["tipoff", "game_id", "report_time"]).reset_index(drop=True)
+
+
+def load_schedule(season: str, cache_dir="data/raw", refresh: bool = False) -> pd.DataFrame:
+    """Regular-season schedule: game_id, season, date, home, away, played (has a final score)."""
+    path = download("schedule", season, cache_dir, refresh=refresh)
+    if path is None:
+        return pd.DataFrame(columns=["game_id", "season", "date", "home", "away", "played"])
+    raw = pd.read_parquet(path)
+    raw = raw[raw["game_id"].astype(str).str.startswith(REGULAR_SEASON)]
+    return (
+        pd.DataFrame(
+            {
+                "game_id": raw["game_id"].astype(str),
+                "season": season,
+                "date": pd.to_datetime(raw["game_date"]),
+                "home": raw["home_team_abbreviation"],
+                "away": raw["away_team_abbreviation"],
+                "played": raw["home_pts"].notna(),
+            }
+        )
+        .sort_values(["date", "game_id"])
+        .reset_index(drop=True)
+    )
