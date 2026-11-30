@@ -11,7 +11,7 @@ every day**, committed to this repository before the games start.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/figures/elo_race_dark.gif">
-  <img alt="Animated bar chart: the top 10 teams by Elo rating, week by week through the 2025-26 season, ending with OKC, SAS and BOS on top." src="docs/figures/elo_race_light.gif" width="620">
+  <img alt="Animated bar-chart race of the top 12 NBA teams by Elo rating through the 2025-26 season, with win-loss records; OKC leads most of the way and San Antonio finishes first." src="docs/figures/elo_race_light.gif" width="620">
 </picture>
 
 ## Results

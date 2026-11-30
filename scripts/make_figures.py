@@ -125,39 +125,122 @@ def top_players(players: pd.DataFrame, t: dict, path: Path, n: int = 12) -> None
     plt.close(fig)
 
 
-def elo_race(games: pd.DataFrame, season: str, t: dict, path: Path, n: int = 10) -> None:
+def race_keyframes(games: pd.DataFrame, season: str, step: int = 2) -> list[dict]:
+    """Elo ratings and win-loss records after every `step` game days of a season."""
     played = games[games["season"] <= season]
-    days = pd.date_range(played[played["season"] == season]["date"].min(),
-                         played[played["season"] == season]["date"].max(), freq="7D")  # fmt: skip
-    frames = []
+    current = played[played["season"] == season]
+    days = sorted(current["date"].unique())
+    days = days[::step] + ([days[-1]] if (len(days) - 1) % step else [])
+    teams = sorted(set(current["home"]) | set(current["away"]))
+    keys = []
     for day in days:
         _, model = run_elo(played[played["date"] <= day], EloModel(home_adv=40.0))
-        teams = set(played.loc[played["season"] == season, "home"])
-        ratings = pd.Series({k: v for k, v in model.ratings.items() if k in teams})
-        frames.append((day, ratings.nlargest(n)[::-1]))
-    frames += [frames[-1]] * 8  # hold the final standings
-    lo = min(r.min() for _, r in frames) - 40
-    hi = max(r.max() for _, r in frames) + 25
-    fig, ax = plt.subplots(figsize=(7.5, 5), dpi=100)
-    fig.subplots_adjust(top=0.8, left=0.1, right=0.95, bottom=0.08)
+        so_far = current[current["date"] <= day]
+        home_won = so_far["home_pts"] > so_far["away_pts"]
+        wins = pd.concat([so_far.loc[home_won, "home"], so_far.loc[~home_won, "away"]]).value_counts()
+        losses = pd.concat([so_far.loc[~home_won, "home"], so_far.loc[home_won, "away"]]).value_counts()
+        ratings = pd.Series({t: model.ratings[t] for t in teams})
+        keys.append({"day": pd.Timestamp(day), "ratings": ratings, "rank": ratings.rank(ascending=False) - 1,
+                     "wins": wins.reindex(teams, fill_value=0), "losses": losses.reindex(teams, fill_value=0),
+                     "progress": len(so_far) / len(current)})  # fmt: skip
+    return keys
 
-    def draw(i):
-        day, ratings = frames[i]
+
+def elo_race(
+    keys: list[dict], season: str, t: dict, path: Path, n: int = 12, sub: int = 4, fps: int = 15
+) -> None:
+    """A smooth bar-chart race of the top `n` teams' Elo ratings through a season."""
+    glide: dict = {}
+    frames = [(i, j / sub) for i in range(len(keys) - 1) for j in range(sub)] + [
+        (len(keys) - 1, 0.0)
+    ] * fps * 3
+    top_values = pd.concat([k["ratings"][k["rank"] < n] for k in keys])
+    lo, hi = top_values.min() - 70, top_values.max() + 95
+    fig, ax = plt.subplots(figsize=(8, 5.4), dpi=100)
+    fig.subplots_adjust(top=0.8, left=0.1, right=0.97, bottom=0.05)
+
+    def draw(frame):
+        i, frac = frames[frame]
+        a, b = keys[i], keys[min(i + 1, len(keys) - 1)]
+        e = frac  # constant speed between snapshots: no stop-start pulsing
+        value = a["ratings"] + (b["ratings"] - a["ratings"]) * e
+        # Slot = order by the rating shown right now; each bar glides toward its slot over a few
+        # frames, so only teams actually passing each other overlap, and only briefly.
+        if "order" not in glide or frame == 0:
+            glide["order"] = list(value.sort_values(ascending=False).index)
+        order = glide["order"]
+        margin = 0.0 if i == len(keys) - 1 else 5.0  # 5 Elo is noise; final standings exact
+        swapped = True
+        while swapped:  # a team passes another only once clearly ahead: near-ties don't flicker
+            swapped = False
+            for k in range(len(order) - 1):
+                if value[order[k + 1]] > value[order[k]] + margin:
+                    order[k], order[k + 1] = order[k + 1], order[k]
+                    swapped = True
+        target = pd.Series(range(len(order)), index=order, dtype=float)[value.index]
+        if "y" not in glide or frame == 0:
+            glide["y"] = target.copy()
+        glide["y"] = glide["y"] + 0.5 * (target - glide["y"])
+        rank = glide["y"]
+        later = b if frac >= 0.5 else a
         ax.clear()
         for txt in fig.texts[:]:
             txt.remove()
-        styled(ax, t, f"Top {n} teams by Elo rating, {season}", f"Week of {day:%b %d, %Y}")
+        for line in fig.lines[:]:
+            line.remove()
+        styled(ax, t, f"The {season} NBA season in Elo ratings",
+               f"Top {n} teams, re-ranked as they pass each other. Record = wins-losses so far.")  # fmt: skip
+        progress = a["progress"] + (b["progress"] - a["progress"]) * e
+        fig.add_artist(plt.Line2D([0.02, 0.98], [0.845, 0.845], color=t["grid"], linewidth=3))
+        fig.add_artist(
+            plt.Line2D([0.02, 0.02 + 0.96 * progress], [0.845, 0.845], color=t["model"], linewidth=3)
+        )
         ax.grid(axis="y", visible=False)
         ax.grid(axis="x", color=t["grid"], linewidth=0.8)
-        ax.barh(ratings.index, ratings.to_numpy() - lo, left=lo, color=t["model"], height=0.62)
-        for y, v in enumerate(ratings.to_numpy()):
-            ax.text(v + 4, y, f"{v:.0f}", va="center", color=t["text"], fontsize=9)
+        shown = rank[rank < n + 0.5].sort_values()  # includes the team sliding in from below
+        y = n - 1 - shown
+        # A ring in the surface colour keeps bars distinct while they pass each other.
+        ax.barh(y, value[shown.index] - lo, left=lo, color=t["model"], height=0.74,
+                edgecolor=t["surface"], linewidth=2)  # fmt: skip
+        for team in shown.index[shown <= n - 0.75]:  # only bars fully on screen
+            row = n - 1 - shown[team]
+            moving = abs(glide["y"][team] - target[team])
+            if moving > 0.35:
+                continue  # mid-pass (bars on top of each other, ~0.15 s): no labels to collide
+            label = dict(va="center", color=t["text"], fontweight="bold")
+            ax.text(lo - 6, row, team, ha="right", fontsize=11, **label)
+            if moving > 0.2:
+                continue  # numbers reappear once the bar has settled
+            record = f"{later['wins'][team]}-{later['losses'][team]}"
+            ax.text(value[team] + 6, row, f"{value[team]:.0f}", ha="left", va="center", color=t["text"],
+                    fontsize=10, fontweight="bold")  # fmt: skip
+            ax.text(value[team] + 46, row, record, ha="left", va="center", color=t["muted"], fontsize=9.5)
+        day = a["day"] + (b["day"] - a["day"]) * e
+        ax.text(0.985, 0.04, f"{day:%b %d}", transform=ax.transAxes, ha="right", va="bottom",
+                color=t["muted"], fontsize=28, fontweight="bold", alpha=0.55)  # fmt: skip
         ax.set_xlim(lo, hi)
-        ax.tick_params(axis="y", labelcolor=t["text"], labelsize=11)
+        ax.set_ylim(-0.55, n - 0.4)
+        ax.set_yticks([])
+        ax.tick_params(axis="x", labelbottom=False)  # values are on the bars
+        ax.spines["bottom"].set_visible(False)
 
     anim = animation.FuncAnimation(fig, draw, frames=len(frames))
-    anim.save(path, writer=animation.PillowWriter(fps=3), savefig_kwargs={"facecolor": t["surface"]})
+    anim.save(path, writer=animation.PillowWriter(fps=fps), savefig_kwargs={"facecolor": t["surface"]})
     plt.close(fig)
+    shrink_gif(path, fps)
+
+
+def shrink_gif(path: Path, fps: int, colors: int = 32) -> None:
+    """Re-encode with one small shared palette: a much smaller file, visually the same."""
+    from PIL import Image, ImageSequence
+
+    with Image.open(path) as gif:
+        frames = [f.convert("RGB") for f in ImageSequence.Iterator(gif)]
+    palette = frames[len(frames) // 2].quantize(colors=colors, method=Image.Quantize.MEDIANCUT)
+    small = [f.quantize(palette=palette, dither=Image.Dither.NONE) for f in frames]
+    small[0].save(
+        path, save_all=True, append_images=small[1:], duration=round(1000 / fps), loop=0, optimize=True
+    )
 
 
 def main() -> None:
@@ -173,11 +256,12 @@ def main() -> None:
     pred = pred.dropna(subset=["p_model"])
     games = pd.read_csv(f"{args.data}/games.csv", parse_dates=["date"], **read)
     players = pd.read_csv(f"{args.data}/player_games.csv", parse_dates=["date"], **read)
+    keys = race_keyframes(games, args.race_season, step=3)
     for mode, t in THEMES.items():
         log_loss_by_season(pred, t, out / f"log_loss_by_season_{mode}.png")
         calibration(pred, t, out / f"calibration_{mode}.png")
         top_players(players, t, out / f"top_players_{mode}.png")
-        elo_race(games, args.race_season, t, out / f"elo_race_{mode}.gif")
+        elo_race(keys, args.race_season, t, out / f"elo_race_{mode}.gif")
         print(f"{mode}: 4 figures written to {out}")
 
 
