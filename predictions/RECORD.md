@@ -1,6 +1,6 @@
 # Paper-trading record
 
-Updated 2026-11-30 17:57 ET. Every prediction here was committed to this repository before its game started; the commit history is the timestamp.
+Updated 2026-11-30 18:01 ET. Every prediction here was committed to this repository before its game started; the commit history is the timestamp.
 
 ## So far
 
@@ -33,10 +33,10 @@ Updated 2026-11-30 17:57 ET. Every prediction here was committed to this reposit
 | 2026-11-30 | MIL | SAS | SAS | 85% |
 | 2026-11-30 | SAC | NOP | NOP | 53% |
 | 2026-12-01 | CLE | IND | CLE | 68% |
-| 2026-12-01 | PHI | MEM | MEM | nan% |
-| 2026-12-01 | MIA | ATL | ATL | nan% |
+| 2026-12-01 | PHI | MEM | PHI | 58% |
+| 2026-12-01 | MIA | ATL | MIA | 61% |
 | 2026-12-01 | CHI | NYK | NYK | 76% |
 | 2026-12-01 | HOU | TOR | HOU | 78% |
 | 2026-12-01 | PHX | LAC | PHX | 72% |
 | 2026-12-01 | POR | MIN | POR | 56% |
-| 2026-12-01 | GSW | UTA | UTA | nan% |
+| 2026-12-01 | GSW | UTA | GSW | 67% |
