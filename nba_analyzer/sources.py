@@ -28,7 +28,10 @@ DATASETS = {
     "player_game_logs": "nba_stats_player_game_logs/player_game_logs_{end}.parquet",
     "injury_report": "nba_stats_injury_report/injury_report_{end}.parquet",
     "schedule": "nba_stats_schedules/nba_schedule_{end}.parquet",
+    "possessions": "nba_stats_possessions/nba_possessions_{end}.parquet",
 }
+OFFENSE = [f"off_player_{i}" for i in range(1, 6)]
+DEFENSE = [f"def_player_{i}" for i in range(1, 6)]
 REGULAR_SEASON = "002"  # game IDs starting 002 are regular-season games
 
 
@@ -184,3 +187,24 @@ def load_schedule(season: str, cache_dir="data/raw", refresh: bool = False) -> p
         .sort_values(["date", "game_id"])
         .reset_index(drop=True)
     )
+
+
+def load_possessions(seasons: list[str], cache_dir="data/raw", refresh: bool = False) -> pd.DataFrame:
+    """Every regular-season possession: game_id, points, and the five players on offense and on defense.
+
+    Garbage-time possessions (flagged in the source) and the rare ones without a full lineup are dropped.
+    """
+    frames = []
+    for season in seasons:
+        path = download("possessions", season, cache_dir, refresh=refresh)
+        if path is None:
+            log.warning("No possession data for %s", season)
+            continue
+        raw = pd.read_parquet(path, columns=["game_id", "points", "is_garbage_time", *OFFENSE, *DEFENSE])
+        keep = raw["game_id"].astype(str).str.startswith(REGULAR_SEASON) & ~raw["is_garbage_time"].astype(
+            bool
+        )
+        raw = raw[keep].dropna(subset=OFFENSE + DEFENSE)
+        frames.append(raw.drop(columns="is_garbage_time").astype({c: int for c in OFFENSE + DEFENSE}))
+    columns = ["game_id", "points", *OFFENSE, *DEFENSE]
+    return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=columns)

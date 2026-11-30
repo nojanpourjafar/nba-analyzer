@@ -92,7 +92,7 @@ def main() -> None:
     today = pd.Timestamp(now.date())
     season = current_season(today)
     seasons = [season_label(y) for y in range(args.first_season, int(season[:4]) + 1)]
-    for dataset in ("team_game_logs", "player_game_logs", "injury_report", "schedule"):
+    for dataset in ("team_game_logs", "player_game_logs", "injury_report", "schedule", "possessions"):
         sources.download(dataset, season, args.cache, refresh=True)  # current season changes daily
 
     games = sources.load_games(seasons, args.cache)
@@ -110,7 +110,11 @@ def main() -> None:
     upcoming = upcoming[upcoming["game_id"].map(tipoffs).fillna(pd.Timestamp.max) > as_of]  # not started
 
     log_path = Path(args.log)
-    added = log_predictions(predict_upcoming(games, players, injuries, upcoming, as_of), log_path)
+    possessions = sources.load_possessions(seasons, args.cache)
+    possessions = possessions[possessions["game_id"].isin(games["game_id"])]  # completed games only
+    added = log_predictions(
+        predict_upcoming(games, players, injuries, possessions, upcoming, as_of), log_path
+    )
     print(
         f"Logged {len(added)} new predictions ({len(upcoming)} upcoming games in the next {args.days} days)"
     )

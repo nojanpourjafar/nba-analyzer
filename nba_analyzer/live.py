@@ -21,8 +21,8 @@ import pandas as pd
 from nba_analyzer.elo import EloModel, run_elo
 from nba_analyzer.evaluate import _fit_logistic
 from nba_analyzer.features import add_lineup_strength, pregame_injuries
-from nba_analyzer.model import BOX_WEIGHT_SEASONS, FEATURES, _design
-from nba_analyzer.players import fit_box_weights, rate_players
+from nba_analyzer.model import FEATURES, _design, player_ratings
+from nba_analyzer.rapm import REPLACEMENT
 
 LOG_COLUMNS = [
     "game_id", "date", "home", "away", "p_home", "p_elo", "elo_spread", "lineup_gap",
@@ -32,7 +32,7 @@ FEATURE_SET = ("elo", "lineup")
 
 
 def team_lineup_now(rated: pd.DataFrame, team: str, season: str, p_sit: dict, window: int = 10,
-                    replacement: float = -2.0) -> tuple[float, float]:  # fmt: skip
+                    replacement: float = REPLACEMENT) -> tuple[float, float]:  # fmt: skip
     """(full, loss) for a team's next game, computed exactly as add_lineup_strength would."""
     t = rated[(rated["season"] == season) & (rated["team"] == team)]
     if t.empty:  # first game of the season: no rotation known yet
@@ -65,19 +65,20 @@ def predict_upcoming(
     games: pd.DataFrame,
     player_games: pd.DataFrame,
     injuries: pd.DataFrame,
+    possessions: pd.DataFrame,
     upcoming: pd.DataFrame,
     as_of: pd.Timestamp,
 ) -> pd.DataFrame:
     """Predictions for `upcoming` (game_id, date, season, home, away) as they could be made at `as_of`.
 
-    `games`, `player_games` and `injuries` must only contain information from before `as_of`
+    `games`, `player_games`, `injuries` and `possessions` must only contain information from before `as_of`
     (completed games, published reports). `as_of` is US Eastern time, like the injury reports.
     """
     if upcoming.empty:
         return pd.DataFrame(columns=LOG_COLUMNS)
     results, elo = run_elo(games, EloModel(home_adv=40.0))
-    rated = rate_players(player_games, fit_box_weights(player_games, BOX_WEIGHT_SEASONS))
-    history = add_lineup_strength(results, rated, pregame_injuries(injuries))
+    rated = player_ratings(games, player_games, possessions)
+    history = add_lineup_strength(results, rated, pregame_injuries(injuries), replacement=REPLACEMENT)
     usable = pd.concat([FEATURES[f](history) for f in FEATURE_SET], axis=1).notna().all(axis=1)
     weights = _fit_logistic(_design(history[usable], FEATURE_SET), history.loc[usable, "home_win"].to_numpy())
 

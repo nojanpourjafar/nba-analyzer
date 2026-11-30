@@ -28,8 +28,8 @@ def test_live_lineup_matches_the_backtest_feature():
     rated = _rated()
     games = pd.DataFrame({"game_id": ["6"], "home": ["BOS"], "away": ["NYK"]})
     pregame = pd.DataFrame({"game_id": ["6"], "player_id": [2], "p_sit": [0.5]})
-    backtest = add_lineup_strength(games, rated, pregame).iloc[0]
-    full, loss = team_lineup_now(rated[rated["game_id"] != "6"], "BOS", "2023-24", {2: 0.5})
+    backtest = add_lineup_strength(games, rated, pregame, replacement=-1.0).iloc[0]
+    full, loss = team_lineup_now(rated[rated["game_id"] != "6"], "BOS", "2023-24", {2: 0.5}, replacement=-1.0)
     assert full == backtest["home_full"]
     assert loss == backtest["home_loss"]
 

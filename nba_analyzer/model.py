@@ -1,9 +1,10 @@
 """The full model: Elo plus player-based lineup strength, re-fitted before every season.
 
-prepare() runs Elo and adds each team's expected lineup strength from player ratings and the
-last injury report before tip-off. predict_walk_forward() then fits a logistic regression of the
-home win on those inputs using only earlier seasons, and predicts each season in turn, so every
-prediction is one that could have been made at the time.
+prepare() runs Elo and adds each team's expected lineup strength from player ratings (RAPM from
+play-by-play, shrunk toward box-score ratings) and the last injury report before tip-off.
+predict_walk_forward() then fits a logistic regression of the home win on those inputs using only
+earlier seasons, and predicts each season in turn, so every prediction is one that could have been
+made at the time.
 """
 
 from __future__ import annotations
@@ -15,6 +16,7 @@ from nba_analyzer.elo import EloModel, run_elo
 from nba_analyzer.evaluate import _fit_logistic
 from nba_analyzer.features import add_lineup_strength, pregame_injuries
 from nba_analyzer.players import fit_box_weights, rate_players
+from nba_analyzer.rapm import BOX_PRIOR_SCALE, REPLACEMENT, rapm_snapshots, rate_from_snapshots
 
 BOX_WEIGHT_SEASONS = ["2015-16", "2016-17", "2017-18"]  # before any season the model is tested on
 FEATURES = {
@@ -23,18 +25,30 @@ FEATURES = {
 }
 
 
+def player_ratings(
+    games: pd.DataFrame,
+    player_games: pd.DataFrame,
+    possessions: pd.DataFrame,
+    box_seasons: list[str] = BOX_WEIGHT_SEASONS,
+) -> pd.DataFrame:
+    """player_games with rating_after: RAPM from earlier possessions, shrunk toward box-score ratings."""
+    box = rate_players(player_games, fit_box_weights(player_games, box_seasons))
+    prior = box[["date", "player_id"]].assign(value=box["rating_after"] * BOX_PRIOR_SCALE)
+    return rate_from_snapshots(player_games, rapm_snapshots(possessions, games, prior))
+
+
 def prepare(
     games: pd.DataFrame,
     player_games: pd.DataFrame,
     injuries: pd.DataFrame,
+    possessions: pd.DataFrame,
     elo: EloModel | None = None,
     box_seasons: list[str] = BOX_WEIGHT_SEASONS,
 ) -> pd.DataFrame:
     """Elo results plus lineup strength for every game (NaN lineup where there's no report)."""
     results, _ = run_elo(games, elo or EloModel(home_adv=40.0))
-    weights = fit_box_weights(player_games, box_seasons)
-    rated = rate_players(player_games, weights)
-    return add_lineup_strength(results, rated, pregame_injuries(injuries))
+    rated = player_ratings(games, player_games, possessions, box_seasons)
+    return add_lineup_strength(results, rated, pregame_injuries(injuries), replacement=REPLACEMENT)
 
 
 def _design(results: pd.DataFrame, features: tuple[str, ...]) -> np.ndarray:

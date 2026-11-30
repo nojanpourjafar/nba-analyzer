@@ -3,8 +3,8 @@
 [![CI](https://github.com/nojanpourjafar/nba-analyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/nojanpourjafar/nba-analyzer/actions/workflows/ci.yml)
 [![Paper trading](https://github.com/nojanpourjafar/nba-analyzer/actions/workflows/paper_trade.yml/badge.svg)](predictions/RECORD.md)
 
-Win probabilities for every NBA game from team strength, rest, player ratings and the league's
-official pre-game injury reports, tested the strict way: every prediction uses only information
+Win probabilities for every NBA game from team strength, rest, play-by-play player ratings and the
+league's official pre-game injury reports, tested the strict way: every prediction uses only information
 that was public before tip-off, every season is predicted by a model fitted only on earlier
 seasons, and the result is checked against the betting market. It also makes **live predictions
 every day**, committed to this repository before the games start.
@@ -21,10 +21,11 @@ On 7,035 games from 2019-20 to 2024-25 (the seasons with both injury reports and
 | | Accuracy | Log loss | Brier |
 |---|---|---|---|
 | Elo only | 64.6% | 0.6255 | 0.2181 |
-| **Elo + player lineups** (this model) | **66.1%** | **0.6149** | **0.2134** |
+| Elo + box-score player lineups (previous version) | 66.1% | 0.6149 | 0.2134 |
+| **Elo + play-by-play player lineups** (this model) | **66.5%** | **0.6094** | **0.2111** |
 | Betting market (closing line, margin removed) | 67.6% | 0.6022 | 0.2077 |
 
-Adding player ratings and pre-game injuries closes about 45% of the gap between plain Elo and
+Adding player ratings and pre-game injuries closes about 69% of the gap between plain Elo and
 the market, and the model beats Elo in every season, including the current one so far.
 For context, strong public NBA models land roughly in the mid-to-high 60s; single games have too much luck in
 them for anything close to 100%.
@@ -34,7 +35,7 @@ them for anything close to 100%.
   <img alt="Line chart of log loss per season from 2019-20 to 2026-27: the model is below Elo every season and above the market, which has odds through 2024-25." src="docs/figures/log_loss_by_season_light.png" width="720">
 </picture>
 
-It is also **well calibrated**: when it says 70%, the home team wins about 70% of the time.
+It is also **well calibrated**: when it says 70%, the home team wins close to 70% of the time.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/figures/calibration_dark.png">
@@ -55,19 +56,23 @@ and this project measures it rather than assuming it.
 2. **Elo.** FiveThirtyEight-style team ratings with a margin-of-victory multiplier, a home-court
    edge that is learned as seasons go (it collapsed in the 2020 bubble), a back-to-back penalty,
    and no home edge at neutral sites (Mexico City, Paris, NBA Cup games in Las Vegas).
-3. **Player ratings.** A simple box plus-minus: how points, shots, rebounds, assists, steals and
-   turnovers relate to a team's scoring margin while a player is on the floor, learned from
-   2015-16 to 2017-18 only, then applied to every later game as a fading, minutes-weighted
-   average shrunk toward replacement level.
+3. **Player ratings from play-by-play (RAPM).** Every possession since 2015-16 (2.6 million, garbage
+   time excluded) is one equation: points scored depend on the five players on offense and the five
+   on defense. Solving them all together credits each player with how the score moves while he is
+   on the floor, adjusted for teammates and opponents, so it sees defense and off-ball value that
+   box scores miss. Ratings are shrunk toward half of a box-score rating (a simple box plus-minus
+   learned from 2015-16 to 2017-18 only), older possessions fade with a two-year half-life, and
+   they are re-solved every three game days from earlier possessions only.
 
    <picture>
      <source media="(prefers-color-scheme: dark)" srcset="docs/figures/top_players_dark.png">
-     <img alt="Bar chart of the model's 12 highest player ratings among this season's players, led by Nikola Jokić and Victor Wembanyama." src="docs/figures/top_players_light.png" width="560">
+     <img alt="Bar chart of the model's 12 highest player ratings among this season's players, from play-by-play: Victor Wembanyama, Nikola Jokić and Giannis Antetokounmpo lead." src="docs/figures/top_players_light.png" width="560">
    </picture>
 
-   Ratings fade old games out gradually, so early in a season they still lean on last season (that
-   is deliberate: a dozen games are a noisy sample). Like any simple box-score metric they reward
-   efficiency, so a high-volume scorer with ordinary efficiency rates lower than his points suggest.
+   Old games fade out gradually, so early in a season ratings still lean on last season; that is
+   deliberate, and faster-adapting versions predicted worse (see Findings). Switching the lineups
+   from box-score ratings to these play-by-play ratings improved log loss on seasons held out
+   while choosing the settings (2023-24 to 2026-27) from 0.5962 to 0.5897.
 4. **Pre-game injuries.** For each game, the last official injury report at least an hour before
    tip-off. Of players listed there, 99.9% of "Out", 98% of "Doubtful", 49% of "Questionable" and
    10% of "Probable" go on to sit; each team's expected lineup is its rotation's ratings
@@ -84,7 +89,7 @@ and this project measures it rather than assuming it.
 - **Live = backtest.** On real days, live predictions reproduce the evaluated backtest exactly.
 - **Measured against the market**, the hardest benchmark there is, rather than only against a
   naive baseline.
-- **107 offline tests** run in CI, including checks that later results can never change an
+- **112 offline tests** run in CI, including checks that later results can never change an
   earlier prediction.
 
 ## Live paper trading (2026-27)
@@ -97,6 +102,10 @@ changed, and the commit history proves it was made before the game. The running 
 **[`predictions/RECORD.md`](predictions/RECORD.md)**. Live predictions use the newest injury report
 available that morning, so they may do slightly worse than the backtest, which uses the report an
 hour before tip-off.
+
+The first 14 predictions (games on November 29 and 30, 2026) were made with the previous,
+box-score version of the player ratings; every later prediction uses the play-by-play version.
+Locked predictions are never re-made with a newer model.
 
 ## Quick start
 
@@ -143,12 +152,13 @@ gets the same data from anywhere. The odds file needs the columns
 
 | Question | Answer |
 |---|---|
-| Is the model well calibrated? | Yes: within about 2 points in nearly every probability bucket |
+| Is the model well calibrated? | Yes: within about 2-4 points in every well-populated probability bucket |
 | Does tuning help, out of sample? | Yes: walk-forward tuning beat the earlier defaults in 7 of 7 seasons |
 | Do rest, home court and missing players matter? | Yes: a back-to-back costs ~1.8 points; a missing starter ~2 points against Elo's spread |
-| Do player ratings + pre-game injury reports help? | Yes: accuracy 64.6% -> 66.1%, log loss 0.626 -> 0.615 on 7,035 games |
-| Does the model beat the market? | No: 66.1% vs 67.6%, log loss 0.615 vs 0.602 |
-| Does model + market beat the market? | No: a season-by-season blend adds nothing (with plain Elo -0.0002; with missing players -0.0003; with the full model -0.0007) |
+| Do player ratings + pre-game injury reports help? | Yes: accuracy 64.6% -> 66.1%, log loss 0.626 -> 0.615 on 7,035 games with box-score ratings |
+| Do play-by-play ratings (RAPM) beat box-score ratings? | Yes: settings chosen on 2019-20 to 2022-23, then on untouched 2023-24 to 2026-27 log loss 0.5962 -> 0.5897 and accuracy 67.2% -> 67.6%, better in all three complete seasons; overall 66.5% and 0.609 |
+| Does the model beat the market? | No: 66.5% vs 67.6%, log loss 0.609 vs 0.602 (it scores better in 2019-20 and 2021-22, but those seasons helped choose the RAPM settings) |
+| Does model + market beat the market? | No: a season-by-season blend adds nothing (with plain Elo -0.0002; with missing players -0.0003; with box-score lineups -0.0007; with play-by-play lineups -0.0003) |
 | Does any of it beat the spread? | No: 50.0-51.3% against the spread, and 51.4-53.5% backing the side missing fewer minutes, vs 52.4% break-even; the best is within chance |
 | Do faster-adapting player ratings help (e.g. catching a star's slump sooner)? | No: fading old games faster, or fading last season at each new season, both predicted worse. A wider search (fade, minutes window, replacement level, re-learned box weights, Elo settings, rest) found a 0.002 gain on 2019-20 to 2022-23 that vanished on untouched 2023-24 to 2026-27 (0.5962 both ways), so the settings were left as they are |
 | Has home-court advantage changed? | Yes: the learned edge settles near 34 Elo points (about 1.2 points of margin) whatever it starts from, well below the classic 100 |
@@ -184,10 +194,11 @@ carryover 0.65, back-to-back penalty 50, no travel penalty) are what walk-forwar
 
 | File | Purpose |
 |---|---|
-| `nba_analyzer/sources.py` | Download game logs, injury reports and schedules from sportsdataverse, cached in `data/raw/` |
+| `nba_analyzer/sources.py` | Download game logs, possessions, injury reports and schedules from sportsdataverse, cached in `data/raw/` |
 | `nba_analyzer/data.py` | Fetch from stats.nba.com; build one row per game (neutral sites included) and player game logs |
 | `nba_analyzer/elo.py` | Elo: learned home edge, back-to-back / travel / missing-player penalties, neutral sites, season regression |
-| `nba_analyzer/players.py` | Player ratings from box scores, using earlier games only |
+| `nba_analyzer/rapm.py` | Play-by-play player ratings (RAPM), re-solved from earlier possessions only |
+| `nba_analyzer/players.py` | Box-score player ratings (the RAPM prior), using earlier games only |
 | `nba_analyzer/features.py` | Rest, back-to-backs, travel, pre-game injury snapshots, missing minutes, lineup strength |
 | `nba_analyzer/model.py` | The full model: Elo + lineup strength, re-fitted before each season |
 | `nba_analyzer/live.py` | Live predictions with the evaluated model, and the append-only paper-trading log |
@@ -196,13 +207,13 @@ carryover 0.65, back-to-back penalty 50, no travel penalty) are what walk-forwar
 | `nba_analyzer/tune.py` | Grid search and walk-forward tuning of Elo settings |
 | `nba_analyzer/teams.py`, `simulate.py` | Team-name aliases and arena locations; simulated seasons for tests and demos |
 | `scripts/` | Command-line entry points |
-| `tests/` | 107 offline tests |
+| `tests/` | 112 offline tests |
 | `predictions/` | Live paper-trading log and record (written by the daily job) |
 | `docs/figures/` | Charts and the GIF (`scripts/make_figures.py`) |
 
 ## Data and credits
 
-- Game logs, player box scores, injury reports and schedules:
+- Game logs, player box scores, play-by-play possessions, injury reports and schedules:
   [sportsdataverse-data](https://github.com/sportsdataverse/sportsdataverse-data) (CC BY 4.0),
   republished from stats.nba.com; or stats.nba.com directly via [nba_api](https://github.com/swar/nba_api).
 - Historical odds: `OddsData.sqlite` from
@@ -215,5 +226,5 @@ carryover 0.65, back-to-back penalty 50, no travel penalty) are what walk-forwar
 ## Ideas for later
 
 - Opening lines (softer than closing lines) are the most plausible place for an edge, if a source turns up.
-- Lineup-level and play-by-play ratings instead of box-score ratings.
+- Separate offensive and defensive player ratings, and lineup-level ratings.
 - A small web dashboard over the live predictions.

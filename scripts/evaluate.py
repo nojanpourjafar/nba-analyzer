@@ -2,7 +2,8 @@
 
 Usage:  python scripts/evaluate.py [--odds data/odds.csv]
 
-Needs data/games.csv, data/player_games.csv and data/injuries.csv (fetch_sdv.py). Every season
+Needs data/games.csv, data/player_games.csv and data/injuries.csv (fetch_sdv.py); play-by-play
+possessions are downloaded into data/raw/ on first use. Every season
 from 2019-20 on is predicted by a model fitted only on earlier seasons, using only what was public
 before tip-off (the last injury report at least an hour before the game). With --odds, the model
 is compared with the betting market on the same games. Predictions are saved for the report.
@@ -12,6 +13,7 @@ import argparse
 
 import pandas as pd
 
+from nba_analyzer import sources
 from nba_analyzer.evaluate import accuracy, blend_walk_forward, brier, calibration_table, log_loss
 from nba_analyzer.market import attach_market, load_odds
 from nba_analyzer.model import predict_walk_forward, prepare
@@ -39,6 +41,7 @@ def main() -> None:
     ap.add_argument("--data", default="data")
     ap.add_argument("--odds", help="data/odds.csv (import_odds.py) to compare with the market")
     ap.add_argument("--out", default="data/model_predictions.csv")
+    ap.add_argument("--cache", default="data/raw", help="where play-by-play files are cached")
     args = ap.parse_args()
 
     read = dict(dtype={"game_id": str})
@@ -46,7 +49,8 @@ def main() -> None:
     players = pd.read_csv(f"{args.data}/player_games.csv", parse_dates=["date"], **read)
     injuries = pd.read_csv(f"{args.data}/injuries.csv", parse_dates=["report_time", "tipoff"], **read)
 
-    results, weights = predict_walk_forward(prepare(games, players, injuries))
+    possessions = sources.load_possessions(sorted(games["season"].unique()), args.cache)
+    results, weights = predict_walk_forward(prepare(games, players, injuries, possessions))
     if args.odds:
         results = attach_market(results, load_odds(args.odds))
     results.to_csv(args.out, index=False)

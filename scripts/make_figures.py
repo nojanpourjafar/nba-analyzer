@@ -18,10 +18,10 @@ import numpy as np
 import pandas as pd
 from matplotlib import animation
 
+from nba_analyzer import sources
 from nba_analyzer.elo import EloModel, run_elo
 from nba_analyzer.evaluate import calibration_table, log_loss
-from nba_analyzer.model import BOX_WEIGHT_SEASONS
-from nba_analyzer.players import fit_box_weights, rate_players
+from nba_analyzer.model import player_ratings
 
 THEMES = {
     "light": {"surface": "#ffffff", "text": "#191919", "muted": "#666666", "grid": "#e6e6e6",
@@ -99,27 +99,23 @@ def calibration(pred: pd.DataFrame, t: dict, path: Path) -> None:
     plt.close(fig)
 
 
-def top_players(players: pd.DataFrame, t: dict, path: Path, n: int = 12) -> None:
-    rated = rate_players(players, fit_box_weights(players, BOX_WEIGHT_SEASONS))
+def top_players(rated: pd.DataFrame, t: dict, path: Path, n: int = 12) -> None:
     season = rated["season"].max()
     current = rated[rated["season"] == season]
     played = current.groupby("player_id")["minutes"].sum()
-    latest = rated.sort_values("date").groupby("player_id").tail(1).set_index("player_id")
-    top = latest.loc[played[played >= 200].index].nlargest(n, "rating_after")[::-1]
+    latest = rated.dropna(subset=["rating_after"]).sort_values("date").groupby("player_id").tail(1)
+    latest = latest.set_index("player_id")
+    top = latest.loc[latest.index.intersection(played[played >= 200].index)].nlargest(n, "rating_after")[::-1]
     fig, ax = plt.subplots(figsize=(7.5, 5.2), dpi=150)
     fig.subplots_adjust(top=0.76, left=0.28, right=0.93, bottom=0.08)
-    styled(
-        ax,
-        t,
-        f"Model's current player ratings ({season} players)",
-        "Points per 48 min, from box scores. A fading average of recent games, so it still\n"
-        "carries part of last season early on. Not a ranking of this season alone.",
-    )
+    styled(ax, t, f"The model's current player ratings ({season} players)",
+           "Net points per 100 possessions vs an average player, from play-by-play (RAPM),\n"
+           "shrunk toward box-score ratings. Older games fade out over about two years.")  # fmt: skip
     ax.grid(axis="y", visible=False)
     ax.grid(axis="x", color=t["grid"], linewidth=0.8)
     ax.barh(top["player"], top["rating_after"], color=t["model"], height=0.62)
     for y, v in enumerate(top["rating_after"]):
-        ax.text(v + 0.2, y, f"{v:.1f}", va="center", color=t["text"], fontsize=9)
+        ax.text(v + 0.1, y, f"{v:+.1f}", va="center", color=t["text"], fontsize=9)
     ax.tick_params(axis="y", labelcolor=t["text"], labelsize=10)
     fig.savefig(path, facecolor=t["surface"])
     plt.close(fig)
@@ -248,6 +244,7 @@ def main() -> None:
     ap.add_argument("--data", default="data")
     ap.add_argument("--out", default="docs/figures")
     ap.add_argument("--race-season", default="2025-26", help="season for the animated rating race")
+    ap.add_argument("--cache", default="data/raw", help="where play-by-play files are cached")
     args = ap.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -257,10 +254,12 @@ def main() -> None:
     games = pd.read_csv(f"{args.data}/games.csv", parse_dates=["date"], **read)
     players = pd.read_csv(f"{args.data}/player_games.csv", parse_dates=["date"], **read)
     keys = race_keyframes(games, args.race_season, step=3)
+    possessions = sources.load_possessions(sorted(games["season"].unique()), args.cache)
+    rated = player_ratings(games, players, possessions)
     for mode, t in THEMES.items():
         log_loss_by_season(pred, t, out / f"log_loss_by_season_{mode}.png")
         calibration(pred, t, out / f"calibration_{mode}.png")
-        top_players(players, t, out / f"top_players_{mode}.png")
+        top_players(rated, t, out / f"top_players_{mode}.png")
         elo_race(keys, args.race_season, t, out / f"elo_race_{mode}.gif")
         print(f"{mode}: 4 figures written to {out}")
 
