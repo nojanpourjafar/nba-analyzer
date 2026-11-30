@@ -1,14 +1,13 @@
 name: Paper trading
 
-# Every day before the first tip-off: grade yesterday's predictions and predict the next two
-# days' games. The commit is the public timestamp proving each prediction came before its game.
-# The evening run is a backup: GitHub sometimes starts scheduled jobs late or skips them, and
-# results can be published after the morning run. A game's first prediction is never changed,
-# and games that may have started are skipped, so running twice is safe.
+# Every hour through the NBA day: grade finished games and predict any game tipping off within
+# the next 3 hours, so predictions use nearly the injury news the backtest does. Each game gets
+# about three chances to be predicted, which also covers GitHub skipping a scheduled run. A game's
+# first prediction is never changed and games that may have started are skipped. The commit is
+# the public timestamp proving each prediction came before its game.
 on:
   schedule:
-    - cron: "17 15 * * *" # 15:17 UTC = 10:17 ET in winter, 11:17 ET in summer
-    - cron: "17 22 * * *" # 22:17 UTC = 5:17 PM ET in winter, before the usual 7 PM tip-offs
+    - cron: "17 0-3,13-23 * * *" # hourly, 8:17 AM to 10:17 PM ET in winter (9:17 to 11:17 in summer)
   workflow_dispatch:
 
 permissions:
@@ -34,10 +33,11 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add predictions/
-          if git diff --cached --quiet; then
+          # Ignore the record's "Updated" time, so a run with no new prediction or result is a no-op.
+          if git diff --cached --quiet -I '^Updated '; then
             echo "Nothing new to commit"
             exit 0
           fi
-          git commit -m "Paper trading: $(date -u +%Y-%m-%d) predictions and record"
+          git commit -m "Paper trading: $(TZ=America/New_York date +"%Y-%m-%d %H:%M") ET predictions and record"
           git pull --rebase origin main
           git push origin HEAD:main

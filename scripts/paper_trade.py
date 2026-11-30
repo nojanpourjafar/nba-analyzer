@@ -1,12 +1,13 @@
-"""Daily paper trading: grade past predictions, then predict today's and tomorrow's games.
+"""Paper trading: grade past predictions, then predict games about to tip off.
 
 Usage:  python scripts/paper_trade.py
 
 Downloads fresh data from sportsdataverse (re-downloading the current season), appends
-predictions for games not yet logged to predictions/paper_log.csv, and rewrites
-predictions/RECORD.md with the running record. A game's first prediction is never changed.
-Run daily by .github/workflows/paper_trade.yml, so each prediction's commit time is public proof
-that it was made before the game.
+predictions to predictions/paper_log.csv for games that tip off within the next few hours (so
+they use nearly the same injury news as the backtest), and rewrites predictions/RECORD.md with the
+running record. A game's first prediction is never changed. Run hourly by
+.github/workflows/paper_trade.yml, so each prediction's commit time is public proof that it was made
+before the game.
 """
 
 import argparse
@@ -26,16 +27,22 @@ EASTERN = ZoneInfo("America/New_York")
 
 
 EARLIEST_TIPOFF = pd.Timedelta(hours=12)  # noon ET: no regular-season game starts earlier
+LOCK_HOURS = 3.0  # predict a game once it is this close to tip-off
 
 
-def not_started(upcoming: pd.DataFrame, injuries: pd.DataFrame, as_of: pd.Timestamp) -> pd.Series:
-    """Which upcoming games have not tipped off by `as_of` (Eastern time).
+def due(
+    upcoming: pd.DataFrame, injuries: pd.DataFrame, as_of: pd.Timestamp, hours: float = LOCK_HOURS
+) -> pd.Series:
+    """Which upcoming games tip off after `as_of` but within `hours` of it (Eastern time).
 
-    Tip-off times come from the injury reports. A game with no report yet is assumed to start at
-    noon on its date, so a run later in the day never logs a game that may already be under way.
+    Predicting close to tip-off uses nearly the injury news the backtest uses (the last report an
+    hour before the game); reports from a day earlier cost about 0.005 log loss. Tip-off times come
+    from the injury reports. A game with no report yet is assumed to start at noon on its date, so
+    a run never logs a game that may already be under way.
     """
     tipoffs = upcoming["game_id"].map(injuries.groupby("game_id")["tipoff"].min())
-    return tipoffs.fillna(upcoming["date"] + EARLIEST_TIPOFF) > as_of
+    tipoffs = tipoffs.fillna(upcoming["date"] + EARLIEST_TIPOFF)
+    return (tipoffs > as_of) & (tipoffs <= as_of + pd.Timedelta(hours=hours))
 
 
 def current_season(today: pd.Timestamp) -> str:
@@ -62,8 +69,9 @@ def write_record(log: pd.DataFrame, games: pd.DataFrame, path: Path, now: dateti
     lines = [
         "# Paper-trading record",
         "",
-        f"Updated {now:%Y-%m-%d %H:%M} ET. Every prediction here was committed to this repository before "
-        "its game started; the commit history is the timestamp.",
+        f"Updated {now:%Y-%m-%d %H:%M} ET. Each game is predicted in the {LOCK_HOURS:g} hours before "
+        "tip-off, with the latest injury report, and committed to this repository before it starts; the "
+        "commit history is the timestamp.",
         "",
     ]
     if len(graded):
@@ -97,7 +105,9 @@ def main() -> None:
     ap.add_argument("--first-season", type=int, default=2015)
     ap.add_argument("--cache", default="data/raw")
     ap.add_argument("--log", default="predictions/paper_log.csv")
-    ap.add_argument("--days", type=int, default=2, help="predict games from today through this many days")
+    ap.add_argument(
+        "--lock-hours", type=float, default=LOCK_HOURS, help="predict games this close to tip-off"
+    )
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
 
@@ -117,9 +127,9 @@ def main() -> None:
     injuries = injuries[injuries["report_time"] <= as_of]
 
     schedule = sources.load_schedule(season, args.cache)
-    window = schedule[(schedule["date"] >= today) & (schedule["date"] < today + pd.Timedelta(days=args.days))]
+    window = schedule[(schedule["date"] >= today) & (schedule["date"] < today + pd.Timedelta(days=2))]
     upcoming = window[~window["played"]]
-    upcoming = upcoming[not_started(upcoming, injuries, as_of)]
+    upcoming = upcoming[due(upcoming, injuries, as_of, args.lock_hours)]
 
     log_path = Path(args.log)
     possessions = sources.load_possessions(seasons, args.cache)
@@ -128,7 +138,8 @@ def main() -> None:
         predict_upcoming(games, players, injuries, possessions, upcoming, as_of), log_path
     )
     print(
-        f"Logged {len(added)} new predictions ({len(upcoming)} upcoming games in the next {args.days} days)"
+        f"Logged {len(added)} new predictions "
+        f"({len(upcoming)} games tipping off within {args.lock_hours:g} hours)"
     )
     if log_path.exists():
         write_record(pd.read_csv(log_path, dtype={"game_id": str}), games, log_path.parent / "RECORD.md", now)

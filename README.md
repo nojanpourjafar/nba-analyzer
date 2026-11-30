@@ -94,21 +94,28 @@ and this project measures it rather than assuming it.
 
 ## Live paper trading (2026-27)
 
-Every morning a GitHub Actions job ([`paper_trade.yml`](.github/workflows/paper_trade.yml),
-with a backup run in the late afternoon) downloads fresh data, grades yesterday's predictions and predicts the next two days' games with
-exactly the evaluated model, then commits them to
+Every hour through the NBA day a GitHub Actions job
+([`paper_trade.yml`](.github/workflows/paper_trade.yml)) downloads fresh data, grades finished
+games and predicts each game in the 3 hours before its tip-off, with exactly the evaluated model
+and the latest injury report. Predictions are committed to
 [`predictions/paper_log.csv`](predictions/paper_log.csv). A game's first prediction is never
 changed, and the commit history proves it was made before the game. The running record is in
-**[`predictions/RECORD.md`](predictions/RECORD.md)**. Live predictions use the newest injury report
-available that morning, so they may do slightly worse than the backtest, which uses the report an
-hour before tip-off.
+**[`predictions/RECORD.md`](predictions/RECORD.md)**.
+
+Why so close to tip-off: on 7,399 games, the model scores a log loss of 0.6039 with the injury
+report from an hour before the game (what the backtest uses), 0.6064 with one from 6 hours
+before, and 0.6085 with one from a day before. Predicting a day early would give away most of
+what the play-by-play ratings gained. Running hourly also gives each game about three chances to
+be predicted if GitHub skips a scheduled run.
 
 The first 14 predictions (games on November 29 and 30, 2026) were made with the previous,
 box-score version of the player ratings; every later prediction uses the play-by-play version.
 Three December 1 games were first logged without a model probability, because of a bug with
 players who had no rating yet. That was fixed the same evening, and the games were logged
 again before tip-off.
-Locked predictions are never re-made with a newer model.
+Games through December 1 were predicted up to a day ahead; from December 2 on, each game is
+predicted in the 3 hours before its tip-off. Locked predictions are never re-made with a newer
+model or fresher news.
 
 ## Quick start
 
@@ -164,6 +171,9 @@ gets the same data from anywhere. The odds file needs the columns
 | Does model + market beat the market? | No: a season-by-season blend adds nothing (with plain Elo -0.0002; with missing players -0.0003; with box-score lineups -0.0007; with play-by-play lineups -0.0003) |
 | Does any of it beat the spread? | No: 50.0-51.3% against the spread, and 51.4-53.5% backing the side missing fewer minutes, vs 52.4% break-even; the best is within chance |
 | Do faster-adapting player ratings help (e.g. catching a star's slump sooner)? | No: fading old games faster, or fading last season at each new season, both predicted worse. A wider search (fade, minutes window, replacement level, re-learned box weights, Elo settings, rest) found a 0.002 gain on 2019-20 to 2022-23 that vanished on untouched 2023-24 to 2026-27 (0.5962 both ways), so the settings were left as they are |
+| Does fresher injury news matter? | Yes: the last report an hour before tip-off scores 0.6039, one from 6 hours before 0.6064, one from a day before 0.6085 (7,399 games), so live predictions are made in the 3 hours before each game |
+| Do separate weights for a team's healthy strength and its injury losses help? | No: 0.6183 -> 0.6182 on 2019-20 to 2022-23, too small to matter, so the single lineup gap stays |
+| Should player ratings count for more early in the season, when Elo is stale? | No: letting both inputs' weights change over the first weeks of a season predicted worse (0.6183 -> 0.6303 on 2019-20 to 2022-23) |
 | Has home-court advantage changed? | Yes: the learned edge settles near 34 Elo points (about 1.2 points of margin) whatever it starts from, well below the classic 100 |
 
 Earlier milestones are in the commit history: an Elo baseline (64.8%, log loss 0.622 vs the
@@ -211,7 +221,7 @@ carryover 0.65, back-to-back penalty 50, no travel penalty) are what walk-forwar
 | `nba_analyzer/teams.py`, `simulate.py` | Team-name aliases and arena locations; simulated seasons for tests and demos |
 | `scripts/` | Command-line entry points |
 | `tests/` | 115 offline tests |
-| `predictions/` | Live paper-trading log and record (written by the daily job) |
+| `predictions/` | Live paper-trading log and record (written by the hourly job) |
 | `docs/figures/` | Charts and the GIF (`scripts/make_figures.py`) |
 
 ## Data and credits

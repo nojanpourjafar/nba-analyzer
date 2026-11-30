@@ -42,7 +42,7 @@ def test_backtest_with_odds(tmp_path):
     assert np.isclose(pred["p_market"].dropna(), 0.6 / (0.6 + 100 / 230)).all()
 
 
-def test_paper_trade_skips_games_that_may_have_started():
+def test_paper_trade_predicts_only_games_about_to_start():
     import importlib.util
 
     spec = importlib.util.spec_from_file_location("paper_trade", ROOT / "scripts" / "paper_trade.py")
@@ -50,12 +50,14 @@ def test_paper_trade_skips_games_that_may_have_started():
     spec.loader.exec_module(paper_trade)
 
     day = pd.Timestamp("2026-12-01")
-    upcoming = pd.DataFrame({"game_id": ["a", "b", "c"], "date": [day, day, day + pd.Timedelta(days=1)]})
-    injuries = pd.DataFrame({"game_id": ["a"], "tipoff": [day + pd.Timedelta(hours=19)]})
+    hours = pd.Timedelta(hours=1)
+    upcoming = pd.DataFrame({"game_id": ["a", "b", "c"], "date": [day, day, day + 24 * hours]})
+    injuries = pd.DataFrame({"game_id": ["a"], "tipoff": [day + 19 * hours]})  # 7 PM; b has no report
 
-    morning = paper_trade.not_started(upcoming, injuries, day + pd.Timedelta(hours=10))
-    evening = paper_trade.not_started(upcoming, injuries, day + pd.Timedelta(hours=17))
-    assert morning.tolist() == [True, True, True]
-    # By 5 PM a game with no report may already be under way, so it is skipped; a known 7 PM
-    # tip-off and tomorrow's game are still predicted.
-    assert evening.tolist() == [True, False, True]
+    def due_at(hour):
+        return paper_trade.due(upcoming, injuries, day + hour * hours, hours=3).tolist()
+
+    assert due_at(8) == [False, False, False]  # too early for anything
+    assert due_at(10) == [False, True, False]  # b might tip off at noon
+    assert due_at(17) == [True, False, False]  # a is 2 hours away; b may have started
+    assert due_at(19) == [False, False, False]  # a has tipped off; c is tomorrow
