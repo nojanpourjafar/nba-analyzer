@@ -49,3 +49,27 @@ def test_paper_log_locks_the_first_prediction(tmp_path):
     log = pd.read_csv(path, dtype={"game_id": str})
     assert log.set_index("game_id").loc["1", "p_home"] == 0.6
     assert len(log) == 2
+
+
+def test_unrated_injured_player_counts_as_replacement_level():
+    # Player 4 played only garbage time, so he has minutes but no rating. Him being on the
+    # injury report must not blank the lineup, live or in the backtest.
+    rated = _rated()
+    extra = rated[rated["player_id"] == 3].assign(player_id=4, minutes=2.0, rating_after=float("nan"))
+    rated = pd.concat([rated, extra], ignore_index=True)
+    games = pd.DataFrame({"game_id": ["6"], "home": ["BOS"], "away": ["NYK"]})
+    pregame = pd.DataFrame({"game_id": ["6"], "player_id": [4], "p_sit": [1.0]})
+    backtest = add_lineup_strength(games, rated, pregame, replacement=-1.0).iloc[0]
+    full, loss = team_lineup_now(rated[rated["game_id"] != "6"], "BOS", "2023-24", {4: 1.0}, replacement=-1.0)
+    assert loss == backtest["home_loss"] == 0.0
+    assert full == backtest["home_full"]
+
+
+def test_paper_log_skips_games_without_a_model_probability(tmp_path):
+    path = tmp_path / "log.csv"
+    rows = pd.DataFrame(
+        [{c: 0 for c in LOG_COLUMNS} | {"game_id": g, "p_home": p} for g, p in (("1", 0.6), ("2", None))]
+    )
+    assert log_predictions(rows, path)["game_id"].tolist() == ["1"]
+    # Game 2 is still open, so a later run with a real probability can log it.
+    assert log_predictions(rows.assign(p_home=0.7), path)["game_id"].tolist() == ["2"]

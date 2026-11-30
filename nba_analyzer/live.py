@@ -12,6 +12,7 @@ backtest uses; the log records which report each prediction used.
 
 from __future__ import annotations
 
+import logging
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -23,6 +24,8 @@ from nba_analyzer.evaluate import _fit_logistic
 from nba_analyzer.features import add_lineup_strength, pregame_injuries
 from nba_analyzer.model import FEATURES, _design, player_ratings
 from nba_analyzer.rapm import REPLACEMENT
+
+log = logging.getLogger(__name__)
 
 LOG_COLUMNS = [
     "game_id", "date", "home", "away", "p_home", "p_elo", "elo_spread", "lineup_gap",
@@ -41,7 +44,8 @@ def team_lineup_now(rated: pd.DataFrame, team: str, season: str, p_sit: dict, wi
     mins = t.pivot_table(index="game_id", columns="player_id", values="minutes", aggfunc="sum")
     mins = mins.reindex(order).fillna(0.0)
     rating = t.pivot_table(index="game_id", columns="player_id", values="rating_after", aggfunc="last")
-    latest = rating.reindex(order).ffill().iloc[-1].fillna(replacement)
+    # Players with no rating yet (e.g. only garbage-time minutes) count as replacement level.
+    latest = rating.reindex(order).ffill().iloc[-1].reindex(mins.columns).fillna(replacement)
     expected = mins.tail(window).mean()
     value = expected / 48 * (latest - replacement)
     loss = sum(v * p_sit.get(pid, 0.0) for pid, v in value.items())
@@ -135,6 +139,12 @@ def log_predictions(predictions: pd.DataFrame, path: str | Path) -> pd.DataFrame
     path = Path(path)
     logged = pd.read_csv(path, dtype={"game_id": str}) if path.exists() else pd.DataFrame(columns=LOG_COLUMNS)
     new = predictions[~predictions["game_id"].astype(str).isin(logged["game_id"].astype(str))].copy()
+    blank = new["p_home"].isna()
+    if blank.any():  # never lock in a game without a prediction; a later run can still make one
+        log.warning(
+            "Not logging %d games with no model probability: %s", blank.sum(), list(new.loc[blank, "game_id"])
+        )
+        new = new[~blank]
     if new.empty:
         return new
     new["predicted_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
