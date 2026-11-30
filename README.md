@@ -89,13 +89,13 @@ and this project measures it rather than assuming it.
 - **Live = backtest.** On real days, live predictions reproduce the evaluated backtest exactly.
 - **Measured against the market**, the hardest benchmark there is, rather than only against a
   naive baseline.
-- **112 offline tests** run in CI, including checks that later results can never change an
+- **113 offline tests** run in CI, including checks that later results can never change an
   earlier prediction.
 
 ## Live paper trading (2026-27)
 
-Every morning a GitHub Actions job ([`paper_trade.yml`](.github/workflows/paper_trade.yml))
-downloads fresh data, grades yesterday's predictions and predicts the next two days' games with
+Every morning a GitHub Actions job ([`paper_trade.yml`](.github/workflows/paper_trade.yml),
+with a backup run in the late afternoon) downloads fresh data, grades yesterday's predictions and predicts the next two days' games with
 exactly the evaluated model, then commits them to
 [`predictions/paper_log.csv`](predictions/paper_log.csv). A game's first prediction is never
 changed, and the commit history proves it was made before the game. The running record is in
@@ -207,7 +207,7 @@ carryover 0.65, back-to-back penalty 50, no travel penalty) are what walk-forwar
 | `nba_analyzer/tune.py` | Grid search and walk-forward tuning of Elo settings |
 | `nba_analyzer/teams.py`, `simulate.py` | Team-name aliases and arena locations; simulated seasons for tests and demos |
 | `scripts/` | Command-line entry points |
-| `tests/` | 112 offline tests |
+| `tests/` | 113 offline tests |
 | `predictions/` | Live paper-trading log and record (written by the daily job) |
 | `docs/figures/` | Charts and the GIF (`scripts/make_figures.py`) |
 

@@ -25,6 +25,19 @@ from nba_analyzer.live import grade, log_predictions, predict_upcoming
 EASTERN = ZoneInfo("America/New_York")
 
 
+EARLIEST_TIPOFF = pd.Timedelta(hours=12)  # noon ET: no regular-season game starts earlier
+
+
+def not_started(upcoming: pd.DataFrame, injuries: pd.DataFrame, as_of: pd.Timestamp) -> pd.Series:
+    """Which upcoming games have not tipped off by `as_of` (Eastern time).
+
+    Tip-off times come from the injury reports. A game with no report yet is assumed to start at
+    noon on its date, so a run later in the day never logs a game that may already be under way.
+    """
+    tipoffs = upcoming["game_id"].map(injuries.groupby("game_id")["tipoff"].min())
+    return tipoffs.fillna(upcoming["date"] + EARLIEST_TIPOFF) > as_of
+
+
 def current_season(today: pd.Timestamp) -> str:
     return season_label(today.year if today.month >= 9 else today.year - 1)
 
@@ -106,8 +119,7 @@ def main() -> None:
     schedule = sources.load_schedule(season, args.cache)
     window = schedule[(schedule["date"] >= today) & (schedule["date"] < today + pd.Timedelta(days=args.days))]
     upcoming = window[~window["played"]]
-    tipoffs = injuries.groupby("game_id")["tipoff"].min()
-    upcoming = upcoming[upcoming["game_id"].map(tipoffs).fillna(pd.Timestamp.max) > as_of]  # not started
+    upcoming = upcoming[not_started(upcoming, injuries, as_of)]
 
     log_path = Path(args.log)
     possessions = sources.load_possessions(seasons, args.cache)

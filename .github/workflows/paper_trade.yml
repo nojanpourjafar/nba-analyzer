@@ -2,9 +2,13 @@ name: Paper trading
 
 # Every day before the first tip-off: grade yesterday's predictions and predict the next two
 # days' games. The commit is the public timestamp proving each prediction came before its game.
+# The evening run is a backup: GitHub sometimes starts scheduled jobs late or skips them, and
+# results can be published after the morning run. A game's first prediction is never changed,
+# and games that may have started are skipped, so running twice is safe.
 on:
   schedule:
     - cron: "17 15 * * *" # 15:17 UTC = 10:17 ET in winter, 11:17 ET in summer
+    - cron: "17 22 * * *" # 22:17 UTC = 5:17 PM ET in winter, before the usual 7 PM tip-offs
   workflow_dispatch:
 
 permissions:
