@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NBA win probabilities: live paper trading</title>
+<meta name="description" content="Live NBA win probabilities from an Elo + play-by-play player model, locked before every game.">
+<style>
+.viz-root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface-1: #ffffff; --text-primary: #191919; --text-secondary: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+  --series-1: #257de0; --series-3: #00b894; --track: #cce3fd;
+  --good: #006c10; --bad: #dc3c3d;
+}
+@media (prefers-color-scheme: dark) {
+  .viz-root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface-1: #191919; --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+    --series-1: #338ced; --series-3: #00a888; --track: #0f4a96;
+    --good: #53c556; --bad: #eb6263;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.viz-root {
+  background: var(--page); color: var(--text-primary); min-height: 100vh;
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 32px 16px 48px;
+}
+main { max-width: 880px; margin: 0 auto; }
+h1 { font-size: 26px; margin: 0 0 4px; font-weight: 650; }
+h2 { font-size: 17px; margin: 0 0 12px; font-weight: 600; }
+p { margin: 0 0 8px; }
+a { color: var(--series-1); }
+.sub, .note, th { color: var(--text-secondary); }
+.note { font-size: 13px; }
+.card {
+  background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px;
+  padding: 20px; margin-top: 20px;
+}
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+.tile .label { color: var(--text-secondary); font-size: 13px; }
+.tile .value { font-size: 28px; font-weight: 600; }
+.tile .delta { font-size: 13px; color: var(--text-secondary); }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--grid); font-size: 14px; }
+th { font-weight: 500; font-size: 13px; }
+td.num, th.num { text-align: right; }
+.meter { display: flex; align-items: center; gap: 8px; min-width: 150px; }
+.track { flex: 1; height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
+.fill { height: 100%; border-radius: 4px; background: var(--series-1); }
+.ok { color: var(--good); font-weight: 600; }
+.miss { color: var(--bad); font-weight: 600; }
+.legend { display: flex; gap: 16px; font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; }
+.key { display: inline-block; width: 16px; height: 2px; vertical-align: middle; margin-right: 6px; }
+.chart { position: relative; }
+.chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+.chart text { fill: var(--text-secondary); font-size: 12px; }
+.tip {
+  position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 10px; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  white-space: nowrap; display: none;
+}
+.tip b { font-weight: 600; }
+details { margin-top: 12px; }
+summary { cursor: pointer; color: var(--text-secondary); font-size: 13px; }
+.scroll { overflow-x: auto; }
+@media (max-width: 600px) {
+  .viz-root { padding: 20px 10px 40px; }
+  .card { padding: 14px; }
+  th, td { padding: 8px 4px; font-size: 13px; }
+  .meter { min-width: 0; }
+  .track { display: none; }
+  .chart { overflow-x: auto; }
+  .chart svg { min-width: 560px; }
+}
+</style>
+</head>
+<body>
+<div class="viz-root"><main>
+<h1>NBA win probabilities, live</h1>
+<p class="sub">Every game this season is predicted in the 3 hours before tip-off and committed to
+<a href="https://github.com/nojanpourjafar/nba-analyzer">the repository</a> before it starts, so the record can't be edited after the fact.
+Elo plus player ratings from play-by-play data and the latest injury report.
+Paper trading only.</p>
+<p class="note">Updated 2026-11-30 19:04 ET</p>
+<div class="tiles" style="margin-top:16px"><div class='tile'><div class='label'>Games graded</div><div class='value'>7</div></div><div class='tile'><div class='label'>Model record</div><div class='value'>3-4</div><div class='delta'>42.9% right</div></div><div class='tile'><div class='label'>Model log loss</div><div class='value'>0.816</div><div class='delta'>Elo only 0.777 (worse; lower is better)</div></div></div>
+<section class="card"><h2>Today, Monday November 30</h2><div class='scroll'><table><tr><th>Tip-off (ET)</th><th>Game</th><th>Model pick</th><th>Model chance</th><th class='num'>Elo's chance</th></tr><tr><td>7:00 PM</td><td>WAS @ CHA</td><td><b>CHA</b></td><td><div class="meter"><div class="track"><div class="fill" style="width:59%"></div></div><span>59%</span></div></td><td class='num'>70%</td></tr><tr><td>7:00 PM</td><td>DEN @ DET</td><td><b>DEN</b></td><td><div class="meter"><div class="track"><div class="fill" style="width:53%"></div></div><span>53%</span></div></td><td class='num'>39%</td></tr><tr><td>7:30 PM</td><td>OKC @ BKN</td><td><b>OKC</b></td><td><div class="meter"><div class="track"><div class="fill" style="width:74%"></div></div><span>74%</span></div></td><td class='num'>75%</td></tr><tr><td>7:30 PM</td><td>LAL @ HOU</td><td><b>HOU</b></td><td><div class="meter"><div class="track"><div class="fill" style="width:58%"></div></div><span>58%</span></div></td><td class='num'>59%</td></tr><tr><td>8:00 PM</td><td>BOS @ DAL</td><td><b>BOS</b></td><td><div class="meter"><div class="track"><div class="fill" style="width:65%"></div></div><span>65%</span></div></td><td class='num'>65%</td></tr><tr><td>8:00 PM</td><td>SAS @ MIL</td><td><b>SAS</b></td><td><div class="meter"><div class="track"><div class="fill" style="width:85%"></div></div><span>85%</span></div></td><td class='num'>83%</td></tr><tr><td>10:00 PM</td><td>NOP @ SAC</td><td><b>NOP</b></td><td><div class="meter"><div class="track"><div class="fill" style="width:53%"></div></div><span>53%</span></div></td><td class='num'>54%</td></tr></table></div></section>
+<section class='card'><h2>Log loss so far, game by game</h2><div class='legend'><span><span class='key' style='background:var(--series-1)'></span>Model</span><span><span class='key' style='background:var(--series-3)'></span>Elo only</span></div><div class='chart'><svg id="chart" viewBox="0 0 760 260" role="img" aria-label="Running log loss of the model and of Elo over 7 graded games; the table below has every game."><line x1="44" x2="668" y1="228.0" y2="228.0" stroke="var(--grid)"/><text x="36" y="232.0" text-anchor="end">0.0</text><line x1="44" x2="668" y1="197.1" y2="197.1" stroke="var(--grid)"/><text x="36" y="201.1" text-anchor="end">0.2</text><line x1="44" x2="668" y1="166.3" y2="166.3" stroke="var(--grid)"/><text x="36" y="170.3" text-anchor="end">0.4</text><line x1="44" x2="668" y1="135.4" y2="135.4" stroke="var(--grid)"/><text x="36" y="139.4" text-anchor="end">0.6</text><line x1="44" x2="668" y1="104.6" y2="104.6" stroke="var(--grid)"/><text x="36" y="108.6" text-anchor="end">0.8</text><line x1="44" x2="668" y1="73.7" y2="73.7" stroke="var(--grid)"/><text x="36" y="77.7" text-anchor="end">1.0</text><line x1="44" x2="668" y1="42.9" y2="42.9" stroke="var(--grid)"/><text x="36" y="46.9" text-anchor="end">1.2</text><line x1="44" x2="668" y1="12.0" y2="12.0" stroke="var(--grid)"/><text x="36" y="16.0" text-anchor="end">1.4</text><line x1="44" x2="668" y1="121.1" y2="121.1" stroke="var(--axis)"/><text x="50" y="115.1">coin flip 0.693</text><line x1="44" x2="668" y1="228.0" y2="228.0" stroke="var(--axis)"/><text x="44" y="252">game 1</text><text x="668" y="252" text-anchor="end">game 7</text><polyline points="44.0,47.1 148.0,19.8 252.0,42.4 356.0,56.7 460.0,83.4 564.0,94.4 668.0,108.1" fill="none" stroke="var(--series-3)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="668.0" cy="108.1" r="4" fill="var(--series-3)" stroke="var(--surface-1)" stroke-width="2"/><polyline points="44.0,42.9 148.0,42.1 252.0,61.6 356.0,48.3 460.0,76.4 564.0,88.4 668.0,102.2" fill="none" stroke="var(--series-1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="668.0" cy="102.2" r="4" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"/><text x="678.0" y="117.2">Elo only 0.777</text><text x="678.0" y="101.2">Model 0.816</text><line id="crosshair" x1="0" x2="0" y1="12" y2="228.0" stroke="var(--axis)" style="display:none"/></svg><div class='tip' id='chart-tip'></div></div><p class='note'>Running average; lower is better. A coin flip scores 0.693. A few dozen games are mostly luck: the backtest needed thousands to separate the model from Elo.</p><details><summary>Every graded game</summary><div class='scroll'><table><tr><th>Date</th><th>Game</th><th class='num'>Score</th><th>Model pick</th><th>Result</th></tr><tr><td>2026-11-29</td><td>MIN @ SAC</td><td class='num'>116-98</td><td><b>MIN</b> 76%</td><td><span class='ok'>✓ right</span></td></tr><tr><td>2026-11-29</td><td>LAC @ GSW</td><td class='num'>103-105</td><td><b>GSW</b> 60%</td><td><span class='ok'>✓ right</span></td></tr><tr><td>2026-11-29</td><td>NOP @ POR</td><td class='num'>109-112</td><td><b>POR</b> 78%</td><td><span class='ok'>✓ right</span></td></tr><tr><td>2026-11-29</td><td>DEN @ TOR</td><td class='num'>105-118</td><td><b>DEN</b> 76%</td><td><span class='miss'>✗ wrong</span></td></tr><tr><td>2026-11-29</td><td>ATL @ NYK</td><td class='num'>132-108</td><td><b>NYK</b> 56%</td><td><span class='miss'>✗ wrong</span></td></tr><tr><td>2026-11-29</td><td>ORL @ DET</td><td class='num'>108-101</td><td><b>DET</b> 70%</td><td><span class='miss'>✗ wrong</span></td></tr><tr><td>2026-11-29</td><td>PHX @ UTA</td><td class='num'>105-112</td><td><b>PHX</b> 70%</td><td><span class='miss'>✗ wrong</span></td></tr></table></div></details></section>
+<p class="note" style="margin-top:20px">How it works, the backtest on 7,035 games and its limits:
+<a href="https://github.com/nojanpourjafar/nba-analyzer#readme">README</a>. Raw log: <a href="https://github.com/nojanpourjafar/nba-analyzer/blob/main/predictions/paper_log.csv">paper_log.csv</a>.
+Data: sportsdataverse (CC BY 4.0).</p>
+</main></div>
+<script type="application/json" id="chart-data">{"width": 760, "x": [44.0, 148.0, 252.0, 356.0, 460.0, 564.0, 668.0], "model": [1.2, 1.2047, 1.0782, 1.1649, 0.9826, 0.9051, 0.8155], "elo": [1.1725, 1.3492, 1.2031, 1.1102, 0.9369, 0.866, 0.7768], "label": ["Game 1: PHX @ UTA, 2026-11-29", "Game 2: ORL @ DET, 2026-11-29", "Game 3: ATL @ NYK, 2026-11-29", "Game 4: DEN @ TOR, 2026-11-29", "Game 5: NOP @ POR, 2026-11-29", "Game 6: LAC @ GSW, 2026-11-29", "Game 7: MIN @ SAC, 2026-11-29"]}</script>
+<script>
+(() => {
+  const data = JSON.parse(document.getElementById("chart-data").textContent);
+  const svg = document.getElementById("chart");
+  const tip = document.getElementById("chart-tip");
+  const line = document.getElementById("crosshair");
+  if (!svg || !data.x.length) return;
+  function show(evt) {
+    const box = svg.getBoundingClientRect();
+    const sx = (evt.clientX - box.left) * (data.width / box.width);
+    let i = 0;
+    data.x.forEach((x, j) => { if (Math.abs(x - sx) < Math.abs(data.x[i] - sx)) i = j; });
+    line.setAttribute("x1", data.x[i]); line.setAttribute("x2", data.x[i]);
+    line.style.display = "";
+    tip.replaceChildren();
+    const head = document.createElement("div");
+    head.textContent = data.label[i];
+    tip.append(head);
+    [["Model", data.model[i], "var(--series-1)"], ["Elo only", data.elo[i], "var(--series-3)"]].forEach(([name, v, c]) => {
+      const row = document.createElement("div");
+      const key = document.createElement("span"); key.className = "key"; key.style.background = c;
+      const val = document.createElement("b"); val.textContent = v.toFixed(3);
+      row.append(key, val, document.createTextNode(" " + name));
+      tip.append(row);
+    });
+    tip.style.display = "block";
+    const left = data.x[i] * box.width / data.width;
+    tip.style.left = Math.min(left + 12, box.width - tip.offsetWidth) + "px";
+    tip.style.top = "8px";
+  }
+  function hide() { tip.style.display = "none"; line.style.display = "none"; }
+  svg.addEventListener("pointermove", show);
+  svg.addEventListener("pointerleave", hide);
+})();
+</script>
+</body>
+</html>
