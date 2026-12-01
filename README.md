@@ -98,7 +98,7 @@ and this project measures it rather than assuming it.
 - **Live = backtest.** On real days, live predictions reproduce the evaluated backtest exactly.
 - **Measured against the market**, the hardest benchmark there is, rather than only against a
   naive baseline.
-- **127 offline tests** run in CI, including checks that later results can never change an
+- **130 offline tests** run in CI, including checks that later results can never change an
   earlier prediction.
 
 ## Live paper trading (2026-27)
@@ -126,6 +126,13 @@ at the line available when the pick was locked. The backtest found no edge over 
 these bets are expected to lose slowly. They are there to measure that honestly, along with how
 often the market moves toward the model's side before tip-off (beating the closing line, the
 usual early sign of a real edge).
+
+The page also projects the rest of the season: every remaining game, the play-in and the
+playoffs simulated 10,000 times with the model's win probabilities, giving each team's projected
+record and its chances of making the playoffs, winning its conference and winning the title.
+Tested from December 1 of 2021-22 to 2025-26, the projected final win totals missed by 5.5 wins
+on average, against 6.4 for extrapolating each team's pace and 7.9 for pace pulled halfway to
+.500, better in all five seasons.
 
 Why so close to tip-off: on 7,399 games, the model scores a log loss of 0.6039 with the injury
 report from an hour before the game (what the backtest uses), 0.6064 with one from 6 hours
@@ -200,6 +207,7 @@ gets the same data from anywhere. The odds file needs the columns
 | Do separate weights for a team's healthy strength and its injury losses help? | No: 0.6183 -> 0.6182 on 2019-20 to 2022-23, too small to matter, so the single lineup gap stays |
 | Should player ratings count for more early in the season, when Elo is stale? | No: letting both inputs' weights change over the first weeks of a season predicted worse (0.6183 -> 0.6303 on 2019-20 to 2022-23) |
 | Is there more to gain from the same data? | Not that holds up. On 2019-20 to 2022-23 (0.6183 to beat): averaging minutes only over games a player was available 0.6195-0.6222; a second, box-score lineup 0.6182; fast or slow Elo alongside 0.6191 / 0.6195; rest days 0.6181; a Denver/Utah altitude edge 0.6186; Elo that expects losses when players are out 0.6179; fitting on margins 0.6180; reports right up to tip-off instead of an hour before: 0.6183. The best three combined reached 0.6173, but scored worse on untouched 2023-24 to 2026-27 (0.5907 vs 0.5897), so none were adopted. The hand-set chances that listed players sit also match reality (Questionable 49% vs 50% assumed, Probable 9.9% vs 10%, Doubtful 97.9% vs 98%) |
+| Can the model project whole seasons? | Yes: from December 1, final win totals missed by 5.5 wins on average over 2021-22 to 2025-26, against 6.4 for each team's pace, better in every season. A random drift in team strength (chosen on 2021-22 to 2023-24, where 79% of true totals fell inside the 80% ranges) keeps the ranges honest, though on 2024-25 and 2025-26 only 69% did, so the ranges run a little narrow |
 | Has home-court advantage changed? | Yes: the learned edge settles near 34 Elo points (about 1.2 points of margin) whatever it starts from, well below the classic 100 |
 
 Earlier milestones are in the commit history: an Elo baseline (64.8%, log loss 0.622 vs the
@@ -245,12 +253,13 @@ carryover 0.65, back-to-back penalty 50, no travel penalty) are what walk-forwar
 | `nba_analyzer/dashboard.py` | The live page (`docs/index.html`, served by GitHub Pages) |
 | `nba_analyzer/espn.py` | Live betting odds from ESPN's public scoreboard |
 | `nba_analyzer/betting.py` | The append-only market log and the paper-betting record |
+| `nba_analyzer/season.py` | Season projections: the rest of the season, the play-in and the playoffs, simulated |
 | `nba_analyzer/evaluate.py` | Accuracy, Brier, log loss, calibration, market blends, against-the-spread records |
 | `nba_analyzer/market.py`, `odds_import.py` | Odds to margin-free probabilities; historical odds import |
 | `nba_analyzer/tune.py` | Grid search and walk-forward tuning of Elo settings |
 | `nba_analyzer/teams.py`, `simulate.py` | Team-name aliases and arena locations; simulated seasons for tests and demos |
 | `scripts/` | Command-line entry points |
-| `tests/` | 127 offline tests |
+| `tests/` | 130 offline tests |
 | `predictions/` | Live paper-trading log and record (written by the hourly job) |
 | `docs/figures/` | Charts and the GIF (`scripts/make_figures.py`) |
 

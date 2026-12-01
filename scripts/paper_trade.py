@@ -18,7 +18,7 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 
-from nba_analyzer import dashboard, espn, official, sources
+from nba_analyzer import dashboard, espn, official, season, sources
 from nba_analyzer.betting import EDGE, log_market, paper_bets, with_market
 from nba_analyzer.data import season_label
 from nba_analyzer.evaluate import accuracy, brier, log_loss
@@ -86,16 +86,39 @@ def market_odds(today: pd.Timestamp, schedule: pd.DataFrame) -> pd.DataFrame:
 
     A failure leaves the market out of this run, nothing more.
     """
+    empty = pd.DataFrame(columns=["game_id", *espn.ODDS_COLUMNS])
     frames = []
     for day in (today, today + pd.Timedelta(days=1)):
         try:
             frames.append(espn.fetch_odds(day.date()))
         except Exception as err:  # odds are an extra; they must never stop the predictions
             log.warning("Betting odds for %s unavailable (%s)", day.date(), err)
+    frames = [f for f in frames if len(f)]
     if not frames:
-        return pd.DataFrame(columns=["game_id", *espn.ODDS_COLUMNS])
-    sched = schedule.assign(date=schedule["date"].dt.normalize())[["game_id", "date", "home", "away"]]
-    return pd.concat(frames, ignore_index=True).merge(sched, on=["date", "home", "away"])
+        return empty
+    try:
+        odds = pd.concat(frames, ignore_index=True)
+        odds["date"] = pd.to_datetime(odds["date"]).astype("datetime64[ns]")
+        sched = schedule.assign(date=schedule["date"].dt.normalize().astype("datetime64[ns]"))
+        return odds.merge(sched[["game_id", "date", "home", "away"]], on=["date", "home", "away"])
+    except Exception as err:
+        log.warning("Betting odds could not be matched to the schedule (%s)", err)
+        return empty
+
+
+def project_season(
+    model, games: pd.DataFrame, schedule: pd.DataFrame, today: pd.Timestamp
+) -> pd.DataFrame | None:
+    """The rest of this season simulated from the model's current team strengths."""
+    try:
+        played = games[games["season"] == model.season]
+        played = played.assign(home_win=(played["home_pts"] > played["away_pts"]).astype(int))
+        remaining = schedule[schedule["date"] >= today]  # today's games count as not yet played
+        strength, home_const = season.team_strengths(model)
+        return season.simulate(strength, home_const, played, remaining)
+    except Exception as err:  # an extra: never stop the predictions
+        log.warning("Season projection failed (%s)", err)
+        return None
 
 
 def current_season(today: pd.Timestamp) -> str:
@@ -264,6 +287,7 @@ def main() -> None:
             now,
             power_rankings(model, injuries, as_of),
             market,
+            project_season(model, games, schedule, today),
         )
         Path(args.page).parent.mkdir(parents=True, exist_ok=True)
         Path(args.page).write_text(page)

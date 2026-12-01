@@ -80,3 +80,38 @@ def test_paper_trade_falls_back_when_the_official_report_fails(monkeypatch):
     )
     assert rows.empty
     assert out.equals(tipoffs)
+
+
+def test_market_odds_survive_a_day_with_no_open_games(monkeypatch):
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("paper_trade", ROOT / "scripts" / "paper_trade.py")
+    paper_trade = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(paper_trade)
+    from nba_analyzer.espn import parse_scoreboard
+
+    tomorrow = {
+        "date": "2026-12-02T00:00Z",
+        "competitions": [
+            {
+                "status": {"type": {"state": "pre"}},
+                "competitors": [
+                    {"homeAway": "home", "team": {"abbreviation": "CLE"}},
+                    {"homeAway": "away", "team": {"abbreviation": "IND"}},
+                ],
+                "odds": [
+                    {"moneyline": {"home": {"close": {"odds": "-158"}}, "away": {"close": {"odds": "+133"}}}}
+                ],
+            }
+        ],
+    }
+    days = {
+        pd.Timestamp("2026-11-30").date(): {"events": []},
+        pd.Timestamp("2026-12-01").date(): {"events": [tomorrow]},
+    }
+    monkeypatch.setattr(paper_trade.espn, "fetch_odds", lambda day: parse_scoreboard(days[day]))
+    schedule = pd.DataFrame(
+        {"game_id": ["g1"], "date": pd.to_datetime(["2026-12-01"]), "home": ["CLE"], "away": ["IND"]}
+    )
+    odds = paper_trade.market_odds(pd.Timestamp("2026-11-30"), schedule)
+    assert odds["game_id"].tolist() == ["g1"]

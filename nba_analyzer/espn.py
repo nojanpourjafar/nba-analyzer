@@ -82,7 +82,13 @@ def parse_scoreboard(data: dict) -> pd.DataFrame:
                 "p_market": round(float(p_home), 4),
             }
         )
-    return pd.DataFrame(rows, columns=ODDS_COLUMNS)
+    out = pd.DataFrame(rows, columns=ODDS_COLUMNS)
+    # Typed even when empty (e.g. every game today has started), so days can be combined.
+    for col in ("date", "tipoff"):
+        out[col] = pd.to_datetime(out[col]).astype("datetime64[ns]")
+    for col in ("home_ml", "away_ml", "home_spread", "p_market"):
+        out[col] = pd.to_numeric(out[col]).astype(float)
+    return out
 
 
 def fetch_odds(day: date, timeout: float = 20.0) -> pd.DataFrame:

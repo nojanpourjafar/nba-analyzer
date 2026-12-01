@@ -313,6 +313,41 @@ def _market_section(graded: pd.DataFrame, market: pd.DataFrame) -> str:
     )
 
 
+def _pct(p: float) -> str:
+    return "&lt;1%" if 0 < p < 0.005 else ">99%" if 0.995 <= p < 1 else f"{p:.0%}"
+
+
+def _projections_section(proj: pd.DataFrame) -> str:
+    """Projected records and playoff / title chances, one table per conference."""
+    tables = []
+    for conf in ("East", "West"):
+        c = proj[proj["conference"] == conf].sort_values("proj_wins", ascending=False)
+        rows = "".join(
+            f"<tr><td><b>{escape(r.team)}</b></td><td class='num'>{r.wins}-{r.losses}</td>"
+            f"<td class='num'>{r.proj_wins:.0f}-{r.proj_losses:.0f}</td>"
+            f"<td class='num note'>{r.wins_lo:.0f}-{r.wins_hi:.0f}</td>"
+            f"<td class='num'>{_pct(r.p_playoffs)}</td><td class='num'>{_pct(r.p_conf)}</td>"
+            f"<td class='num'>{_pct(r.p_title)}</td></tr>"
+            for r in c.itertuples(index=False)
+        )
+        head = (
+            f"<tr><th>{conf}</th><th class='num'>Now</th><th class='num'>Projected</th>"
+            "<th class='num'>Wins, 80% range</th><th class='num'>Playoffs</th><th class='num'>Conference</th>"
+            "<th class='num'>Title</th></tr>"
+        )
+        tables.append(f"<div class='scroll'><table>{head}{rows}</table></div>")
+    return (
+        "<section class='card'><h2>Season projections</h2>"
+        "<p class='note'>The rest of the season, the play-in and the playoffs, simulated 10,000 times with the "
+        "model's win probabilities (each team at full strength, with its strength allowed to drift over the "
+        "season). Playoffs includes getting in through the play-in. Tested on five past seasons from "
+        "December 1: final win totals missed by 5.5 wins on average, against 6.4 for extrapolating each "
+        "team's pace. NBA Cup knockout games are added once their teams are known.</p>"
+        + "<div style='height:8px'></div>".join(tables)
+        + "</section>"
+    )
+
+
 def _rankings_table(rankings: pd.DataFrame) -> str:
     rows = []
     for i, r in enumerate(rankings.itertuples(index=False), start=1):
@@ -338,10 +373,11 @@ def render(
     now: datetime,
     rankings: pd.DataFrame | None = None,
     market: pd.DataFrame | None = None,
+    projections: pd.DataFrame | None = None,
 ) -> str:
     """The full page. today_games: today's schedule (game_id, home, away); tipoffs: game_id -> ET time;
-    rankings: live.power_rankings output; market: the market log (betting.log_market). Sections
-    without data are left out."""
+    rankings: live.power_rankings output; market: the market log (betting.log_market);
+    projections: season.simulate output. Sections without data are left out."""
     log = log.assign(game_id=log["game_id"].astype(str))
     graded = grade(log, games).sort_values(["date", "game_id"]).reset_index(drop=True)
     today_ids = set(today_games["game_id"].astype(str))
@@ -431,6 +467,7 @@ Paper trading only.</p>
 <section class="card"><h2>Today, {now:%A %B %-d}</h2>{_today_table(locked, waiting, tipoffs, at_pick)}</section>
 {vs_market}
 {power}
+{_projections_section(projections) if projections is not None and len(projections) else ""}
 {record}
 <p class="note" style="margin-top:20px">How it works, the backtest on 7,035 games and its limits:
 <a href="{REPO}#readme">README</a>. Raw log: <a href="{REPO}/blob/main/predictions/paper_log.csv">paper_log.csv</a>.
