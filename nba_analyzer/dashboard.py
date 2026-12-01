@@ -269,10 +269,33 @@ def _results_table(graded: pd.DataFrame) -> str:
     return f"<div class='scroll'><table>{head}{''.join(rows)}</table></div>"
 
 
+def _rankings_table(rankings: pd.DataFrame) -> str:
+    rows = []
+    for i, r in enumerate(rankings.itertuples(index=False), start=1):
+        out = ", ".join(f"{escape(name)} ({value:.1f})" for name, value in r.out)
+        if r.lost >= 0.3 and len(r.out) == 0:
+            out = f"{r.lost:.1f} pts in doubt"
+        rows.append(
+            f"<tr><td class='num'>{i}</td><td><b>{escape(r.team)}</b></td><td>{_meter(r.chance)}</td>"
+            f"<td class='num'>{r.elo:.0f}</td><td class='note'>{out or '&mdash;'}</td></tr>"
+        )
+    head = (
+        "<tr><th class='num'>#</th><th>Team</th><th>Chance vs an average team</th>"
+        "<th class='num'>Elo</th><th>Likely out (points of lineup value)</th></tr>"
+    )
+    return f"<div class='scroll'><table>{head}{''.join(rows)}</table></div>"
+
+
 def render(
-    log: pd.DataFrame, games: pd.DataFrame, today_games: pd.DataFrame, tipoffs: dict, now: datetime
+    log: pd.DataFrame,
+    games: pd.DataFrame,
+    today_games: pd.DataFrame,
+    tipoffs: dict,
+    now: datetime,
+    rankings: pd.DataFrame | None = None,
 ) -> str:
-    """The full page. today_games: today's schedule (game_id, home, away); tipoffs: game_id -> ET time."""
+    """The full page. today_games: today's schedule (game_id, home, away); tipoffs: game_id -> ET time;
+    rankings: live.power_rankings output (the section is left out without it)."""
     log = log.assign(game_id=log["game_id"].astype(str))
     graded = grade(log, games).sort_values(["date", "game_id"]).reset_index(drop=True)
     today_ids = set(today_games["game_id"].astype(str))
@@ -283,6 +306,17 @@ def render(
     order = {g: tipoffs.get(g) for g in today_ids}
     locked = locked.assign(_t=locked["game_id"].map(order)).sort_values("_t")
     waiting = waiting.assign(_t=waiting["game_id"].map(order)).sort_values("_t")
+
+    power = ""
+    if rankings is not None and len(rankings):
+        power = (
+            "<section class='card'><h2>Power rankings</h2>"
+            "<p class='note'>Each team's chance to beat an average team on a neutral court, from the model's "
+            "own inputs: Elo (results so far) and lineup strength (player ratings, with the latest injury "
+            "report). Players likely to sit are listed with the lineup value they take with them, in points "
+            "per game.</p>"
+            f"{_rankings_table(rankings)}</section>"
+        )
 
     if len(graded):
         y = graded["home_win"].to_numpy()
@@ -331,6 +365,7 @@ Paper trading only.</p>
 <p class="note">Updated {now:%Y-%m-%d %H:%M} ET</p>
 <div class="tiles" style="margin-top:16px">{tiles}</div>
 <section class="card"><h2>Today, {now:%A %B %-d}</h2>{_today_table(locked, waiting, tipoffs)}</section>
+{power}
 {record}
 <p class="note" style="margin-top:20px">How it works, the backtest on 7,035 games and its limits:
 <a href="{REPO}#readme">README</a>. Raw log: <a href="{REPO}/blob/main/predictions/paper_log.csv">paper_log.csv</a>.

@@ -33,8 +33,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add predictions/ docs/index.html
-          # Ignore the "Updated" time, so a run with no new prediction or result is a no-op.
-          if git diff --cached --quiet -I 'Updated 20'; then
+          # Commit only when there is a new prediction or result (ignoring the "Updated" time). The
+          # page, whose rankings shift with every injury report, is refreshed along with them.
+          if git diff --cached --quiet -I 'Updated 20' -- predictions/; then
             echo "Nothing new to commit"
             exit 0
           fi

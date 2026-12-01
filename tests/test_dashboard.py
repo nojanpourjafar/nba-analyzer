@@ -34,3 +34,23 @@ def test_page_with_nothing_graded_yet():
     games = pd.DataFrame(columns=["game_id", "home_pts", "away_pts"])
     page = render(empty, games, pd.DataFrame(columns=["game_id", "home", "away"]), {}, datetime(2026, 12, 1))
     assert "No games today." in page and "<svg" not in page
+
+
+def test_page_shows_power_rankings():
+    empty = pd.DataFrame(columns=["game_id", "date", "home", "away", "p_home", "p_elo"])
+    games = pd.DataFrame(columns=["game_id", "home_pts", "away_pts"])
+    rankings = pd.DataFrame(
+        {
+            "team": ["OKC", "DEN"],
+            "chance": [0.74, 0.55],
+            "elo": [1650.0, 1580.0],
+            "lineup": [10.0, 6.0],
+            "lost": [0.0, 4.2],
+            "out": [[], [("Jamal Murray", 2.5), ("<i>Aaron Gordon", 1.7)]],
+        }
+    )
+    page = render(
+        empty, games, pd.DataFrame(columns=["game_id", "home", "away"]), {}, datetime(2026, 12, 1), rankings
+    )
+    assert "Power rankings" in page and "74%" in page
+    assert "Jamal Murray (2.5)" in page and "&lt;i&gt;Aaron Gordon (1.7)" in page

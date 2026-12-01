@@ -73,3 +73,38 @@ def test_paper_log_skips_games_without_a_model_probability(tmp_path):
     assert log_predictions(rows, path)["game_id"].tolist() == ["1"]
     # Game 2 is still open, so a later run with a real probability can log it.
     assert log_predictions(rows.assign(p_home=0.7), path)["game_id"].tolist() == ["2"]
+
+
+def _live_model():
+    import numpy as np
+
+    from nba_analyzer.elo import EloModel
+    from nba_analyzer.live import LiveModel
+
+    bos = _rated().assign(player="x")
+    bos["player"] = bos["player_id"].map({1: "Star Player", 2: "Second Guy", 3: "Bench Guy"})
+    nyk = bos.assign(team="NYK", player_id=bos["player_id"] + 10, rating_after=bos["rating_after"] - 3)
+    rated = pd.concat([bos, nyk], ignore_index=True)
+    elo = EloModel(ratings={"BOS": 1550.0, "NYK": 1460.0})
+    last = pd.Series({"BOS": rated["date"].max(), "NYK": rated["date"].max()})
+    return LiveModel(elo, rated, np.array([0.1, 0.65, 0.17]), "2023-24", last)
+
+
+def test_power_rankings_rank_teams_and_list_who_is_out():
+    from nba_analyzer.live import power_rankings
+
+    model = _live_model()
+    as_of = pd.Timestamp("2024-01-12 18:00")
+    report = pd.DataFrame(
+        {"team": ["BOS"], "player_id": [1], "status": ["Out"], "report_time": [as_of - pd.Timedelta(hours=2)]}
+    )
+    healthy = power_rankings(model, report.iloc[:0], as_of)
+    hurt = power_rankings(model, report, as_of)
+    assert healthy["team"].tolist() == ["BOS", "NYK"]
+    assert healthy["chance"].iloc[0] > 0.5 > healthy["chance"].iloc[1]
+    bos = hurt.set_index("team").loc["BOS"]
+    assert bos["lost"] > 0 and bos["out"][0][0] == "Star Player"
+    assert bos["chance"] < healthy.set_index("team").loc["BOS", "chance"]  # losing the star costs BOS
+    # A report older than a few days is ignored.
+    stale = report.assign(report_time=as_of - pd.Timedelta(days=5))
+    assert power_rankings(model, stale, as_of).set_index("team").loc["BOS", "lost"] == 0

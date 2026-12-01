@@ -90,7 +90,7 @@ and this project measures it rather than assuming it.
 - **Live = backtest.** On real days, live predictions reproduce the evaluated backtest exactly.
 - **Measured against the market**, the hardest benchmark there is, rather than only against a
   naive baseline.
-- **121 offline tests** run in CI, including checks that later results can never change an
+- **123 offline tests** run in CI, including checks that later results can never change an
   earlier prediction.
 
 ## Live paper trading (2026-27)
@@ -105,7 +105,8 @@ are committed to
 [`predictions/paper_log.csv`](predictions/paper_log.csv). A game's first prediction is never
 changed, and the commit history proves it was made before the game. The running record is in
 **[`predictions/RECORD.md`](predictions/RECORD.md)** and on the
-**[live page](https://nojanpourjafar.github.io/nba-analyzer/)** (rebuilt by the same job).
+**[live page](https://nojanpourjafar.github.io/nba-analyzer/)** (rebuilt by the same job), which also ranks all 30
+teams by the model's own strength rating, with who is likely out.
 
 Why so close to tip-off: on 7,399 games, the model scores a log loss of 0.6039 with the injury
 report from an hour before the game (what the backtest uses), 0.6064 with one from 6 hours
@@ -228,7 +229,7 @@ carryover 0.65, back-to-back penalty 50, no travel penalty) are what walk-forwar
 | `nba_analyzer/tune.py` | Grid search and walk-forward tuning of Elo settings |
 | `nba_analyzer/teams.py`, `simulate.py` | Team-name aliases and arena locations; simulated seasons for tests and demos |
 | `scripts/` | Command-line entry points |
-| `tests/` | 121 offline tests |
+| `tests/` | 123 offline tests |
 | `predictions/` | Live paper-trading log and record (written by the hourly job) |
 | `docs/figures/` | Charts and the GIF (`scripts/make_figures.py`) |
 

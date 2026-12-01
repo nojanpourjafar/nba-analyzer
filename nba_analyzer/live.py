@@ -13,15 +13,16 @@ backtest uses; the log records which report each prediction used.
 from __future__ import annotations
 
 import logging
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from nba_analyzer.elo import EloModel, run_elo
+from nba_analyzer.elo import ELO_PER_POINT, EloModel, run_elo
 from nba_analyzer.evaluate import _fit_logistic
-from nba_analyzer.features import add_lineup_strength, pregame_injuries
+from nba_analyzer.features import SIT_PROBABILITY, add_lineup_strength, pregame_injuries
 from nba_analyzer.model import FEATURES, _design, player_ratings
 from nba_analyzer.rapm import REPLACEMENT
 
@@ -34,20 +35,29 @@ LOG_COLUMNS = [
 FEATURE_SET = ("elo", "lineup")
 
 
-def team_lineup_now(rated: pd.DataFrame, team: str, season: str, p_sit: dict, window: int = 10,
-                    replacement: float = REPLACEMENT) -> tuple[float, float]:  # fmt: skip
-    """(full, loss) for a team's next game, computed exactly as add_lineup_strength would."""
+def player_values(rated: pd.DataFrame, team: str, season: str, window: int = 10,
+                  replacement: float = REPLACEMENT) -> pd.Series:  # fmt: skip
+    """Each rotation player's expected contribution to the team's next game, in points.
+
+    Expected minutes (average over the team's last `window` games, 0 when he sat) / 48 x his
+    latest rating above replacement, exactly as add_lineup_strength computes it.
+    """
     t = rated[(rated["season"] == season) & (rated["team"] == team)]
     if t.empty:  # first game of the season: no rotation known yet
-        return 0.0, 0.0
+        return pd.Series(dtype=float)
     order = t.drop_duplicates("game_id").sort_values(["date", "game_id"])["game_id"]
     mins = t.pivot_table(index="game_id", columns="player_id", values="minutes", aggfunc="sum")
     mins = mins.reindex(order).fillna(0.0)
     rating = t.pivot_table(index="game_id", columns="player_id", values="rating_after", aggfunc="last")
     # Players with no rating yet (e.g. only garbage-time minutes) count as replacement level.
     latest = rating.reindex(order).ffill().iloc[-1].reindex(mins.columns).fillna(replacement)
-    expected = mins.tail(window).mean()
-    value = expected / 48 * (latest - replacement)
+    return mins.tail(window).mean() / 48 * (latest - replacement)
+
+
+def team_lineup_now(rated: pd.DataFrame, team: str, season: str, p_sit: dict, window: int = 10,
+                    replacement: float = REPLACEMENT) -> tuple[float, float]:  # fmt: skip
+    """(full, loss) for a team's next game, computed exactly as add_lineup_strength would."""
+    value = player_values(rated, team, season, window, replacement)
     loss = sum(v * p_sit.get(pid, 0.0) for pid, v in value.items())
     return float(value.sum()), float(loss)
 
@@ -65,6 +75,38 @@ def _latest_snapshot(injuries: pd.DataFrame, game_id: str, as_of: pd.Timestamp, 
     return rows["report_time"].max(), dict(zip(snap["player_id"], snap["p_sit"], strict=True))
 
 
+@dataclass
+class LiveModel:
+    """Everything a live prediction needs, fitted once per run on what was known before it."""
+
+    elo: EloModel  # ratings after the last completed game, regressed if a new season has begun
+    rated: pd.DataFrame  # player games with each player's rating after them
+    weights: np.ndarray  # logistic weights for (const, *FEATURE_SET)
+    season: str
+    last_played: pd.Series  # team -> date of its last completed game this season
+
+
+def fit_live_model(
+    games: pd.DataFrame,
+    player_games: pd.DataFrame,
+    injuries: pd.DataFrame,
+    possessions: pd.DataFrame,
+    season: str,
+) -> LiveModel:
+    """Fit the evaluated model on everything completed so far, as the backtest would."""
+    results, elo = run_elo(games, EloModel(home_adv=40.0))
+    rated = player_ratings(games, player_games, possessions)
+    history = add_lineup_strength(results, rated, pregame_injuries(injuries), replacement=REPLACEMENT)
+    usable = pd.concat([FEATURES[f](history) for f in FEATURE_SET], axis=1).notna().all(axis=1)
+    weights = _fit_logistic(_design(history[usable], FEATURE_SET), history.loc[usable, "home_win"].to_numpy())
+    if season != sorted(games["season"].unique())[-1]:
+        elo.new_season()
+    played = games[games["season"] == season]
+    sides = pd.concat([played[["home", "date"]].rename(columns={"home": "team"}),
+                       played[["away", "date"]].rename(columns={"away": "team"})])  # fmt: skip
+    return LiveModel(elo, rated, weights, season, sides.groupby("team")["date"].max())
+
+
 def predict_upcoming(
     games: pd.DataFrame,
     player_games: pd.DataFrame,
@@ -72,33 +114,23 @@ def predict_upcoming(
     possessions: pd.DataFrame,
     upcoming: pd.DataFrame,
     as_of: pd.Timestamp,
+    model: LiveModel | None = None,
 ) -> pd.DataFrame:
     """Predictions for `upcoming` (game_id, date, season, home, away) as they could be made at `as_of`.
 
     `games`, `player_games`, `injuries` and `possessions` must only contain information from before `as_of`
-    (completed games, published reports). `as_of` is US Eastern time, like the injury reports.
+    (completed games, published reports). `as_of` is US Eastern time, like the injury reports. Pass a
+    `model` from fit_live_model to reuse one fit; otherwise it is fitted here.
     """
     if upcoming.empty:
         return pd.DataFrame(columns=LOG_COLUMNS)
-    results, elo = run_elo(games, EloModel(home_adv=40.0))
-    rated = player_ratings(games, player_games, possessions)
-    history = add_lineup_strength(results, rated, pregame_injuries(injuries), replacement=REPLACEMENT)
-    usable = pd.concat([FEATURES[f](history) for f in FEATURE_SET], axis=1).notna().all(axis=1)
-    weights = _fit_logistic(_design(history[usable], FEATURE_SET), history.loc[usable, "home_win"].to_numpy())
-
-    season = upcoming["season"].iloc[0]
-    if season != sorted(games["season"].unique())[-1]:
-        elo.new_season()
-    played = games[games["season"] == season]
-    last_played = (
-        pd.concat(
-            [
-                played[["home", "date"]].rename(columns={"home": "team"}),
-                played[["away", "date"]].rename(columns={"away": "team"}),
-            ]
-        )
-        .groupby("team")["date"]
-        .max()
+    model = model or fit_live_model(games, player_games, injuries, possessions, upcoming["season"].iloc[0])
+    elo, rated, weights, season, last_played = (
+        model.elo,
+        model.rated,
+        model.weights,
+        model.season,
+        model.last_played,
     )
 
     rows = []
@@ -158,3 +190,46 @@ def grade(log: pd.DataFrame, games: pd.DataFrame) -> pd.DataFrame:
     results = games[["game_id", "home_pts", "away_pts"]].assign(game_id=lambda g: g["game_id"].astype(str))
     graded = log.assign(game_id=log["game_id"].astype(str)).merge(results, on="game_id", how="inner")
     return graded.assign(home_win=(graded["home_pts"] > graded["away_pts"]).astype(int))
+
+
+def latest_team_report(
+    injuries: pd.DataFrame, team: str, as_of: pd.Timestamp, max_age_days: float = 3.0
+) -> dict:
+    """player_id -> chance he sits, from the newest report (at or before `as_of`) listing `team`."""
+    rows = injuries[(injuries["team"] == team) & (injuries["report_time"] <= as_of)]
+    rows = rows[rows["report_time"] >= as_of - pd.Timedelta(days=max_age_days)]
+    if rows.empty:
+        return {}
+    snap = rows[rows["report_time"] == rows["report_time"].max()].drop_duplicates("player_id")
+    return dict(zip(snap["player_id"], snap["status"].map(SIT_PROBABILITY).fillna(0.0), strict=True))
+
+
+def power_rankings(model: LiveModel, injuries: pd.DataFrame, as_of: pd.Timestamp) -> pd.DataFrame:
+    """Every team's chance to beat an average team on a neutral court, with its latest injuries.
+
+    Uses the model's own two inputs with its fitted weights: the Elo gap (no home court) and the
+    lineup gap, each measured against the league average. Returns team, chance, elo, lineup
+    (expected lineup value with injuries), lost (value missing to injuries) and out (the most
+    valuable players likely to sit, with what each costs), best team first.
+    """
+    names = model.rated.drop_duplicates("player_id", keep="last").set_index("player_id")["player"]
+    rows = []
+    for team in sorted(model.last_played.index):
+        values = player_values(model.rated, team, model.season)
+        p_sit = latest_team_report(injuries, team, as_of)
+        sits = pd.Series([p_sit.get(pid, 0.0) for pid in values.index], index=values.index, dtype=float)
+        missing = (values * sits).sort_values(ascending=False)
+        out = [
+            (names.get(pid, str(pid)), float(v))
+            for pid, v in missing.items()
+            if v >= 0.3 and p_sit.get(pid, 0) >= 0.5
+        ]
+        lost = float(missing.sum())
+        rows.append({"team": team, "elo": model.elo.rating(team), "lineup": float(values.sum()) - lost,
+                     "lost": lost, "out": out[:3]})  # fmt: skip
+    table = pd.DataFrame(rows)
+    elo_term = (table["elo"] - table["elo"].mean()) / ELO_PER_POINT / 10  # same scale as FEATURES["elo"]
+    lineup_term = table["lineup"] - table["lineup"].mean()
+    w = dict(zip(["const", *FEATURE_SET], model.weights, strict=True))
+    table["chance"] = 1 / (1 + np.exp(-(w["elo"] * elo_term + w["lineup"] * lineup_term)))
+    return table.sort_values("chance", ascending=False).reset_index(drop=True)

@@ -21,7 +21,7 @@ import pandas as pd
 from nba_analyzer import dashboard, official, sources
 from nba_analyzer.data import season_label
 from nba_analyzer.evaluate import accuracy, brier, log_loss
-from nba_analyzer.live import grade, log_predictions, predict_upcoming
+from nba_analyzer.live import fit_live_model, grade, log_predictions, power_rankings, predict_upcoming
 
 EASTERN = ZoneInfo("America/New_York")
 log = logging.getLogger(__name__)
@@ -173,8 +173,9 @@ def main() -> None:
     log_path = Path(args.log)
     possessions = sources.load_possessions(seasons, args.cache)
     possessions = possessions[possessions["game_id"].isin(games["game_id"])]  # completed games only
+    model = fit_live_model(games, players, injuries, possessions, season)
     added = log_predictions(
-        predict_upcoming(games, players, injuries, possessions, upcoming, as_of), log_path
+        predict_upcoming(games, players, injuries, possessions, upcoming, as_of, model), log_path
     )
     print(
         f"Logged {len(added)} new predictions "
@@ -189,6 +190,7 @@ def main() -> None:
             schedule[schedule["date"] == today],
             tipoffs.to_dict(),
             now,
+            power_rankings(model, injuries, as_of),
         )
         Path(args.page).parent.mkdir(parents=True, exist_ok=True)
         Path(args.page).write_text(page)
