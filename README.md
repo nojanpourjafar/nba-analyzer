@@ -98,7 +98,7 @@ and this project measures it rather than assuming it.
 - **Live = backtest.** On real days, live predictions reproduce the evaluated backtest exactly.
 - **Measured against the market**, the hardest benchmark there is, rather than only against a
   naive baseline.
-- **123 offline tests** run in CI, including checks that later results can never change an
+- **127 offline tests** run in CI, including checks that later results can never change an
   earlier prediction.
 
 ## Live paper trading (2026-27)
@@ -115,6 +115,17 @@ changed, and the commit history proves it was made before the game. The running 
 **[`predictions/RECORD.md`](predictions/RECORD.md)** and on the
 **[live page](https://nojanpourjafar.github.io/nba-analyzer/)** (rebuilt by the same job), which also ranks all 30
 teams by the model's own strength rating, with who is likely out.
+
+The same job records the betting market's price for every game: DraftKings moneylines from
+ESPN's public scoreboard, with the bookmaker's margin removed, once when the model's pick is
+locked and again in the hour before tip-off (the closing line), in
+[`predictions/market_log.csv`](predictions/market_log.csv). The record and the live page compare
+the model, Elo and the market on the same games, and keep a **paper-betting record** under a
+rule fixed in advance: 1 unit wherever the model's chance beats the market's by 5 points or more,
+at the line available when the pick was locked. The backtest found no edge over the market, so
+these bets are expected to lose slowly. They are there to measure that honestly, along with how
+often the market moves toward the model's side before tip-off (beating the closing line, the
+usual early sign of a real edge).
 
 Why so close to tip-off: on 7,399 games, the model scores a log loss of 0.6039 with the injury
 report from an hour before the game (what the backtest uses), 0.6064 with one from 6 hours
@@ -232,12 +243,14 @@ carryover 0.65, back-to-back penalty 50, no travel penalty) are what walk-forwar
 | `nba_analyzer/live.py` | Live predictions with the evaluated model, and the append-only paper-trading log |
 | `nba_analyzer/official.py` | Read the NBA's official injury report PDFs for live predictions |
 | `nba_analyzer/dashboard.py` | The live page (`docs/index.html`, served by GitHub Pages) |
+| `nba_analyzer/espn.py` | Live betting odds from ESPN's public scoreboard |
+| `nba_analyzer/betting.py` | The append-only market log and the paper-betting record |
 | `nba_analyzer/evaluate.py` | Accuracy, Brier, log loss, calibration, market blends, against-the-spread records |
 | `nba_analyzer/market.py`, `odds_import.py` | Odds to margin-free probabilities; historical odds import |
 | `nba_analyzer/tune.py` | Grid search and walk-forward tuning of Elo settings |
 | `nba_analyzer/teams.py`, `simulate.py` | Team-name aliases and arena locations; simulated seasons for tests and demos |
 | `scripts/` | Command-line entry points |
-| `tests/` | 123 offline tests |
+| `tests/` | 127 offline tests |
 | `predictions/` | Live paper-trading log and record (written by the hourly job) |
 | `docs/figures/` | Charts and the GIF (`scripts/make_figures.py`) |
 
@@ -251,6 +264,8 @@ carryover 0.65, back-to-back penalty 50, no travel penalty) are what walk-forwar
   downloaded at run time and never committed. That project has no license file, so treat the odds
   as for personal research only. Up to 2021-22 it stores spreads without a sign; the importer
   takes the sign from the moneyline.
+- Live injury reports: the NBA's official PDFs (ak-static.cms.nba.com). Live odds: DraftKings
+  lines from ESPN's public scoreboard feed, recorded for personal, non-commercial research.
 - The Elo design follows FiveThirtyEight's published NBA Elo methodology.
 
 ## Ideas for later

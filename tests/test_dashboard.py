@@ -54,3 +54,31 @@ def test_page_shows_power_rankings():
     )
     assert "Power rankings" in page and "74%" in page
     assert "Jamal Murray (2.5)" in page and "&lt;i&gt;Aaron Gordon (1.7)" in page
+
+
+def test_page_compares_with_the_market():
+    log = pd.DataFrame(
+        {
+            "game_id": ["1", "2"],
+            "date": ["2026-11-29", "2026-11-30"],
+            "home": ["UTA", "CHA"],
+            "away": ["PHX", "WAS"],
+            "p_home": [0.30, 0.65],
+            "p_elo": [0.31, 0.70],
+        }
+    )
+    games = pd.DataFrame({"game_id": ["1"], "home_pts": [112], "away_pts": [105]})
+    market = pd.DataFrame(
+        {
+            "game_id": ["1", "2"],
+            "kind": ["at_pick", "at_pick"],
+            "p_market": [0.45, 0.55],
+            "home_ml": [120, -125],
+            "away_ml": [-140, 105],
+        }
+    )
+    today = pd.DataFrame({"game_id": ["2"], "home": ["CHA"], "away": ["WAS"]})
+    page = render(log, games, today, {}, datetime(2026, 11, 30, 18), market=market)
+    assert "Against the betting market (1 games)" in page
+    assert "paper bet" in page  # CHA: model 65% vs market 55%
+    assert "Paper bets" in page and "-1.00 u" in page  # game 1: bet PHX, lost

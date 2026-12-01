@@ -15,6 +15,7 @@ from html import escape
 import numpy as np
 import pandas as pd
 
+from nba_analyzer.betting import EDGE, paper_bets, with_market
 from nba_analyzer.evaluate import accuracy, log_loss
 from nba_analyzer.live import grade
 
@@ -68,6 +69,7 @@ td.num, th.num { text-align: right; }
 .track { flex: 1; height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
 .fill { height: 100%; border-radius: 4px; background: var(--series-1); }
 .ok { color: var(--good); font-weight: 600; }
+.pill { font-size: 11px; border: 1px solid var(--border); border-radius: 999px; padding: 1px 6px; color: var(--text-secondary); white-space: nowrap; }
 .miss { color: var(--bad); font-weight: 600; }
 .legend { display: flex; gap: 16px; font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; }
 .key { display: inline-block; width: 16px; height: 2px; vertical-align: middle; margin-right: 6px; }
@@ -150,16 +152,23 @@ def _tip(tipoffs: dict, game_id: str) -> str:
     return "" if t is None or pd.isna(t) else f"{pd.Timestamp(t):%-I:%M %p}"
 
 
-def _today_table(locked: pd.DataFrame, waiting: pd.DataFrame, tipoffs: dict) -> str:
+def _today_table(locked: pd.DataFrame, waiting: pd.DataFrame, tipoffs: dict, at_pick: dict) -> str:
     rows = []
     for _, r in locked.iterrows():
         team, p = _pick(r)
         elo = r["p_elo"] if team == r["home"] else 1 - r["p_elo"]
+        market = at_pick.get(r["game_id"])
+        if market is None or pd.isna(market):
+            market_cell = "<td class='num note'>&mdash;</td>"
+        else:
+            m = market if team == r["home"] else 1 - market
+            bet = " <span class='pill'>paper bet</span>" if p - m >= EDGE else ""
+            market_cell = f"<td class='num'>{m:.0%}{bet}</td>"
         rows.append(
             (
                 _tip(tipoffs, r["game_id"]),
                 f"<tr><td>{_tip(tipoffs, r['game_id'])}</td><td>{escape(r['away'])} @ {escape(r['home'])}</td>"
-                f"<td><b>{escape(team)}</b></td><td>{_meter(p)}</td><td class='num'>{elo:.0%}</td></tr>",
+                f"<td><b>{escape(team)}</b></td><td>{_meter(p)}</td><td class='num'>{elo:.0%}</td>{market_cell}</tr>",
             )
         )
     for _, r in waiting.iterrows():
@@ -167,14 +176,14 @@ def _today_table(locked: pd.DataFrame, waiting: pd.DataFrame, tipoffs: dict) -> 
             (
                 _tip(tipoffs, r["game_id"]),
                 f"<tr><td>{_tip(tipoffs, r['game_id'])}</td><td>{escape(r['away'])} @ {escape(r['home'])}</td>"
-                "<td colspan='3' class='note'>Predicted in the 3 hours before tip-off</td></tr>",
+                "<td colspan='4' class='note'>Predicted in the 3 hours before tip-off</td></tr>",
             )
         )
     if not rows:
         return "<p class='note'>No games today.</p>"
     head = (
         "<tr><th>Tip-off (ET)</th><th>Game</th><th>Model pick</th><th>Model chance</th>"
-        "<th class='num'>Elo's chance</th></tr>"
+        "<th class='num'>Elo's chance</th><th class='num'>Market's chance</th></tr>"
     )
     body = "".join(html for _, html in rows)
     return f"<div class='scroll'><table>{head}{body}</table></div>"
@@ -269,6 +278,41 @@ def _results_table(graded: pd.DataFrame) -> str:
     return f"<div class='scroll'><table>{head}{''.join(rows)}</table></div>"
 
 
+def _market_section(graded: pd.DataFrame, market: pd.DataFrame) -> str:
+    """Model, Elo and the market on the same graded games, plus the rule for paper bets."""
+    both = with_market(graded, market) if len(market) else pd.DataFrame()
+    if both.empty:
+        return ""
+    y = both["home_win"].to_numpy()
+    rows = [
+        ("Model", both["p_home"]),
+        ("Elo only", both["p_elo"]),
+        ("Market when the pick was locked", both["p_pick"]),
+    ]
+    body = "".join(
+        f"<tr><td>{name}</td><td class='num'>{accuracy(p.to_numpy(), y):.1%}</td>"
+        f"<td class='num'>{log_loss(p.to_numpy(), y):.3f}</td></tr>"
+        for name, p in rows
+    )
+    closed = both.dropna(subset=["p_close"])
+    if len(closed):
+        yc = closed["home_win"].to_numpy()
+        body += (
+            f"<tr><td>Market at tip-off ({len(closed)} games)</td>"
+            f"<td class='num'>{accuracy(closed['p_close'].to_numpy(), yc):.1%}</td>"
+            f"<td class='num'>{log_loss(closed['p_close'].to_numpy(), yc):.3f}</td></tr>"
+        )
+    return (
+        f"<section class='card'><h2>Against the betting market ({len(both)} games)</h2>"
+        "<div class='scroll'><table><tr><th></th><th class='num'>Right</th><th class='num'>Log loss</th></tr>"
+        f"{body}</table></div>"
+        f"<p class='note'>DraftKings moneylines with the bookmaker's margin removed, recorded by the same job "
+        f"before tip-off. Paper bets: 1 unit wherever the model's chance beats the market's by {EDGE:.0%} or "
+        "more, at the line when the pick was locked. The backtest found no edge over the market, so they "
+        "are expected to lose slowly; they're here to measure that, not to recommend betting.</p></section>"
+    )
+
+
 def _rankings_table(rankings: pd.DataFrame) -> str:
     rows = []
     for i, r in enumerate(rankings.itertuples(index=False), start=1):
@@ -293,9 +337,11 @@ def render(
     tipoffs: dict,
     now: datetime,
     rankings: pd.DataFrame | None = None,
+    market: pd.DataFrame | None = None,
 ) -> str:
     """The full page. today_games: today's schedule (game_id, home, away); tipoffs: game_id -> ET time;
-    rankings: live.power_rankings output (the section is left out without it)."""
+    rankings: live.power_rankings output; market: the market log (betting.log_market). Sections
+    without data are left out."""
     log = log.assign(game_id=log["game_id"].astype(str))
     graded = grade(log, games).sort_values(["date", "game_id"]).reset_index(drop=True)
     today_ids = set(today_games["game_id"].astype(str))
@@ -306,6 +352,13 @@ def render(
     order = {g: tipoffs.get(g) for g in today_ids}
     locked = locked.assign(_t=locked["game_id"].map(order)).sort_values("_t")
     waiting = waiting.assign(_t=waiting["game_id"].map(order)).sort_values("_t")
+
+    if market is None:
+        market = pd.DataFrame(columns=["game_id", "kind", "p_market", "home_ml", "away_ml"])
+    market = market.assign(game_id=market["game_id"].astype(str))
+    picks = market[market["kind"] == "at_pick"].drop_duplicates("game_id")
+    at_pick = dict(zip(picks["game_id"], picks["p_market"], strict=True))
+    vs_market = _market_section(graded, market)
 
     power = ""
     if rankings is not None and len(rankings):
@@ -331,6 +384,17 @@ def render(
             f"<div class='tile'><div class='label'>Model log loss</div><div class='value'>{ll:.3f}</div>"
             f"<div class='delta'>Elo only {ll_elo:.3f} ({better}; lower is better)</div></div>"
         )
+        bets = paper_bets(graded, market)
+        if len(bets):
+            won, units = int(bets["won"].sum()), bets["profit"].sum()
+            closed = bets.dropna(subset=["beat_close"])
+            beat = (
+                f" · beat the close {int(closed['beat_close'].sum())} of {len(closed)}" if len(closed) else ""
+            )
+            tiles += (
+                f"<div class='tile'><div class='label'>Paper bets</div><div class='value'>{units:+.2f} u</div>"
+                f"<div class='delta'>{won}-{len(bets) - won}{beat}</div></div>"
+            )
         svg, data = _chart(graded)
         record = (
             "<section class='card'><h2>Log loss so far, game by game</h2>"
@@ -364,12 +428,13 @@ Elo plus player ratings from play-by-play data and the latest injury report.
 Paper trading only.</p>
 <p class="note">Updated {now:%Y-%m-%d %H:%M} ET</p>
 <div class="tiles" style="margin-top:16px">{tiles}</div>
-<section class="card"><h2>Today, {now:%A %B %-d}</h2>{_today_table(locked, waiting, tipoffs)}</section>
+<section class="card"><h2>Today, {now:%A %B %-d}</h2>{_today_table(locked, waiting, tipoffs, at_pick)}</section>
+{vs_market}
 {power}
 {record}
 <p class="note" style="margin-top:20px">How it works, the backtest on 7,035 games and its limits:
 <a href="{REPO}#readme">README</a>. Raw log: <a href="{REPO}/blob/main/predictions/paper_log.csv">paper_log.csv</a>.
-Data: sportsdataverse (CC BY 4.0).</p>
+Data: sportsdataverse (CC BY 4.0); injury reports from the NBA; odds from DraftKings via ESPN.</p>
 </main></div>
 <script type="application/json" id="chart-data">{chart_data}</script>
 <script>{HOVER}</script>

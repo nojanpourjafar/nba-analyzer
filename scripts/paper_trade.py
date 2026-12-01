@@ -18,7 +18,8 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 
-from nba_analyzer import dashboard, official, sources
+from nba_analyzer import dashboard, espn, official, sources
+from nba_analyzer.betting import EDGE, log_market, paper_bets, with_market
 from nba_analyzer.data import season_label
 from nba_analyzer.evaluate import accuracy, brier, log_loss
 from nba_analyzer.live import fit_live_model, grade, log_predictions, power_rankings, predict_upcoming
@@ -80,6 +81,23 @@ def official_reports(
     return out, tipoffs
 
 
+def market_odds(today: pd.Timestamp, schedule: pd.DataFrame) -> pd.DataFrame:
+    """Today's and tomorrow's pre-game odds from ESPN, matched to schedule game IDs.
+
+    A failure leaves the market out of this run, nothing more.
+    """
+    frames = []
+    for day in (today, today + pd.Timedelta(days=1)):
+        try:
+            frames.append(espn.fetch_odds(day.date()))
+        except Exception as err:  # odds are an extra; they must never stop the predictions
+            log.warning("Betting odds for %s unavailable (%s)", day.date(), err)
+    if not frames:
+        return pd.DataFrame(columns=["game_id", *espn.ODDS_COLUMNS])
+    sched = schedule.assign(date=schedule["date"].dt.normalize())[["game_id", "date", "home", "away"]]
+    return pd.concat(frames, ignore_index=True).merge(sched, on=["date", "home", "away"])
+
+
 def current_season(today: pd.Timestamp) -> str:
     return season_label(today.year if today.month >= 9 else today.year - 1)
 
@@ -99,7 +117,47 @@ def with_pick(df: pd.DataFrame) -> pd.DataFrame:
     )
 
 
-def write_record(log: pd.DataFrame, games: pd.DataFrame, path: Path, now: datetime) -> None:
+def market_lines(graded: pd.DataFrame, market: pd.DataFrame) -> list[str]:
+    """Record sections comparing the model with the betting market, and the paper bets."""
+    both = with_market(graded, market)
+    if both.empty:
+        return []
+    y = both["home_win"].to_numpy()
+    rows = []
+    for name, col, sub in (("Model", "p_home", both), ("Elo only", "p_elo", both),
+                           ("Market when the pick was locked", "p_pick", both),
+                           ("Market at close", "p_close", both.dropna(subset=["p_close"])),
+                           ("Model, same games as the close", "p_home", both.dropna(subset=["p_close"])),
+                           ):  # fmt: skip
+        if len(sub):
+            ys = sub["home_win"].to_numpy() if sub is not both else y
+            p = sub[col].to_numpy()
+            rows.append({"": name, "games": len(sub), "accuracy": f"{accuracy(p, ys):.1%}",
+                         "log loss": f"{log_loss(p, ys):.4f}"})  # fmt: skip
+    lines = ["## Against the betting market", "",
+             "DraftKings moneylines via ESPN, margin removed, recorded by the same job before tip-off.", "",
+             markdown(pd.DataFrame(rows)), ""]  # fmt: skip
+    bets = paper_bets(graded, market)
+    rule = (
+        f"Paper bets: 1 unit wherever the model's chance beats the market's by {EDGE:.0%} or more, at the "
+        "line when the pick was locked. The backtest found no edge, so expect a slow loss."
+    )
+    if bets.empty:
+        return [*lines, rule, ""]
+    won = int(bets["won"].sum())
+    closed = bets.dropna(subset=["beat_close"])
+    beat = f"{int(closed['beat_close'].sum())} of {len(closed)}" if len(closed) else "-"
+    lines += [rule, "", markdown(pd.DataFrame([{
+        "bets": len(bets), "won-lost": f"{won}-{len(bets) - won}", "units": f"{bets['profit'].sum():+.2f}",
+        "return": f"{bets['profit'].sum() / len(bets):+.1%}",
+        "beat the closing line": beat,
+    }])), ""]  # fmt: skip
+    return lines
+
+
+def write_record(
+    log: pd.DataFrame, games: pd.DataFrame, path: Path, now: datetime, market: pd.DataFrame | None = None
+) -> None:
     graded = grade(log, games)
     lines = [
         "# Paper-trading record",
@@ -123,6 +181,8 @@ def write_record(log: pd.DataFrame, games: pd.DataFrame, path: Path, now: dateti
         )
         columns = ["date", "home", "away", "pick", "confidence", "score", "correct"]
         lines += ["## So far", "", markdown(pd.DataFrame(summary)), ""]
+        if market is not None:
+            lines += market_lines(graded, market)
         lines += ["## Latest results", "", markdown(recent[columns]), ""]
     pending = log[~log["game_id"].astype(str).isin(graded["game_id"])].sort_values(["date", "game_id"])
     if len(pending):
@@ -168,6 +228,8 @@ def main() -> None:
     tipoffs = injuries.groupby("game_id")["tipoff"].min()
     live, tipoffs = official_reports(as_of, schedule, players, tipoffs, args.lock_hours)
     injuries = pd.concat([injuries, live[injuries.columns]], ignore_index=True)
+    odds = market_odds(today, schedule)
+    tipoffs = tipoffs.combine_first(odds.set_index("game_id")["tipoff"])  # official times first
     upcoming = upcoming[due(upcoming, tipoffs, as_of, args.lock_hours)]
 
     log_path = Path(args.log)
@@ -177,12 +239,22 @@ def main() -> None:
     added = log_predictions(
         predict_upcoming(games, players, injuries, possessions, upcoming, as_of, model), log_path
     )
+    market_path = log_path.parent / "market_log.csv"
+    at_pick = log_market(odds[odds["game_id"].isin(added["game_id"].astype(str))], "at_pick", market_path)
+    to_tip = odds["game_id"].map(tipoffs) - as_of
+    closing = log_market(
+        odds[(to_tip > pd.Timedelta(0)) & (to_tip <= pd.Timedelta(hours=1))], "closing", market_path
+    )
+    print(f"Market: {len(odds)} games with odds; logged {len(at_pick)} at pick, {len(closing)} closing")
+    market = pd.read_csv(market_path, dtype={"game_id": str}) if market_path.exists() else None
     print(
         f"Logged {len(added)} new predictions "
         f"({len(upcoming)} games tipping off within {args.lock_hours:g} hours)"
     )
     if log_path.exists():
-        write_record(pd.read_csv(log_path, dtype={"game_id": str}), games, log_path.parent / "RECORD.md", now)
+        write_record(
+            pd.read_csv(log_path, dtype={"game_id": str}), games, log_path.parent / "RECORD.md", now, market
+        )
         print(f"Updated {log_path.parent / 'RECORD.md'}")
         page = dashboard.render(
             pd.read_csv(log_path, dtype={"game_id": str}),
@@ -191,6 +263,7 @@ def main() -> None:
             tipoffs.to_dict(),
             now,
             power_rankings(model, injuries, as_of),
+            market,
         )
         Path(args.page).parent.mkdir(parents=True, exist_ok=True)
         Path(args.page).write_text(page)
