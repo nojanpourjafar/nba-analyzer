@@ -11,9 +11,12 @@ for every game**, committed to this repository before tip-off: see the
 **[live page](https://nojanpourjafar.github.io/nba-analyzer/)**.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/elo_race_dark.gif">
-  <img alt="Animated bar-chart race of the top 12 NBA teams by Elo rating through the 2025-26 season, with win-loss records; OKC leads most of the way and San Antonio finishes first." src="docs/figures/elo_race_light.gif" width="620">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/how_it_works_dark.gif">
+  <img alt="Animation of one real prediction, Dallas at Sacramento on December 30, 2024. Elo gives Sacramento 41%. The injury report an hour before tip-off lists Kyrie Irving, Luka Doncic, Dereck Lively II and Naji Marshall out for Dallas, costing 6.8 points of lineup value. The model then gives Sacramento 69%, the betting market 74%. Final: Sacramento 110, Dallas 100; the model was right and Elo wrong." src="docs/figures/how_it_works_light.gif" width="720">
 </picture>
+
+<sub>One game, chosen because the injury report flipped the pick. Over all 7,035 test games the
+model is right 66.5% of the time, Elo 64.6% and the market 67.6% (below).</sub>
 
 ## Results
 
@@ -50,6 +53,11 @@ lines already contain what this model knows. That is the expected result for an 
 and this project measures it rather than assuming it.
 
 ## How it works
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/elo_race_dark.gif">
+  <img alt="Animated bar-chart race of the top 12 NBA teams by Elo rating through the 2025-26 season, with win-loss records; OKC leads most of the way and San Antonio finishes first." src="docs/figures/elo_race_light.gif" width="560">
+</picture>
 
 1. **Data.** Game logs, player box scores and the NBA's official injury reports for 2015-16 to
    today ([sportsdataverse-data](https://github.com/sportsdataverse/sportsdataverse-data), a
@@ -134,7 +142,7 @@ python scripts/fetch_sdv.py --start 2015 --end 2026         # games, player logs
 python scripts/import_odds.py --start 2015 --end 2024       # historical closing odds -> data/odds.csv
 python scripts/evaluate.py --odds data/odds.csv             # the full model vs Elo vs the market
 python scripts/paper_trade.py                               # grade past picks, predict the next two days
-pip install -e ".[report]" && python scripts/make_figures.py  # rebuild the charts and GIF
+pip install -e ".[report]" && python scripts/make_figures.py  # rebuild the charts and GIFs
 ```
 
 No network? `python scripts/tune.py --simulate` and `python scripts/walk_forward.py --simulate`

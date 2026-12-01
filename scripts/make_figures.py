@@ -16,7 +16,6 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from matplotlib import animation
 
 from nba_analyzer import sources
 from nba_analyzer.elo import EloModel, run_elo
@@ -220,22 +219,160 @@ def elo_race(
         ax.tick_params(axis="x", labelbottom=False)  # values are on the bars
         ax.spines["bottom"].set_visible(False)
 
-    anim = animation.FuncAnimation(fig, draw, frames=len(frames))
-    anim.save(path, writer=animation.PillowWriter(fps=fps), savefig_kwargs={"facecolor": t["surface"]})
+    save_gif(fig, draw, len(frames), fps, path)
+
+
+EXPLAIN_GAME = "0022400448"  # DAL @ SAC, 2024-12-30: a test-season game where injuries flipped the pick
+
+
+def explainer_data(pred: pd.DataFrame, rated: pd.DataFrame, injuries: pd.DataFrame, game_id: str) -> dict:
+    """The numbers behind one prediction: Elo, the injury report, the model, the market, the result."""
+    from nba_analyzer.features import pregame_injuries
+    from nba_analyzer.live import player_values
+
+    g = pred[pred["game_id"] == game_id].iloc[0]
+    names = rated.drop_duplicates("player_id", keep="last").set_index("player_id")["player"]
+    report = pregame_injuries(injuries[injuries["game_id"] == game_id])
+    before = rated[rated["date"] < g["date"]]
+    hurt = "away" if g["away_loss"] >= g["home_loss"] else "home"
+    team = g[hurt]
+    values = player_values(before, team, g["season"])
+    out = report[(report["team"] == team) & (report["p_sit"] >= 0.5)]
+    listed = sorted(
+        (
+            (names.get(pid, str(pid)), values.get(pid, 0.0) * sit)
+            for pid, sit in zip(out["player_id"], out["p_sit"], strict=True)
+        ),
+        key=lambda x: -x[1],
+    )
+    return {"g": g, "team": team, "listed": [x for x in listed if x[1] >= 0.3], "loss": g[f"{hurt}_loss"]}
+
+
+def explainer(d: dict, t: dict, path: Path, fps: int = 15) -> None:
+    """A ~10 second loop: how one real prediction was made and graded."""
+    g = d["g"]
+    home, away = g["home"], g["away"]
+    rows = [("Elo", "team results so far", g["p_home"], t["elo"], 0.5),
+            ("Model", "Elo + lineups", g["p_model"], t["model"], 4.4),
+            ("Market", "betting odds", g["p_market"], t["market"], 5.9)]  # fmt: skip
+    inj_start, inj_step, result_at, end = 2.0, 0.45, 7.3, 10.5
+    total_at = inj_start + inj_step * len(d["listed"])
+    fig = plt.figure(figsize=(8, 4.5), dpi=100)
+
+    def ease(x):
+        x = min(max(x, 0.0), 1.0)
+        return 1 - (1 - x) ** 3
+
+    def say(x, y, text, size=10, bold=False, muted=False, **kw):
+        color = t["muted"] if muted else t["text"]
+        fig.text(
+            x, y, text, color=color, fontsize=size, fontweight="bold" if bold else "normal", va="top", **kw
+        )
+
+    def draw(frame):
+        now = frame / fps
+        fig.clear()
+        fig.set_facecolor(t["surface"])
+        say(0.03, 0.94, "How one prediction is made", size=15, bold=True)
+        when = f"{g['date']:%b %-d, %Y}"
+        say(0.03, 0.865, f"{away} at {home}, {when}: a real game from the untouched test seasons", muted=True)
+        ax = fig.add_axes([0.25, 0.47, 0.66, 0.28])
+        ax.set_facecolor(t["surface"])
+        for side in ax.spines.values():
+            side.set_visible(False)
+        ax.set_xlim(0, 1)
+        ax.set_ylim(-0.6, 2.6)
+        ax.set_yticks([])
+        ax.set_xticks([0, 0.5, 1], ["0%", "50%", "100%"], color=t["muted"], fontsize=9)
+        ax.tick_params(length=0)
+        ax.axvline(0.5, color=t["grid"], linewidth=1, zorder=0)
+        ax.text(0, 2.55, f"{home}'s chance to win", color=t["muted"], fontsize=9.5, va="bottom")
+        for i, (name, desc, p, color, start) in enumerate(rows):
+            if now < start:
+                continue
+            y, shown = 2 - i, ease((now - start) / 1.1) * p
+            ax.barh(y, shown, height=0.5, color=color, zorder=2)
+            ax.text(
+                -0.02,
+                y + 0.08,
+                name,
+                ha="right",
+                va="center",
+                color=t["text"],
+                fontsize=11,
+                fontweight="bold",
+            )
+            ax.text(-0.02, y - 0.27, desc, ha="right", va="center", color=t["muted"], fontsize=8.5)
+            ax.text(
+                shown + 0.015, y, f"{shown:.0%}", va="center", color=t["text"], fontsize=11, fontweight="bold"
+            )
+        # The injury report, one player at a time, then what it costs the team.
+        if now >= inj_start - 0.3:
+            say(0.03, 0.39, "Official injury report, 1 hour before tip-off", size=10.5, bold=True)
+            for k, (player, value) in enumerate(d["listed"]):
+                if now >= inj_start + inj_step * k:
+                    y = 0.315 - 0.058 * k
+                    say(0.03, y, f"{player}  ({d['team']})")
+                    say(0.37, y, "Out", muted=True)
+                    say(0.53, y, f"\u2212{value:.1f} pts", ha="right")
+            if now >= total_at:
+                y = 0.305 - 0.058 * len(d["listed"])
+                fig.add_artist(plt.Line2D([0.03, 0.53], [y + 0.004, y + 0.004], color=t["grid"], linewidth=1))
+                say(0.03, y - 0.012, f"{d['team']} lineup", bold=True)
+                say(0.53, y - 0.012, f"\u2212{d['loss']:.1f} pts", bold=True, ha="right")
+        if now >= result_at:
+            won = home if g["home_win"] else away
+
+            def verdict(p):
+                return "right \u2713" if (p > 0.5) == bool(g["home_win"]) else "wrong \u2717"
+
+            say(0.62, 0.39, "Final", size=10.5, bold=True)
+            say(0.62, 0.315, f"{home} {g['home_pts']:.0f}, {away} {g['away_pts']:.0f}", size=16, bold=True)
+            say(0.62, 0.20, f"{won} won. Model {verdict(g['p_model'])}")
+            say(0.62, 0.14, f"Elo {verdict(g['p_home'])}", muted=True)
+            say(0.62, 0.06, "Every live pick is locked before tip-off.", size=8.5, muted=True)
+
+    save_gif(fig, draw, int(end * fps), fps, path)
+
+
+def save_gif(fig, draw, n_frames: int, fps: int, path: Path, colors: int = 32) -> None:
+    """Render every frame and save a small GIF with one shared palette.
+
+    The palette is built from frames across the whole animation, so colours that appear late keep
+    their hue. Runs of identical frames become one frame shown for the whole run, so pauses keep
+    their length (writing frame by frame through Pillow drops repeated frames, timing and all).
+    """
+    from PIL import Image
+
+    frames = []
+    for i in range(n_frames):
+        draw(i)
+        fig.canvas.draw()
+        frames.append(
+            Image.frombuffer("RGBA", fig.canvas.get_width_height(), fig.canvas.buffer_rgba()).convert("RGB")
+        )
     plt.close(fig)
-    shrink_gif(path, fps)
-
-
-def shrink_gif(path: Path, fps: int, colors: int = 32) -> None:
-    """Re-encode with one small shared palette: a much smaller file, visually the same."""
-    from PIL import Image, ImageSequence
-
-    with Image.open(path) as gif:
-        frames = [f.convert("RGB") for f in ImageSequence.Iterator(gif)]
-    palette = frames[len(frames) // 2].quantize(colors=colors, method=Image.Quantize.MEDIANCUT)
-    small = [f.quantize(palette=palette, dither=Image.Dither.NONE) for f in frames]
+    picks = [frames[round(i * (len(frames) - 1) / 4)] for i in range(5)]
+    w, h = frames[0].size
+    sheet = Image.new("RGB", (w, h * len(picks)))
+    for i, f in enumerate(picks):
+        sheet.paste(f, (0, h * i))
+    palette = sheet.quantize(colors=colors, method=Image.Quantize.MEDIANCUT)
+    small, durations = [], []
+    for f in frames:
+        q = f.quantize(palette=palette, dither=Image.Dither.NONE)
+        if small and q.tobytes() == small[-1].tobytes():
+            durations[-1] += 1000 / fps
+        else:
+            small.append(q)
+            durations.append(1000 / fps)
     small[0].save(
-        path, save_all=True, append_images=small[1:], duration=round(1000 / fps), loop=0, optimize=True
+        path,
+        save_all=True,
+        append_images=small[1:],
+        duration=[round(d) for d in durations],
+        loop=0,
+        optimize=True,
     )
 
 
@@ -256,12 +393,15 @@ def main() -> None:
     keys = race_keyframes(games, args.race_season, step=3)
     possessions = sources.load_possessions(sorted(games["season"].unique()), args.cache)
     rated = player_ratings(games, players, possessions)
+    injuries = pd.read_csv(f"{args.data}/injuries.csv", parse_dates=["report_time", "tipoff"], **read)
+    example = explainer_data(pred, rated, injuries, EXPLAIN_GAME)
     for mode, t in THEMES.items():
         log_loss_by_season(pred, t, out / f"log_loss_by_season_{mode}.png")
         calibration(pred, t, out / f"calibration_{mode}.png")
         top_players(rated, t, out / f"top_players_{mode}.png")
         elo_race(keys, args.race_season, t, out / f"elo_race_{mode}.gif")
-        print(f"{mode}: 4 figures written to {out}")
+        explainer(example, t, out / f"how_it_works_{mode}.gif")
+        print(f"{mode}: 5 figures written to {out}")
 
 
 if __name__ == "__main__":
