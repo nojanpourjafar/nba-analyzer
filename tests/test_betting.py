@@ -88,3 +88,31 @@ def test_paper_bets_follow_the_rule():
     assert bets.loc["b", "profit"] == -1.0
     assert bets.loc["a", "beat_close"] == 1  # market moved toward H1 (0.60 -> 0.64)
     assert bets.loc["b", "beat_close"] == 1  # and toward A2 (home 0.50 -> 0.47)
+
+
+def test_parse_finals_keeps_completed_games_only():
+    from nba_analyzer.espn import parse_finals
+
+    def event(name, completed, home_score, away_score, when="2026-12-01T03:30Z"):
+        return {
+            "date": when,
+            "competitions": [
+                {
+                    "status": {"type": {"name": name, "completed": completed}},
+                    "competitors": [
+                        {"homeAway": "home", "team": {"abbreviation": "SAC"}, "score": home_score},
+                        {"homeAway": "away", "team": {"abbreviation": "NO"}, "score": away_score},
+                    ],
+                }
+            ],
+        }
+
+    data = {
+        "events": [
+            event("STATUS_FINAL", True, "118", "121"),
+            event("STATUS_IN_PROGRESS", False, "60", "58"),
+            event("STATUS_POSTPONED", True, "0", "0"),
+        ]
+    }
+    finals = parse_finals(data)
+    assert finals.values.tolist() == [[pd.Timestamp("2026-11-30"), "SAC", "NOP", 118, 121]]  # 10:30 PM ET

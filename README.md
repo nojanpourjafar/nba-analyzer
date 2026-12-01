@@ -98,7 +98,7 @@ and this project measures it rather than assuming it.
 - **Live = backtest.** On real days, live predictions reproduce the evaluated backtest exactly.
 - **Measured against the market**, the hardest benchmark there is, rather than only against a
   naive baseline.
-- **130 offline tests** run in CI, including checks that later results can never change an
+- **132 offline tests** run in CI, including checks that later results can never change an
   earlier prediction.
 
 ## Live paper trading (2026-27)
@@ -113,7 +113,9 @@ are committed to
 [`predictions/paper_log.csv`](predictions/paper_log.csv). A game's first prediction is never
 changed, and the commit history proves it was made before the game. The running record is in
 **[`predictions/RECORD.md`](predictions/RECORD.md)** and on the
-**[live page](https://nojanpourjafar.github.io/nba-analyzer/)** (rebuilt by the same job), which also ranks all 30
+**[live page](https://nojanpourjafar.github.io/nba-analyzer/)** (rebuilt by the same job). Games are graded the same
+night from ESPN's final scores, within about an hour of the final buzzer; the model itself learns only from
+the official data, which arrives about a day later and takes precedence. The page also ranks all 30
 teams by the model's own strength rating, with who is likely out.
 
 The same job records the betting market's price for every game: DraftKings moneylines from
@@ -259,7 +261,7 @@ carryover 0.65, back-to-back penalty 50, no travel penalty) are what walk-forwar
 | `nba_analyzer/tune.py` | Grid search and walk-forward tuning of Elo settings |
 | `nba_analyzer/teams.py`, `simulate.py` | Team-name aliases and arena locations; simulated seasons for tests and demos |
 | `scripts/` | Command-line entry points |
-| `tests/` | 130 offline tests |
+| `tests/` | 132 offline tests |
 | `predictions/` | Live paper-trading log and record (written by the hourly job) |
 | `docs/figures/` | Charts and the GIF (`scripts/make_figures.py`) |
 

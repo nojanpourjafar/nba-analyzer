@@ -1,8 +1,10 @@
-"""Live betting odds from ESPN's public scoreboard (DraftKings lines, no key needed).
+"""Live betting odds and same-night final scores from ESPN's public scoreboard (no key needed).
 
 The scoreboard carries each upcoming game's moneylines and point spread until tip-off and drops
 them once the game is over, so the paper-trading job records the market's price itself when it
-locks a prediction, and again just before tip-off (the closing line).
+locks a prediction, and again just before tip-off (the closing line). Final scores appear there
+minutes after a game ends, a day before the official dataset, so live predictions are graded the
+same night; the model itself still learns only from the official data.
 """
 
 from __future__ import annotations
@@ -91,8 +93,47 @@ def parse_scoreboard(data: dict) -> pd.DataFrame:
     return out
 
 
-def fetch_odds(day: date, timeout: float = 20.0) -> pd.DataFrame:
-    """Pre-game odds for the games on `day` (US Eastern date)."""
+def _scoreboard(day: date, timeout: float) -> dict:
     req = urllib.request.Request(URL.format(day=day), headers={"User-Agent": "nba-analyzer"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return parse_scoreboard(json.load(resp))
+        return json.load(resp)
+
+
+def fetch_odds(day: date, timeout: float = 20.0) -> pd.DataFrame:
+    """Pre-game odds for the games on `day` (US Eastern date)."""
+    return parse_scoreboard(_scoreboard(day, timeout))
+
+
+FINAL_COLUMNS = ["date", "home", "away", "home_pts", "away_pts"]
+
+
+def parse_finals(data: dict) -> pd.DataFrame:
+    """Scoreboard JSON -> final scores of completed games (postponed or unfinished games excluded)."""
+    rows = []
+    for event in data.get("events", []):
+        comp = (event.get("competitions") or [{}])[0]
+        status = (comp.get("status") or event.get("status") or {}).get("type", {})
+        if not status.get("completed") or status.get("name") != "STATUS_FINAL":
+            continue
+        sides = {t.get("homeAway"): t for t in comp.get("competitors", [])}
+        try:
+            home_pts, away_pts = int(sides["home"]["score"]), int(sides["away"]["score"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        rows.append(
+            {
+                "date": pd.Timestamp(event["date"]).tz_convert(EASTERN).tz_localize(None).normalize(),
+                "home": normalize_team(sides["home"]["team"]["abbreviation"]),
+                "away": normalize_team(sides["away"]["team"]["abbreviation"]),
+                "home_pts": home_pts,
+                "away_pts": away_pts,
+            }
+        )
+    out = pd.DataFrame(rows, columns=FINAL_COLUMNS)
+    out["date"] = pd.to_datetime(out["date"]).astype("datetime64[ns]")
+    return out
+
+
+def fetch_finals(day: date, timeout: float = 20.0) -> pd.DataFrame:
+    """Final scores of the games on `day` (US Eastern date), minutes after each one ends."""
+    return parse_finals(_scoreboard(day, timeout))

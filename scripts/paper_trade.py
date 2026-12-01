@@ -106,14 +106,46 @@ def market_odds(today: pd.Timestamp, schedule: pd.DataFrame) -> pd.DataFrame:
         return empty
 
 
+def final_scores(today: pd.Timestamp, schedule: pd.DataFrame) -> pd.DataFrame:
+    """Yesterday's and today's final scores from ESPN, matched to schedule game IDs.
+
+    Used only to grade predictions and update standings the same night; the model learns from the
+    official data, which arrives about a day later. Failures just mean no early results.
+    """
+    columns = ["game_id", "season", "home", "away", "home_pts", "away_pts"]
+    frames = []
+    for day in (today - pd.Timedelta(days=1), today):
+        try:
+            frames.append(espn.fetch_finals(day.date()))
+        except Exception as err:
+            log.warning("Final scores for %s unavailable (%s)", day.date(), err)
+    frames = [f for f in frames if len(f)]
+    if not frames:
+        return pd.DataFrame(columns=columns)
+    sched = schedule.assign(date=schedule["date"].dt.normalize().astype("datetime64[ns]"))
+    finals = pd.concat(frames, ignore_index=True).merge(
+        sched[["game_id", "season", "date", "home", "away"]], on=["date", "home", "away"]
+    )
+    return finals[columns]
+
+
+def with_finals(games: pd.DataFrame, finals: pd.DataFrame) -> pd.DataFrame:
+    """Official results plus same-night finals for games the official data doesn't have yet."""
+    extra = finals[~finals["game_id"].isin(games["game_id"])]
+    return pd.concat([games, extra], ignore_index=True) if len(extra) else games
+
+
 def project_season(
-    model, games: pd.DataFrame, schedule: pd.DataFrame, today: pd.Timestamp
+    model, results: pd.DataFrame, schedule: pd.DataFrame, today: pd.Timestamp
 ) -> pd.DataFrame | None:
-    """The rest of this season simulated from the model's current team strengths."""
+    """The rest of this season simulated from the model's current team strengths.
+
+    `results` may include same-night finals: those games count as played.
+    """
     try:
-        played = games[games["season"] == model.season]
+        played = results[results["season"] == model.season]
         played = played.assign(home_win=(played["home_pts"] > played["away_pts"]).astype(int))
-        remaining = schedule[schedule["date"] >= today]  # today's games count as not yet played
+        remaining = schedule[(schedule["date"] >= today) & ~schedule["game_id"].isin(played["game_id"])]
         strength, home_const = season.team_strengths(model)
         return season.simulate(strength, home_const, played, remaining)
     except Exception as err:  # an extra: never stop the predictions
@@ -274,20 +306,23 @@ def main() -> None:
         f"Logged {len(added)} new predictions "
         f"({len(upcoming)} games tipping off within {args.lock_hours:g} hours)"
     )
+    finals = final_scores(today, schedule)
+    results = with_finals(games, finals)  # for grading and standings only, never for the model
+    print(f"Results: {len(results) - len(games)} same-night finals not yet in the official data")
     if log_path.exists():
         write_record(
-            pd.read_csv(log_path, dtype={"game_id": str}), games, log_path.parent / "RECORD.md", now, market
+            pd.read_csv(log_path, dtype={"game_id": str}), results, log_path.parent / "RECORD.md", now, market
         )
         print(f"Updated {log_path.parent / 'RECORD.md'}")
         page = dashboard.render(
             pd.read_csv(log_path, dtype={"game_id": str}),
-            games,
+            results,
             schedule[schedule["date"] == today],
             tipoffs.to_dict(),
             now,
             power_rankings(model, injuries, as_of),
             market,
-            project_season(model, games, schedule, today),
+            project_season(model, results, schedule, today),
         )
         Path(args.page).parent.mkdir(parents=True, exist_ok=True)
         Path(args.page).write_text(page)

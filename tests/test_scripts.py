@@ -115,3 +115,48 @@ def test_market_odds_survive_a_day_with_no_open_games(monkeypatch):
     )
     odds = paper_trade.market_odds(pd.Timestamp("2026-11-30"), schedule)
     assert odds["game_id"].tolist() == ["g1"]
+
+
+def test_same_night_finals_fill_in_until_the_official_data_arrives(monkeypatch):
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("paper_trade", ROOT / "scripts" / "paper_trade.py")
+    paper_trade = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(paper_trade)
+
+    day = pd.Timestamp("2026-11-30")
+    espn_rows = pd.DataFrame(
+        {
+            "date": [day, day],
+            "home": ["SAC", "MIL"],
+            "away": ["NOP", "SAS"],
+            "home_pts": [118, 99],
+            "away_pts": [121, 1],
+        }
+    )
+    monkeypatch.setattr(
+        paper_trade.espn, "fetch_finals", lambda d: espn_rows if d == day.date() else espn_rows.iloc[:0]
+    )
+    schedule = pd.DataFrame(
+        {
+            "game_id": ["g1", "g2"],
+            "season": "2026-27",
+            "date": [day, day],
+            "home": ["SAC", "MIL"],
+            "away": ["NOP", "SAS"],
+        }
+    )
+    finals = paper_trade.final_scores(day + pd.Timedelta(days=1), schedule)
+    official = pd.DataFrame(
+        {
+            "game_id": ["g2"],
+            "season": "2026-27",
+            "home": ["MIL"],
+            "away": ["SAS"],
+            "home_pts": [99],
+            "away_pts": [120],
+        }
+    )
+    results = paper_trade.with_finals(official, finals).set_index("game_id")
+    assert results.loc["g1", "away_pts"] == 121  # from ESPN, the same night
+    assert results.loc["g2", "away_pts"] == 120  # the official score wins where both exist
