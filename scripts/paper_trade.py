@@ -18,12 +18,13 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 
-from nba_analyzer import sources
+from nba_analyzer import dashboard, official, sources
 from nba_analyzer.data import season_label
 from nba_analyzer.evaluate import accuracy, brier, log_loss
 from nba_analyzer.live import grade, log_predictions, predict_upcoming
 
 EASTERN = ZoneInfo("America/New_York")
+log = logging.getLogger(__name__)
 
 
 EARLIEST_TIPOFF = pd.Timedelta(hours=12)  # noon ET: no regular-season game starts earlier
@@ -31,18 +32,52 @@ LOCK_HOURS = 3.0  # predict a game once it is this close to tip-off
 
 
 def due(
-    upcoming: pd.DataFrame, injuries: pd.DataFrame, as_of: pd.Timestamp, hours: float = LOCK_HOURS
+    upcoming: pd.DataFrame, tipoffs: pd.Series, as_of: pd.Timestamp, hours: float = LOCK_HOURS
 ) -> pd.Series:
     """Which upcoming games tip off after `as_of` but within `hours` of it (Eastern time).
 
     Predicting close to tip-off uses nearly the injury news the backtest uses (the last report an
-    hour before the game); reports from a day earlier cost about 0.005 log loss. Tip-off times come
-    from the injury reports. A game with no report yet is assumed to start at noon on its date, so
-    a run never logs a game that may already be under way.
+    hour before the game); reports from a day earlier cost about 0.005 log loss. `tipoffs` maps
+    game_id to tip-off time, from the injury reports. A game with no time yet is assumed to start
+    at noon on its date, so a run never logs a game that may already be under way.
     """
-    tipoffs = upcoming["game_id"].map(injuries.groupby("game_id")["tipoff"].min())
-    tipoffs = tipoffs.fillna(upcoming["date"] + EARLIEST_TIPOFF)
-    return (tipoffs > as_of) & (tipoffs <= as_of + pd.Timedelta(hours=hours))
+    times = upcoming["game_id"].map(tipoffs).fillna(upcoming["date"] + EARLIEST_TIPOFF)
+    return (times > as_of) & (times <= as_of + pd.Timedelta(hours=hours))
+
+
+def official_reports(
+    as_of: pd.Timestamp, schedule: pd.DataFrame, players: pd.DataFrame, tipoffs: pd.Series, hours: float
+) -> tuple[pd.DataFrame, pd.Series]:
+    """Injury rows from the NBA's own PDFs, and tip-off times updated from them.
+
+    The newest report gives every game's tip-off. Each game about to be predicted also gets the
+    newest report from at least an hour before its tip-off, the same rule the backtest uses.
+    Failures (site down, a PDF that won't parse) fall back to the daily data with a warning.
+    """
+    rows, tipoffs = [], tipoffs.copy()
+    try:
+        pages = official.fetch_report(as_of.to_pydatetime())
+        if pages is None:
+            log.warning("No official injury report found; using the daily data only")
+            return pd.DataFrame(columns=sources.INJURY_COLUMNS), tipoffs
+        listed, games = official.parse_report(pages)
+        rows.append(official.to_injuries(listed, schedule, players))
+        times = games.merge(
+            schedule.assign(date=schedule["date"].dt.normalize()), on=["date", "home", "away"]
+        )
+        tipoffs = pd.concat([tipoffs, times.set_index("game_id")["tipoff"]]).groupby(level=0).last()
+        upcoming = schedule[~schedule["played"]]
+        soon = upcoming[due(upcoming, tipoffs, as_of, hours)]
+        cutoffs = {
+            official._slot(min(as_of, t - pd.Timedelta(hours=1))) for t in soon["game_id"].map(tipoffs)
+        }
+        for cutoff in sorted(cutoffs - {official._slot(as_of)}):
+            if (earlier := official.fetch_report(cutoff.to_pydatetime())) is not None:
+                rows.append(official.to_injuries(official.parse_report(earlier)[0], schedule, players))
+    except Exception as err:  # live data must never stop the job; the daily data is the fallback
+        log.warning("Official injury report failed (%s); using the daily data only", err)
+    out = pd.concat(rows, ignore_index=True) if rows else pd.DataFrame(columns=sources.INJURY_COLUMNS)
+    return out, tipoffs
 
 
 def current_season(today: pd.Timestamp) -> str:
@@ -105,6 +140,7 @@ def main() -> None:
     ap.add_argument("--first-season", type=int, default=2015)
     ap.add_argument("--cache", default="data/raw")
     ap.add_argument("--log", default="predictions/paper_log.csv")
+    ap.add_argument("--page", default="docs/index.html", help="live page for GitHub Pages")
     ap.add_argument(
         "--lock-hours", type=float, default=LOCK_HOURS, help="predict games this close to tip-off"
     )
@@ -129,7 +165,10 @@ def main() -> None:
     schedule = sources.load_schedule(season, args.cache)
     window = schedule[(schedule["date"] >= today) & (schedule["date"] < today + pd.Timedelta(days=2))]
     upcoming = window[~window["played"]]
-    upcoming = upcoming[due(upcoming, injuries, as_of, args.lock_hours)]
+    tipoffs = injuries.groupby("game_id")["tipoff"].min()
+    live, tipoffs = official_reports(as_of, schedule, players, tipoffs, args.lock_hours)
+    injuries = pd.concat([injuries, live[injuries.columns]], ignore_index=True)
+    upcoming = upcoming[due(upcoming, tipoffs, as_of, args.lock_hours)]
 
     log_path = Path(args.log)
     possessions = sources.load_possessions(seasons, args.cache)
@@ -144,6 +183,16 @@ def main() -> None:
     if log_path.exists():
         write_record(pd.read_csv(log_path, dtype={"game_id": str}), games, log_path.parent / "RECORD.md", now)
         print(f"Updated {log_path.parent / 'RECORD.md'}")
+        page = dashboard.render(
+            pd.read_csv(log_path, dtype={"game_id": str}),
+            games,
+            schedule[schedule["date"] == today],
+            tipoffs.to_dict(),
+            now,
+        )
+        Path(args.page).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.page).write_text(page)
+        print(f"Updated {args.page}")
 
 
 if __name__ == "__main__":

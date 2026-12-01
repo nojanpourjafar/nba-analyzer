@@ -1,0 +1,36 @@
+"""The live page renders today's picks, the record and the chart, and escapes what it shows."""
+
+from datetime import datetime
+
+import pandas as pd
+
+from nba_analyzer.dashboard import render
+
+
+def test_page_shows_picks_record_and_waiting_games():
+    log = pd.DataFrame(
+        {
+            "game_id": ["1", "2", "3"],
+            "date": ["2026-11-29", "2026-11-29", "2026-11-30"],
+            "home": ["UTA", "POR", "CHA"],
+            "away": ["PHX", "NOP", "WAS"],
+            "p_home": [0.30, 0.78, 0.59],
+            "p_elo": [0.31, 0.78, 0.70],
+        }
+    )
+    games = pd.DataFrame({"game_id": ["1", "2"], "home_pts": [112, 112], "away_pts": [105, 109]})
+    today = pd.DataFrame({"game_id": ["3", "4"], "home": ["CHA", "SAC"], "away": ["WAS", "<b>NOP"]})
+    tipoffs = {"3": pd.Timestamp("2026-11-30 19:00"), "4": pd.Timestamp("2026-11-30 22:00")}
+    page = render(log, games, today, tipoffs, datetime(2026, 11, 30, 18, 0))
+    assert "1-1" in page  # PHX picked and lost, POR picked and won
+    assert "CHA</b>" in page and "59%" in page  # today's locked pick
+    assert "Predicted in the 3 hours before tip-off" in page  # game 4 not locked yet
+    assert "<b>NOP" not in page and "&lt;b&gt;NOP" in page  # names are escaped
+    assert '<svg id="chart"' in page
+
+
+def test_page_with_nothing_graded_yet():
+    empty = pd.DataFrame(columns=["game_id", "date", "home", "away", "p_home", "p_elo"])
+    games = pd.DataFrame(columns=["game_id", "home_pts", "away_pts"])
+    page = render(empty, games, pd.DataFrame(columns=["game_id", "home", "away"]), {}, datetime(2026, 12, 1))
+    assert "No games today." in page and "<svg" not in page

@@ -7,7 +7,8 @@ Win probabilities for every NBA game from team strength, rest, play-by-play play
 league's official pre-game injury reports, tested the strict way: every prediction uses only information
 that was public before tip-off, every season is predicted by a model fitted only on earlier
 seasons, and the result is checked against the betting market. It also makes **live predictions
-every day**, committed to this repository before the games start.
+for every game**, committed to this repository before tip-off: see the
+**[live page](https://nojanpourjafar.github.io/nba-analyzer/)**.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/figures/elo_race_dark.gif">
@@ -89,7 +90,7 @@ and this project measures it rather than assuming it.
 - **Live = backtest.** On real days, live predictions reproduce the evaluated backtest exactly.
 - **Measured against the market**, the hardest benchmark there is, rather than only against a
   naive baseline.
-- **115 offline tests** run in CI, including checks that later results can never change an
+- **121 offline tests** run in CI, including checks that later results can never change an
   earlier prediction.
 
 ## Live paper trading (2026-27)
@@ -97,10 +98,14 @@ and this project measures it rather than assuming it.
 Every hour through the NBA day a GitHub Actions job
 ([`paper_trade.yml`](.github/workflows/paper_trade.yml)) downloads fresh data, grades finished
 games and predicts each game in the 3 hours before its tip-off, with exactly the evaluated model
-and the latest injury report. Predictions are committed to
+and the newest official injury report from at least an hour before the game (the backtest's rule).
+Those reports are read straight from the NBA's own PDFs, which the league updates every 15-30
+minutes on game days; the daily dataset the backtest uses can lag by most of a day. Predictions
+are committed to
 [`predictions/paper_log.csv`](predictions/paper_log.csv). A game's first prediction is never
 changed, and the commit history proves it was made before the game. The running record is in
-**[`predictions/RECORD.md`](predictions/RECORD.md)**.
+**[`predictions/RECORD.md`](predictions/RECORD.md)** and on the
+**[live page](https://nojanpourjafar.github.io/nba-analyzer/)** (rebuilt by the same job).
 
 Why so close to tip-off: on 7,399 games, the model scores a log loss of 0.6039 with the injury
 report from an hour before the game (what the backtest uses), 0.6064 with one from 6 hours
@@ -216,12 +221,14 @@ carryover 0.65, back-to-back penalty 50, no travel penalty) are what walk-forwar
 | `nba_analyzer/features.py` | Rest, back-to-backs, travel, pre-game injury snapshots, missing minutes, lineup strength |
 | `nba_analyzer/model.py` | The full model: Elo + lineup strength, re-fitted before each season |
 | `nba_analyzer/live.py` | Live predictions with the evaluated model, and the append-only paper-trading log |
+| `nba_analyzer/official.py` | Read the NBA's official injury report PDFs for live predictions |
+| `nba_analyzer/dashboard.py` | The live page (`docs/index.html`, served by GitHub Pages) |
 | `nba_analyzer/evaluate.py` | Accuracy, Brier, log loss, calibration, market blends, against-the-spread records |
 | `nba_analyzer/market.py`, `odds_import.py` | Odds to margin-free probabilities; historical odds import |
 | `nba_analyzer/tune.py` | Grid search and walk-forward tuning of Elo settings |
 | `nba_analyzer/teams.py`, `simulate.py` | Team-name aliases and arena locations; simulated seasons for tests and demos |
 | `scripts/` | Command-line entry points |
-| `tests/` | 115 offline tests |
+| `tests/` | 121 offline tests |
 | `predictions/` | Live paper-trading log and record (written by the hourly job) |
 | `docs/figures/` | Charts and the GIF (`scripts/make_figures.py`) |
 

@@ -7,7 +7,7 @@ name = "nba-analyzer"
 version = "0.1.0"
 description = "NBA game win probabilities, measured honestly."
 requires-python = ">=3.10"
-dependencies = ["nba_api>=1.4", "pandas>=2.0", "numpy>=1.24", "pyarrow>=14"]
+dependencies = ["nba_api>=1.4", "pandas>=2.0", "numpy>=1.24", "pyarrow>=14", "pdfplumber>=0.10"]
 
 [project.optional-dependencies]
 dev = ["pytest>=7.0", "ruff>=0.5"]
@@ -26,3 +26,6 @@ target-version = "py310"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"nba_analyzer/dashboard.py" = ["E501"]  # the page's HTML, CSS and JavaScript

@@ -52,12 +52,31 @@ def test_paper_trade_predicts_only_games_about_to_start():
     day = pd.Timestamp("2026-12-01")
     hours = pd.Timedelta(hours=1)
     upcoming = pd.DataFrame({"game_id": ["a", "b", "c"], "date": [day, day, day + 24 * hours]})
-    injuries = pd.DataFrame({"game_id": ["a"], "tipoff": [day + 19 * hours]})  # 7 PM; b has no report
+    tipoffs = pd.Series({"a": day + 19 * hours})  # 7 PM; b has no tip-off time yet
 
     def due_at(hour):
-        return paper_trade.due(upcoming, injuries, day + hour * hours, hours=3).tolist()
+        return paper_trade.due(upcoming, tipoffs, day + hour * hours, hours=3).tolist()
 
     assert due_at(8) == [False, False, False]  # too early for anything
     assert due_at(10) == [False, True, False]  # b might tip off at noon
     assert due_at(17) == [True, False, False]  # a is 2 hours away; b may have started
     assert due_at(19) == [False, False, False]  # a has tipped off; c is tomorrow
+
+
+def test_paper_trade_falls_back_when_the_official_report_fails(monkeypatch):
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("paper_trade", ROOT / "scripts" / "paper_trade.py")
+    paper_trade = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(paper_trade)
+
+    def broken(*args, **kwargs):
+        raise OSError("site down")
+
+    monkeypatch.setattr(paper_trade.official, "fetch_report", broken)
+    tipoffs = pd.Series({"a": pd.Timestamp("2026-12-01 19:00")})
+    rows, out = paper_trade.official_reports(
+        pd.Timestamp("2026-12-01 17:00"), pd.DataFrame(), pd.DataFrame(), tipoffs, 3
+    )
+    assert rows.empty
+    assert out.equals(tipoffs)

@@ -1,0 +1,343 @@
+"""The live paper-trading page (docs/index.html, served by GitHub Pages).
+
+A static page rebuilt by the hourly job from the paper log: today's games with each locked
+prediction, the running record against plain Elo, and log loss game by game. Everything is
+rendered here in Python, so the page needs no build step; a few lines of JavaScript add the
+chart's hover readout. Colors follow the validated palette used by the README charts.
+"""
+
+from __future__ import annotations
+
+import json
+from datetime import datetime
+from html import escape
+
+import numpy as np
+import pandas as pd
+
+from nba_analyzer.evaluate import accuracy, log_loss
+from nba_analyzer.live import grade
+
+REPO = "https://github.com/nojanpourjafar/nba-analyzer"
+COIN_FLIP = float(np.log(2))  # log loss of always saying 50%
+
+STYLE = """
+.viz-root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface-1: #ffffff; --text-primary: #191919; --text-secondary: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+  --series-1: #257de0; --series-3: #00b894; --track: #cce3fd;
+  --good: #006c10; --bad: #dc3c3d;
+}
+@media (prefers-color-scheme: dark) {
+  .viz-root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface-1: #191919; --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+    --series-1: #338ced; --series-3: #00a888; --track: #0f4a96;
+    --good: #53c556; --bad: #eb6263;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.viz-root {
+  background: var(--page); color: var(--text-primary); min-height: 100vh;
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 32px 16px 48px;
+}
+main { max-width: 880px; margin: 0 auto; }
+h1 { font-size: 26px; margin: 0 0 4px; font-weight: 650; }
+h2 { font-size: 17px; margin: 0 0 12px; font-weight: 600; }
+p { margin: 0 0 8px; }
+a { color: var(--series-1); }
+.sub, .note, th { color: var(--text-secondary); }
+.note { font-size: 13px; }
+.card {
+  background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px;
+  padding: 20px; margin-top: 20px;
+}
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+.tile .label { color: var(--text-secondary); font-size: 13px; }
+.tile .value { font-size: 28px; font-weight: 600; }
+.tile .delta { font-size: 13px; color: var(--text-secondary); }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--grid); font-size: 14px; }
+th { font-weight: 500; font-size: 13px; }
+td.num, th.num { text-align: right; }
+.meter { display: flex; align-items: center; gap: 8px; min-width: 150px; }
+.track { flex: 1; height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
+.fill { height: 100%; border-radius: 4px; background: var(--series-1); }
+.ok { color: var(--good); font-weight: 600; }
+.miss { color: var(--bad); font-weight: 600; }
+.legend { display: flex; gap: 16px; font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; }
+.key { display: inline-block; width: 16px; height: 2px; vertical-align: middle; margin-right: 6px; }
+.chart { position: relative; }
+.chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+.chart text { fill: var(--text-secondary); font-size: 12px; }
+.tip {
+  position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 10px; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  white-space: nowrap; display: none;
+}
+.tip b { font-weight: 600; }
+details { margin-top: 12px; }
+summary { cursor: pointer; color: var(--text-secondary); font-size: 13px; }
+.scroll { overflow-x: auto; }
+@media (max-width: 600px) {
+  .viz-root { padding: 20px 10px 40px; }
+  .card { padding: 14px; }
+  th, td { padding: 8px 4px; font-size: 13px; }
+  .meter { min-width: 0; }
+  .track { display: none; }
+  .chart { overflow-x: auto; }
+  .chart svg { min-width: 560px; }
+}
+"""
+
+HOVER = """
+(() => {
+  const data = JSON.parse(document.getElementById("chart-data").textContent);
+  const svg = document.getElementById("chart");
+  const tip = document.getElementById("chart-tip");
+  const line = document.getElementById("crosshair");
+  if (!svg || !data.x.length) return;
+  function show(evt) {
+    const box = svg.getBoundingClientRect();
+    const sx = (evt.clientX - box.left) * (data.width / box.width);
+    let i = 0;
+    data.x.forEach((x, j) => { if (Math.abs(x - sx) < Math.abs(data.x[i] - sx)) i = j; });
+    line.setAttribute("x1", data.x[i]); line.setAttribute("x2", data.x[i]);
+    line.style.display = "";
+    tip.replaceChildren();
+    const head = document.createElement("div");
+    head.textContent = data.label[i];
+    tip.append(head);
+    [["Model", data.model[i], "var(--series-1)"], ["Elo only", data.elo[i], "var(--series-3)"]].forEach(([name, v, c]) => {
+      const row = document.createElement("div");
+      const key = document.createElement("span"); key.className = "key"; key.style.background = c;
+      const val = document.createElement("b"); val.textContent = v.toFixed(3);
+      row.append(key, val, document.createTextNode(" " + name));
+      tip.append(row);
+    });
+    tip.style.display = "block";
+    const left = data.x[i] * box.width / data.width;
+    tip.style.left = Math.min(left + 12, box.width - tip.offsetWidth) + "px";
+    tip.style.top = "8px";
+  }
+  function hide() { tip.style.display = "none"; line.style.display = "none"; }
+  svg.addEventListener("pointermove", show);
+  svg.addEventListener("pointerleave", hide);
+})();
+"""
+
+
+def _pick(row) -> tuple[str, float]:
+    """The favoured team and the model's probability that it wins."""
+    if row["p_home"] >= 0.5:
+        return row["home"], row["p_home"]
+    return row["away"], 1 - row["p_home"]
+
+
+def _meter(p: float) -> str:
+    return (
+        f'<div class="meter"><div class="track"><div class="fill" style="width:{p:.0%}"></div></div>'
+        f"<span>{p:.0%}</span></div>"
+    )
+
+
+def _tip(tipoffs: dict, game_id: str) -> str:
+    t = tipoffs.get(game_id)
+    return "" if t is None or pd.isna(t) else f"{pd.Timestamp(t):%-I:%M %p}"
+
+
+def _today_table(locked: pd.DataFrame, waiting: pd.DataFrame, tipoffs: dict) -> str:
+    rows = []
+    for _, r in locked.iterrows():
+        team, p = _pick(r)
+        elo = r["p_elo"] if team == r["home"] else 1 - r["p_elo"]
+        rows.append(
+            (
+                _tip(tipoffs, r["game_id"]),
+                f"<tr><td>{_tip(tipoffs, r['game_id'])}</td><td>{escape(r['away'])} @ {escape(r['home'])}</td>"
+                f"<td><b>{escape(team)}</b></td><td>{_meter(p)}</td><td class='num'>{elo:.0%}</td></tr>",
+            )
+        )
+    for _, r in waiting.iterrows():
+        rows.append(
+            (
+                _tip(tipoffs, r["game_id"]),
+                f"<tr><td>{_tip(tipoffs, r['game_id'])}</td><td>{escape(r['away'])} @ {escape(r['home'])}</td>"
+                "<td colspan='3' class='note'>Predicted in the 3 hours before tip-off</td></tr>",
+            )
+        )
+    if not rows:
+        return "<p class='note'>No games today.</p>"
+    head = (
+        "<tr><th>Tip-off (ET)</th><th>Game</th><th>Model pick</th><th>Model chance</th>"
+        "<th class='num'>Elo's chance</th></tr>"
+    )
+    body = "".join(html for _, html in rows)
+    return f"<div class='scroll'><table>{head}{body}</table></div>"
+
+
+def _chart(graded: pd.DataFrame, width: int = 760, height: int = 260) -> tuple[str, dict]:
+    """Running log loss, model vs Elo, as an SVG line chart plus the data for the hover layer."""
+    y = graded["home_win"].to_numpy()
+    n = len(graded)
+    steps = np.arange(1, n + 1)
+
+    def running(p):
+        p = np.clip(p, 1e-12, 1 - 1e-12)
+        return np.cumsum(-(y * np.log(p) + (1 - y) * np.log(1 - p))) / steps
+
+    model, elo = running(graded["p_home"].to_numpy()), running(graded["p_elo"].to_numpy())
+    left, right, top, bottom = 44, 92, 12, 32
+    top_value = max(1.0, float(np.ceil(max(model.max(), elo.max()) * 5) / 5))
+    xs = left + (steps - 1) / max(n - 1, 1) * (width - left - right) if n > 1 else np.array([left + 0.0])
+
+    def sy(v):
+        return top + (1 - v / top_value) * (height - top - bottom)
+
+    parts = []
+    ticks = np.round(np.arange(0, top_value + 1e-9, 0.2), 1)
+    for t in ticks:
+        parts.append(
+            f'<line x1="{left}" x2="{width - right}" y1="{sy(t):.1f}" y2="{sy(t):.1f}" stroke="var(--grid)"/>'
+            f'<text x="{left - 8}" y="{sy(t) + 4:.1f}" text-anchor="end">{t:.1f}</text>'
+        )
+    parts.append(
+        f'<line x1="{left}" x2="{width - right}" y1="{sy(COIN_FLIP):.1f}" y2="{sy(COIN_FLIP):.1f}" '
+        f'stroke="var(--axis)"/><text x="{left + 6}" y="{sy(COIN_FLIP) - 6:.1f}">coin flip 0.693</text>'
+    )
+    parts.append(
+        f'<line x1="{left}" x2="{width - right}" y1="{sy(0):.1f}" y2="{sy(0):.1f}" stroke="var(--axis)"/>'
+        f'<text x="{left}" y="{height - 8}">game 1</text>'
+        f'<text x="{width - right}" y="{height - 8}" text-anchor="end">game {n}</text>'
+    )
+    ends = sorted(
+        [(model[-1], "Model", "var(--series-1)", model), (elo[-1], "Elo only", "var(--series-3)", elo)]
+    )
+    for v, _name, color, series in ends:
+        pts = " ".join(f"{x:.1f},{sy(s):.1f}" for x, s in zip(xs, series, strict=True))
+        parts.append(
+            f'<polyline points="{pts}" fill="none" stroke="{color}" stroke-width="2" '
+            'stroke-linejoin="round" stroke-linecap="round"/>'
+            f'<circle cx="{xs[-1]:.1f}" cy="{sy(v):.1f}" r="4" fill="{color}" stroke="var(--surface-1)" stroke-width="2"/>'
+        )
+    # End labels; when the two lines finish close together, keep them apart.
+    (lo, lo_name, *_), (hi, hi_name, *_) = ends
+    lo_y, hi_y = sy(lo), sy(hi)
+    if lo_y - hi_y < 16:
+        mid = (lo_y + hi_y) / 2
+        lo_y, hi_y = mid + 8, mid - 8
+    for v, name, label_y in ((lo, lo_name, lo_y), (hi, hi_name, hi_y)):
+        parts.append(f'<text x="{xs[-1] + 10:.1f}" y="{label_y + 4:.1f}">{name} {v:.3f}</text>')
+    parts.append(
+        f'<line id="crosshair" x1="0" x2="0" y1="{top}" y2="{sy(0):.1f}" stroke="var(--axis)" style="display:none"/>'
+    )
+    svg = (
+        f'<svg id="chart" viewBox="0 0 {width} {height}" role="img" aria-label="Running log loss of the model '
+        f'and of Elo over {n} graded games; the table below has every game.">{"".join(parts)}</svg>'
+    )
+    labels = [
+        f"Game {i}: {r['away']} @ {r['home']}, {r['date']}"
+        for i, (_, r) in enumerate(graded.iterrows(), start=1)
+    ]
+    data = {
+        "width": width,
+        "x": [round(float(x), 1) for x in xs],
+        "model": [round(float(v), 4) for v in model],
+        "elo": [round(float(v), 4) for v in elo],
+        "label": labels,
+    }
+    return svg, data
+
+
+def _results_table(graded: pd.DataFrame) -> str:
+    rows = []
+    for _, r in graded.sort_values(["date", "game_id"], ascending=False).iterrows():
+        team, p = _pick(r)
+        winner = r["home"] if r["home_win"] else r["away"]
+        right = team == winner
+        mark = "<span class='ok'>✓ right</span>" if right else "<span class='miss'>✗ wrong</span>"
+        rows.append(
+            f"<tr><td>{escape(str(r['date']))}</td><td>{escape(r['away'])} @ {escape(r['home'])}</td>"
+            f"<td class='num'>{int(r['away_pts'])}-{int(r['home_pts'])}</td>"
+            f"<td><b>{escape(team)}</b> {p:.0%}</td><td>{mark}</td></tr>"
+        )
+    head = "<tr><th>Date</th><th>Game</th><th class='num'>Score</th><th>Model pick</th><th>Result</th></tr>"
+    return f"<div class='scroll'><table>{head}{''.join(rows)}</table></div>"
+
+
+def render(
+    log: pd.DataFrame, games: pd.DataFrame, today_games: pd.DataFrame, tipoffs: dict, now: datetime
+) -> str:
+    """The full page. today_games: today's schedule (game_id, home, away); tipoffs: game_id -> ET time."""
+    log = log.assign(game_id=log["game_id"].astype(str))
+    graded = grade(log, games).sort_values(["date", "game_id"]).reset_index(drop=True)
+    today_ids = set(today_games["game_id"].astype(str))
+    locked = log[log["game_id"].isin(today_ids) & ~log["game_id"].isin(graded["game_id"])]
+    waiting = today_games[~today_games["game_id"].astype(str).isin(log["game_id"])].assign(
+        game_id=lambda d: d["game_id"].astype(str)
+    )
+    order = {g: tipoffs.get(g) for g in today_ids}
+    locked = locked.assign(_t=locked["game_id"].map(order)).sort_values("_t")
+    waiting = waiting.assign(_t=waiting["game_id"].map(order)).sort_values("_t")
+
+    if len(graded):
+        y = graded["home_win"].to_numpy()
+        acc = accuracy(graded["p_home"].to_numpy(), y)
+        right = round(acc * len(graded))
+        ll, ll_elo = log_loss(graded["p_home"].to_numpy(), y), log_loss(graded["p_elo"].to_numpy(), y)
+        better = "better" if ll < ll_elo else "worse"
+        tiles = (
+            f"<div class='tile'><div class='label'>Games graded</div><div class='value'>{len(graded)}</div></div>"
+            f"<div class='tile'><div class='label'>Model record</div><div class='value'>{right}-{len(graded) - right}</div>"
+            f"<div class='delta'>{acc:.1%} right</div></div>"
+            f"<div class='tile'><div class='label'>Model log loss</div><div class='value'>{ll:.3f}</div>"
+            f"<div class='delta'>Elo only {ll_elo:.3f} ({better}; lower is better)</div></div>"
+        )
+        svg, data = _chart(graded)
+        record = (
+            "<section class='card'><h2>Log loss so far, game by game</h2>"
+            "<div class='legend'><span><span class='key' style='background:var(--series-1)'></span>Model</span>"
+            "<span><span class='key' style='background:var(--series-3)'></span>Elo only</span></div>"
+            f"<div class='chart'>{svg}<div class='tip' id='chart-tip'></div></div>"
+            "<p class='note'>Running average; lower is better. A coin flip scores 0.693. A few dozen games "
+            "are mostly luck: the backtest needed thousands to separate the model from Elo.</p>"
+            f"<details><summary>Every graded game</summary>{_results_table(graded)}</details></section>"
+        )
+        chart_data = json.dumps(data).replace("</", "<\\/")
+    else:
+        tiles = "<div class='tile'><div class='label'>Games graded</div><div class='value'>0</div></div>"
+        record, chart_data = "", json.dumps({"x": []})
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NBA win probabilities: live paper trading</title>
+<meta name="description" content="Live NBA win probabilities from an Elo + play-by-play player model, locked before every game.">
+<style>{STYLE}</style>
+</head>
+<body>
+<div class="viz-root"><main>
+<h1>NBA win probabilities, live</h1>
+<p class="sub">Every game this season is predicted in the 3 hours before tip-off and committed to
+<a href="{REPO}">the repository</a> before it starts, so the record can't be edited after the fact.
+Elo plus player ratings from play-by-play data and the latest injury report.
+Paper trading only.</p>
+<p class="note">Updated {now:%Y-%m-%d %H:%M} ET</p>
+<div class="tiles" style="margin-top:16px">{tiles}</div>
+<section class="card"><h2>Today, {now:%A %B %-d}</h2>{_today_table(locked, waiting, tipoffs)}</section>
+{record}
+<p class="note" style="margin-top:20px">How it works, the backtest on 7,035 games and its limits:
+<a href="{REPO}#readme">README</a>. Raw log: <a href="{REPO}/blob/main/predictions/paper_log.csv">paper_log.csv</a>.
+Data: sportsdataverse (CC BY 4.0).</p>
+</main></div>
+<script type="application/json" id="chart-data">{chart_data}</script>
+<script>{HOVER}</script>
+</body>
+</html>
+"""

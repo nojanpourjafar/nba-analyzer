@@ -32,9 +32,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add predictions/
-          # Ignore the record's "Updated" time, so a run with no new prediction or result is a no-op.
-          if git diff --cached --quiet -I '^Updated '; then
+          git add predictions/ docs/index.html
+          # Ignore the "Updated" time, so a run with no new prediction or result is a no-op.
+          if git diff --cached --quiet -I 'Updated 20'; then
             echo "Nothing new to commit"
             exit 0
           fi
