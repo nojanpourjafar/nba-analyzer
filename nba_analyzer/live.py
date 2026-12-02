@@ -112,6 +112,7 @@ class LiveModel:
     weights: np.ndarray  # logistic weights for (const, *FEATURE_SET)
     season: str
     last_played: pd.Series  # team -> date of its last completed game this season
+    history: pd.DataFrame | None = None  # this season: game_id, date, team, opponent, elo going in, won
 
 
 def fit_live_model(
@@ -132,7 +133,18 @@ def fit_live_model(
     played = games[games["season"] == season]
     sides = pd.concat([played[["home", "date"]].rename(columns={"home": "team"}),
                        played[["away", "date"]].rename(columns={"away": "team"})])  # fmt: skip
-    return LiveModel(elo, rated, weights, season, sides.groupby("team")["date"].max())
+    this = results[results["season"] == season]
+    history = pd.concat(
+        [
+            pd.DataFrame({"game_id": this["game_id"], "date": this["date"], "team": this["home"],
+                          "opponent": this["away"], "elo": this["home_elo"], "won": this["home_win"] == 1,
+                          "home": True}),
+            pd.DataFrame({"game_id": this["game_id"], "date": this["date"], "team": this["away"],
+                          "opponent": this["home"], "elo": this["away_elo"], "won": this["home_win"] == 0,
+                          "home": False}),
+        ]
+    ).sort_values(["date", "game_id"])  # fmt: skip
+    return LiveModel(elo, rated, weights, season, sides.groupby("team")["date"].max(), history)
 
 
 def predict_upcoming(

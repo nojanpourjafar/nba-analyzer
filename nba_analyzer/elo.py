@@ -123,6 +123,7 @@ def run_elo(games: pd.DataFrame, model: EloModel | None = None) -> tuple[pd.Data
     columns = [games[c].tolist() for c in ("season", "date", "home", "away", "home_pts", "away_pts")]
     neutral = games["neutral"].fillna(0).astype(int).tolist() if "neutral" in games else [0] * len(games)
     probs, spreads, current_season, current_day = [], [], None, None
+    home_elo, away_elo = [], []
     day_home_adv, pending = model.home_adv, 0.0
     for season, day, home, away, home_pts, away_pts, tired, at_neutral in zip(
         *columns, fatigue, neutral, strict=True
@@ -136,6 +137,8 @@ def run_elo(games: pd.DataFrame, model: EloModel | None = None) -> tuple[pd.Data
             model.new_season()
         current_season = season
         model.home_adv = day_home_adv
+        home_elo.append(model.rating(home))
+        away_elo.append(model.rating(away))
         p_home, diff = model._step(home, away, home_pts, away_pts, tired, at_neutral)
         pending += model.home_adv - day_home_adv
         probs.append(p_home)
@@ -144,5 +147,7 @@ def run_elo(games: pd.DataFrame, model: EloModel | None = None) -> tuple[pd.Data
     out = games.copy()
     out["p_home"] = probs
     out["spread"] = spreads
+    out["home_elo"] = home_elo  # ratings going into the game (after any new-season regression)
+    out["away_elo"] = away_elo
     out["home_win"] = (out["home_pts"] > out["away_pts"]).astype(int)
     return out, model

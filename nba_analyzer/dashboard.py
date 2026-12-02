@@ -87,6 +87,8 @@ tr:has(+ tr.why) td { border-bottom: none; }
 details { margin-top: 12px; }
 summary { cursor: pointer; color: var(--text-secondary); font-size: 13px; }
 .scroll { overflow-x: auto; }
+a.team { color: inherit; text-decoration: none; border-bottom: 1px dotted var(--axis); }
+.tile .headline { font-size: 18px; font-weight: 600; margin: 2px 0; }
 .mu-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 8px 0 12px; }
 .mu-controls select { font: inherit; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--border);
   background: var(--surface-1); color: var(--text-primary); }
@@ -348,6 +350,44 @@ def _market_section(graded: pd.DataFrame, market: pd.DataFrame) -> str:
     )
 
 
+def _team_link(team: str) -> str:
+    return f"<a class='team' href='teams/{escape(team)}.html'>{escape(team)}</a>"
+
+
+def _headlines(locked: pd.DataFrame, at_pick: dict, why: dict) -> str:
+    """Tonight's two stories: the closest game, and where the model and the market differ most."""
+    if locked.empty:
+        return ""
+    cards = []
+    close = locked.loc[(locked["p_home"] - 0.5).abs().idxmin()]
+    team = close["home"] if close["p_home"] >= 0.5 else close["away"]
+    p = max(close["p_home"], 1 - close["p_home"])
+    cards.append(("Closest game tonight", f"{escape(close['away'])} @ {escape(close['home'])}",
+                  f"The model gives {escape(team)} just {p:.0%}."))  # fmt: skip
+    priced = locked[locked["game_id"].map(lambda g: g in at_pick and not pd.isna(at_pick[g]))]
+    if len(priced):
+        gaps = (priced["p_home"] - priced["game_id"].map(at_pick)).abs()
+        g = priced.loc[gaps.idxmax()]
+        m = at_pick[g["game_id"]]
+        side = g["home"] if g["p_home"] > m else g["away"]
+        model_side = g["p_home"] if side == g["home"] else 1 - g["p_home"]
+        market_side = m if side == g["home"] else 1 - m
+        reason = why.get(g["game_id"])
+        detail = ""
+        if reason is not None:
+            out = [f"{escape(t)} without {escape(str(n))}" for t, n in ((g["home"], reason["home_out"]),
+                   (g["away"], reason["away_out"])) if isinstance(n, str) and n]  # fmt: skip
+            detail = " " + "; ".join(out) + "." if out else ""
+        cards.append(("Biggest disagreement with the market", f"{escape(g['away'])} @ {escape(g['home'])}",
+                      f"Model {model_side:.0%} for {escape(side)}, market {market_side:.0%}.{detail}"))  # fmt: skip
+    body = "".join(
+        f"<div class='tile'><div class='label'>{label}</div><div class='headline'>{game}</div>"
+        f"<div class='delta'>{text}</div></div>"
+        for label, game, text in cards
+    )
+    return f"<div class='tiles' style='margin-top:12px'>{body}</div>"
+
+
 def _pct(p: float) -> str:
     return "&lt;1%" if 0 < p < 0.005 else ">99%" if 0.995 <= p < 1 else f"{p:.0%}"
 
@@ -358,7 +398,7 @@ def _projections_section(proj: pd.DataFrame) -> str:
     for conf in ("East", "West"):
         c = proj[proj["conference"] == conf].sort_values("proj_wins", ascending=False)
         rows = "".join(
-            f"<tr><td><b>{escape(r.team)}</b></td><td class='num'>{r.wins}-{r.losses}</td>"
+            f"<tr><td><b>{_team_link(r.team)}</b></td><td class='num'>{r.wins}-{r.losses}</td>"
             f"<td class='num'>{r.proj_wins:.0f}-{r.proj_losses:.0f}</td>"
             f"<td class='num note'>{r.wins_lo:.0f}-{r.wins_hi:.0f}</td>"
             f"<td class='num'>{_pct(r.p_playoffs)}</td><td class='num'>{_pct(r.p_conf)}</td>"
@@ -469,7 +509,7 @@ def _rankings_table(rankings: pd.DataFrame) -> str:
         if r.lost >= 0.3 and len(r.out) == 0:
             out = f"{r.lost:.1f} pts in doubt"
         rows.append(
-            f"<tr><td class='num'>{i}</td><td><b>{escape(r.team)}</b></td><td>{_meter(r.chance)}</td>"
+            f"<tr><td class='num'>{i}</td><td><b>{_team_link(r.team)}</b></td><td>{_meter(r.chance)}</td>"
             f"<td class='num'>{r.elo:.0f}</td><td class='note'>{out or '&mdash;'}</td></tr>"
         )
     head = (
@@ -599,6 +639,7 @@ Elo plus player ratings from play-by-play data and the latest injury report.
 Paper trading only.</p>
 <p class="note">Updated {now:%Y-%m-%d %H:%M} ET</p>
 <div class="tiles" style="margin-top:16px">{tiles}</div>
+{_headlines(locked, at_pick, why)}
 <section class="card"><h2>Today, {now:%A %B %-d}</h2>{_today_table(locked, waiting, tipoffs, at_pick, why)}</section>
 {vs_market}
 {power}
@@ -607,7 +648,8 @@ Paper trading only.</p>
 {record}
 <p class="note" style="margin-top:20px">How it works, the backtest on 7,035 games and its limits:
 <a href="{REPO}#readme">README</a>. Raw log: <a href="{REPO}/blob/main/predictions/paper_log.csv">paper_log.csv</a>.
-Data: sportsdataverse (CC BY 4.0); injury reports from the NBA; odds from DraftKings via ESPN.</p>
+Data: sportsdataverse (CC BY 4.0); injury reports from the NBA; odds from DraftKings via ESPN.
+JSON feed: <a href="api/today.json">today.json</a>, <a href="api/teams.json">teams.json</a>.</p>
 </main></div>
 <script type="application/json" id="chart-data">{chart_data}</script>
 <script>{HOVER}</script>

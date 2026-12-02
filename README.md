@@ -98,7 +98,7 @@ and this project measures it rather than assuming it.
 - **Live = backtest.** On real days, live predictions reproduce the evaluated backtest exactly.
 - **Measured against the market**, the hardest benchmark there is, rather than only against a
   naive baseline.
-- **137 offline tests** run in CI, including checks that later results can never change an
+- **140 offline tests** run in CI, including checks that later results can never change an
   earlier prediction.
 
 ## Live paper trading (2026-27)
@@ -129,6 +129,18 @@ The page's **"Try a matchup"** panel reruns the model in the browser for any two
 plays and the win probability updates instantly (with Denver at home against San Antonio, taking
 Nikola Jokic out moves Denver from 58% to 35%). It uses the day's fitted weights, Elo ratings
 and player values, and starts from the latest injury report.
+
+Each team also gets its own page (`docs/teams/`): its Elo rating through the season as a chart
+you can hover over, its record and season projection, its rotation with every player's lineup value
+and injury status, and every prediction the model has made for its games. The main page opens
+with tonight's two stories: the closest game, and the game where the model and the betting market
+disagree most, with the absences behind it.
+
+**Public JSON feed.** The same data is published for anyone to use in a bot, an app or a
+spreadsheet: [`api/today.json`](https://nojanpourjafar.github.io/nba-analyzer/api/today.json)
+(today's games with the model's, Elo's and the market's chances and the explanation) and
+[`api/teams.json`](https://nojanpourjafar.github.io/nba-analyzer/api/teams.json) (power rankings,
+likely absences and season projections).
 
 The same job records the betting market's price for every game: DraftKings moneylines from
 ESPN's public scoreboard, with the bookmaker's margin removed, once when the model's pick is
@@ -269,13 +281,15 @@ carryover 0.65, back-to-back penalty 50, no travel penalty) are what walk-forwar
 | `nba_analyzer/dashboard.py` | The live page (`docs/index.html`, served by GitHub Pages) |
 | `nba_analyzer/espn.py` | Live betting odds from ESPN's public scoreboard |
 | `nba_analyzer/betting.py` | The append-only market log and the paper-betting record |
+| `nba_analyzer/teampage.py` | One page per team: Elo through the season, rotation, projection and the model's picks |
+| `nba_analyzer/api.py` | The public JSON feed (`docs/api/today.json`, `docs/api/teams.json`) |
 | `nba_analyzer/season.py` | Season projections: the rest of the season, the play-in and the playoffs, simulated |
 | `nba_analyzer/evaluate.py` | Accuracy, Brier, log loss, calibration, market blends, against-the-spread records |
 | `nba_analyzer/market.py`, `odds_import.py` | Odds to margin-free probabilities; historical odds import |
 | `nba_analyzer/tune.py` | Grid search and walk-forward tuning of Elo settings |
 | `nba_analyzer/teams.py`, `simulate.py` | Team-name aliases and arena locations; simulated seasons for tests and demos |
 | `scripts/` | Command-line entry points |
-| `tests/` | 137 offline tests |
+| `tests/` | 140 offline tests |
 | `predictions/` | Live paper-trading log and record (written by the hourly job) |
 | `docs/figures/` | Charts and the GIF (`scripts/make_figures.py`) |
 
