@@ -16,8 +16,9 @@ import numpy as np
 import pandas as pd
 
 from nba_analyzer.betting import EDGE, paper_bets, with_market
+from nba_analyzer.charts import CHART_JS, line_chart
 from nba_analyzer.evaluate import accuracy, log_loss
-from nba_analyzer.live import grade
+from nba_analyzer.live import grade, model_spread, spread_text
 
 REPO = "https://github.com/nojanpourjafar/nba-analyzer"
 SITE = "https://nojanpourjafar.github.io/nba-analyzer/"
@@ -88,6 +89,7 @@ tr:has(+ tr.why) td { border-bottom: none; }
 details { margin-top: 12px; }
 summary { cursor: pointer; color: var(--text-secondary); font-size: 13px; }
 .scroll { overflow-x: auto; }
+h3.sub-h { font-size: 15px; font-weight: 600; margin: 18px 0 8px; }
 a.team { color: inherit; text-decoration: none; border-bottom: 1px dotted var(--axis); }
 .tile .headline { font-size: 18px; font-weight: 600; margin: 2px 0; }
 .mu-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 8px 0 12px; }
@@ -183,13 +185,18 @@ def _why(r, team: str, reason) -> str:
         if isinstance(names, str) and names
     ]
     detail = ". " + "; ".join(out) if out else ""
-    return f"<tr class='why'><td></td><td colspan='5'>Why {escape(team)}: {steps}{detail}.</td></tr>"
+    return f"<tr class='why'><td></td><td colspan='6'>Why {escape(team)}: {steps}{detail}.</td></tr>"
 
 
 def _today_table(
-    locked: pd.DataFrame, waiting: pd.DataFrame, tipoffs: dict, at_pick: dict, reasons: dict | None = None
+    locked: pd.DataFrame,
+    waiting: pd.DataFrame,
+    tipoffs: dict,
+    at_pick: dict,
+    reasons: dict | None = None,
+    market_spreads: dict | None = None,
 ) -> str:
-    reasons = reasons or {}
+    reasons, market_spreads = reasons or {}, market_spreads or {}
     rows = []
     for _, r in locked.iterrows():
         team, p = _pick(r)
@@ -201,11 +208,20 @@ def _today_table(
             m = market if team == r["home"] else 1 - market
             bet = " <span class='pill'>paper bet</span>" if p - m >= EDGE else ""
             market_cell = f"<td class='num'>{m:.0%}{bet}</td>"
+        line = market_spreads.get(r["game_id"])
+        book = (
+            ""
+            if line is None or pd.isna(line)
+            else f" <span class='note'>(market {spread_text(r['home'], r['away'], line)})</span>"
+        )
+        spread_cell = (
+            f"<td class='num'>{spread_text(r['home'], r['away'], model_spread(r['p_home']))}{book}</td>"
+        )
         rows.append(
             (
                 _tip(tipoffs, r["game_id"]),
                 f"<tr><td>{_tip(tipoffs, r['game_id'])}</td><td>{escape(r['away'])} @ {escape(r['home'])}</td>"
-                f"<td><b>{escape(team)}</b></td><td>{_meter(p)}</td><td class='num'>{elo:.0%}</td>{market_cell}</tr>"
+                f"<td><b>{escape(team)}</b></td><td>{_meter(p)}</td><td class='num'>{elo:.0%}</td>{market_cell}{spread_cell}</tr>"
                 + _why(r, team, reasons.get(r["game_id"])),
             )
         )
@@ -214,14 +230,14 @@ def _today_table(
             (
                 _tip(tipoffs, r["game_id"]),
                 f"<tr><td>{_tip(tipoffs, r['game_id'])}</td><td>{escape(r['away'])} @ {escape(r['home'])}</td>"
-                "<td colspan='4' class='note'>Predicted in the 3 hours before tip-off</td></tr>",
+                "<td colspan='5' class='note'>Predicted in the 3 hours before tip-off</td></tr>",
             )
         )
     if not rows:
         return "<p class='note'>No games today.</p>"
     head = (
         "<tr><th>Tip-off (ET)</th><th>Game</th><th>Model pick</th><th>Model chance</th>"
-        "<th class='num'>Elo's chance</th><th class='num'>Market's chance</th></tr>"
+        "<th class='num'>Elo's chance</th><th class='num'>Market's chance</th><th class='num'>Spread</th></tr>"
     )
     body = "".join(html for _, html in rows)
     return f"<div class='scroll'><table>{head}{body}</table></div>"
@@ -347,7 +363,55 @@ def _market_section(graded: pd.DataFrame, market: pd.DataFrame) -> str:
         f"<p class='note'>DraftKings moneylines with the bookmaker's margin removed, recorded by the same job "
         f"before tip-off. Paper bets: 1 unit wherever the model's chance beats the market's by {EDGE:.0%} or "
         "more, at the line when the pick was locked. The backtest found no edge over the market, so they "
-        "are expected to lose slowly; they're here to measure that, not to recommend betting.</p></section>"
+        "are expected to lose slowly; they're here to measure that, not to recommend betting.</p>"
+        f"{_bets_chart(graded, market)}</section>"
+    )
+
+
+def _bets_chart(graded: pd.DataFrame, market: pd.DataFrame) -> str:
+    """Running profit and loss of the paper bets, in units, bet by bet."""
+    bets = paper_bets(graded, market)
+    if len(bets) < 2:
+        return ""
+    bets = bets.sort_values(["date", "game_id"]).reset_index(drop=True)
+    units = bets["profit"].cumsum().round(2).tolist()
+    labels = [
+        f"Bet {i}: {r.team} {'won' if r.won else 'lost'} ({r.date})"
+        for i, r in enumerate(bets.itertuples(), 1)
+    ]
+    top = max(1.0, max(abs(u) for u in units))
+    step = 1 if top <= 5 else 5 if top <= 25 else 10
+    lim = step * (int(top // step) + 1)
+    series = [
+        {"name": "units", "values": units, "color": "var(--series-1)", "text": [f"{u:+.2f}" for u in units]}
+    ]
+    chart = line_chart(series, labels, -lim, lim, list(range(-lim, lim + 1, step)), lambda t: f"{t:+g}",
+                       (0, "break-even"), f"Paper bets' running profit: {units[-1]:+.2f} units after {len(units)} bets")  # fmt: skip
+    return "<h3 class='sub-h'>Paper bets, running profit in units</h3>" + chart
+
+
+def _calibration(graded: pd.DataFrame, minimum: int = 50) -> str:
+    """When the model said X%, how often was it right? Shown once enough games are graded."""
+    if len(graded) < minimum:
+        return (
+            f"<p class='note'>A calibration check (when the model says 70%, does that team win about 70% "
+            f"of the time?) appears after {minimum} graded games; {len(graded)} so far.</p>"
+        )
+    conf = graded["p_home"].where(graded["p_home"] >= 0.5, 1 - graded["p_home"])
+    right = (graded["p_home"] >= 0.5) == (graded["home_win"] == 1)
+    bins = pd.cut(
+        conf, [0.5, 0.6, 0.7, 0.8, 1.0], include_lowest=True, labels=["50-60%", "60-70%", "70-80%", "80%+"]
+    )
+    table = pd.DataFrame({"bin": bins, "conf": conf, "right": right}).groupby("bin", observed=True)
+    rows = "".join(
+        f"<tr><td>{b}</td><td class='num'>{len(g)}</td><td class='num'>{g['conf'].mean():.0%}</td>"
+        f"<td class='num'>{g['right'].mean():.0%}</td></tr>"
+        for b, g in table
+    )
+    return (
+        "<div class='scroll'><table><tr><th>Model's chance for its pick</th><th class='num'>Games</th>"
+        "<th class='num'>Average chance</th><th class='num'>Actually won</th></tr>"
+        f"{rows}</table></div><p class='note'>Well calibrated means the last two columns match. Small bins are noisy.</p>"
     )
 
 
@@ -555,6 +619,9 @@ def render(
     market = market.assign(game_id=market["game_id"].astype(str))
     picks = market[market["kind"] == "at_pick"].drop_duplicates("game_id")
     at_pick = dict(zip(picks["game_id"], picks["p_market"], strict=True))
+    market_spreads = (
+        dict(zip(picks["game_id"], picks["home_spread"], strict=True)) if "home_spread" in picks else {}
+    )
     vs_market = _market_section(graded, market)
 
     why = {}
@@ -618,6 +685,7 @@ def render(
             f"<div class='chart'>{svg}<div class='tip' id='chart-tip'></div></div>"
             "<p class='note'>Running average; lower is better. A coin flip scores 0.693. A few dozen games "
             "are mostly luck: the backtest needed thousands to separate the model from Elo.</p>"
+            f"<h3 class='sub-h'>Calibration</h3>{_calibration(graded)}"
             f"<details><summary>Every graded game</summary>{_results_table(graded)}</details></section>"
         )
         chart_data = json.dumps(data).replace("</", "<\\/")
@@ -650,7 +718,7 @@ Paper trading only.</p>
 <p class="note">Updated {now:%Y-%m-%d %H:%M} ET &middot; <a href="players.html">Player ratings</a></p>
 <div class="tiles" style="margin-top:16px">{tiles}</div>
 {_headlines(locked, at_pick, why)}
-<section class="card"><h2>Today, {now:%A %B %-d}</h2>{_today_table(locked, waiting, tipoffs, at_pick, why)}</section>
+<section class="card"><h2>Today, {now:%A %B %-d}</h2>{_today_table(locked, waiting, tipoffs, at_pick, why, market_spreads)}</section>
 {vs_market}
 {power}
 {_projections_section(projections) if projections is not None and len(projections) else ""}
@@ -663,6 +731,7 @@ JSON feed: <a href="api/today.json">today.json</a>, <a href="api/teams.json">tea
 </main></div>
 <script type="application/json" id="chart-data">{chart_data}</script>
 <script>{HOVER}</script>
+<script>{CHART_JS}</script>
 <script>{MATCHUP_JS}</script>
 </body>
 </html>

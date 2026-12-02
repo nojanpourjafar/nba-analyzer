@@ -31,6 +31,9 @@ jobs:
           cache: pip
       - run: pip install -e .
       - run: python scripts/paper_trade.py
+        env:
+          # Optional: a Discord channel webhook (repository secret) to post each batch of picks to.
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
       - name: Commit new predictions and the updated record
         run: |
           git config user.name "github-actions[bot]"

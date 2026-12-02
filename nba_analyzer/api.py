@@ -11,6 +11,8 @@ from datetime import datetime
 
 import pandas as pd
 
+from nba_analyzer.live import model_spread, spread_text
+
 
 def _num(x, digits: int = 4):
     return None if x is None or pd.isna(x) else round(float(x), digits)
@@ -25,10 +27,12 @@ def today_feed(
     now: datetime,
 ) -> dict:
     log = log.assign(game_id=log["game_id"].astype(str)).set_index("game_id")
-    pick_price = {}
+    pick_price, pick_spread = {}, {}
     if market is not None and len(market):
         m = market[market["kind"] == "at_pick"].assign(game_id=lambda d: d["game_id"].astype(str))
         pick_price = dict(zip(m["game_id"], m["p_market"], strict=True))
+        if "home_spread" in m:
+            pick_spread = dict(zip(m["game_id"], m["home_spread"], strict=True))
     why = {}
     if reasons is not None and len(reasons):
         why = reasons.assign(game_id=reasons["game_id"].astype(str)).set_index("game_id").to_dict("index")
@@ -45,6 +49,12 @@ def today_feed(
                 "status": "predicted",
                 "predicted_at": row.get("predicted_at"),
                 "pick": g.home if p >= 0.5 else g.away,
+                "spread": {
+                    "model": spread_text(g.home, g.away, model_spread(p)),
+                    "market_at_pick": None
+                    if pd.isna(pick_spread.get(g.game_id, float("nan")))
+                    else spread_text(g.home, g.away, pick_spread[g.game_id]),
+                },
                 "p_home": {
                     "model": _num(p),
                     "elo": _num(row["p_elo"]),

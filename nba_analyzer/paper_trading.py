@@ -15,7 +15,7 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 
-from nba_analyzer import espn, official, season, sources
+from nba_analyzer import espn, notify, official, season, sources
 from nba_analyzer.betting import log_market
 from nba_analyzer.data import season_label
 from nba_analyzer.live import (
@@ -239,6 +239,9 @@ def run(
         return summary
     log_now = pd.read_csv(log_path, dtype={"game_id": str})
     market = pd.read_csv(market_path, dtype={"game_id": str}) if market_path.exists() else None
+    reasons = pd.read_csv(reasons_path, dtype={"game_id": str}) if reasons_path.exists() else None
+    if len(added):
+        summary["posted"] = notify.post_to_discord(notify.picks_message(added, reasons, market))
     write_record(log_now, results, log_path.parent / "RECORD.md", now, market)
     projections = project_season(model, results, schedule, today)
     history_path = log_path.parent / "projections_log.csv"
@@ -247,7 +250,7 @@ def run(
     write_site(
         page_path, model, log_now, results, schedule[schedule["date"] == today], tipoffs.to_dict(), now,
         power_rankings(model, injuries, as_of), market, projections,
-        pd.read_csv(reasons_path, dtype={"game_id": str}) if reasons_path.exists() else None,
+        reasons,
         matchup_data(model, injuries, as_of),
         pd.read_csv(history_path) if history_path.exists() else None,
     )  # fmt: skip
