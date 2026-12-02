@@ -19,7 +19,7 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 
-from nba_analyzer import api, dashboard, espn, official, season, sources, teampage
+from nba_analyzer import api, dashboard, espn, official, playerpage, season, sources, teampage
 from nba_analyzer.betting import EDGE, log_market, paper_bets, with_market
 from nba_analyzer.data import season_label
 from nba_analyzer.evaluate import accuracy, brier, log_loss
@@ -32,6 +32,7 @@ from nba_analyzer.live import (
     power_rankings,
     predict_upcoming,
 )
+from nba_analyzer.season import log_projections
 
 EASTERN = ZoneInfo("America/New_York")
 log = logging.getLogger(__name__)
@@ -163,7 +164,7 @@ def project_season(
 
 
 def write_team_pages(folder: Path, model, log: pd.DataFrame, results: pd.DataFrame, rankings, projections,
-                     matchup: dict, now: datetime) -> None:  # fmt: skip
+                     matchup: dict, now: datetime, odds: pd.DataFrame | None = None) -> None:  # fmt: skip
     """One page per team: Elo through the season, rotation, projection and the model's picks."""
     folder.mkdir(parents=True, exist_ok=True)
     graded = grade(log, results)
@@ -186,6 +187,7 @@ def write_team_pages(folder: Path, model, log: pd.DataFrame, results: pd.DataFra
             now,
             ranks.get(team),
             proj.get(team),
+            None if odds is None else odds[odds["team"] == team],
         )
         (folder / f"{team}.html").write_text(html)
 
@@ -363,14 +365,19 @@ def main() -> None:
         site = Path(args.page).parent
         site.mkdir(parents=True, exist_ok=True)
         Path(args.page).write_text(page)
-        write_team_pages(site / "teams", model, log_now, results, rankings, projections, matchup, now)
+        history_path = log_path.parent / "projections_log.csv"
+        if projections is not None:
+            log_projections(projections, today, history_path)
+        odds = pd.read_csv(history_path) if history_path.exists() else None
+        write_team_pages(site / "teams", model, log_now, results, rankings, projections, matchup, now, odds)
+        (site / "players.html").write_text(playerpage.render_players(playerpage.player_table(model), now))
         (site / "api").mkdir(exist_ok=True)
         feeds = {"today.json": api.today_feed(log_now, today_games, tipoffs.to_dict(), market, reasons, now),
                  "teams.json": api.teams_feed(rankings, projections, now)}  # fmt: skip
         for name, feed in feeds.items():
             text = json.dumps(feed, indent=1, default=str, ensure_ascii=False)
             (site / "api" / name).write_text(text + "\n", encoding="utf-8")
-        print(f"Updated {args.page}, 30 team pages and the JSON feed")
+        print(f"Updated {args.page}, the players page, 30 team pages and the JSON feed")
 
 
 if __name__ == "__main__":

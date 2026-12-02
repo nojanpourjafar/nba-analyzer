@@ -20,6 +20,7 @@ from nba_analyzer.evaluate import accuracy, log_loss
 from nba_analyzer.live import grade
 
 REPO = "https://github.com/nojanpourjafar/nba-analyzer"
+SITE = "https://nojanpourjafar.github.io/nba-analyzer/"
 COIN_FLIP = float(np.log(2))  # log loss of always saying 50%
 
 STYLE = """
@@ -401,13 +402,15 @@ def _projections_section(proj: pd.DataFrame) -> str:
             f"<tr><td><b>{_team_link(r.team)}</b></td><td class='num'>{r.wins}-{r.losses}</td>"
             f"<td class='num'>{r.proj_wins:.0f}-{r.proj_losses:.0f}</td>"
             f"<td class='num note'>{r.wins_lo:.0f}-{r.wins_hi:.0f}</td>"
+            f"<td class='num'>{'' if pd.isna(r.schedule_rank) else int(r.schedule_rank)}</td>"
             f"<td class='num'>{_pct(r.p_playoffs)}</td><td class='num'>{_pct(r.p_conf)}</td>"
             f"<td class='num'>{_pct(r.p_title)}</td></tr>"
             for r in c.itertuples(index=False)
         )
         head = (
             f"<tr><th>{conf}</th><th class='num'>Now</th><th class='num'>Projected</th>"
-            "<th class='num'>Wins, 80% range</th><th class='num'>Playoffs</th><th class='num'>Conference</th>"
+            "<th class='num'>Wins, 80% range</th><th class='num'>Schedule</th><th class='num'>Playoffs</th>"
+            "<th class='num'>Conference</th>"
             "<th class='num'>Title</th></tr>"
         )
         tables.append(f"<div class='scroll'><table>{head}{rows}</table></div>")
@@ -415,7 +418,8 @@ def _projections_section(proj: pd.DataFrame) -> str:
         "<section class='card'><h2>Season projections</h2>"
         "<p class='note'>The rest of the season, the play-in and the playoffs, simulated 10,000 times with the "
         "model's win probabilities (each team at full strength, with its strength allowed to drift over the "
-        "season). Playoffs includes getting in through the play-in. Tested on five past seasons from "
+        "season). Playoffs includes getting in through the play-in. Schedule ranks how hard each team's "
+        "remaining games are (1 = hardest). Tested on five past seasons from "
         "December 1: final win totals missed by 5.5 wins on average, against 6.4 for extrapolating each "
         "team's pace. NBA Cup knockout games are added once their teams are known.</p>"
         + "<div style='height:8px'></div>".join(tables)
@@ -628,6 +632,12 @@ def render(
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NBA win probabilities: live paper trading</title>
 <meta name="description" content="Live NBA win probabilities from an Elo + play-by-play player model, locked before every game.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="NBA win probabilities, live">
+<meta property="og:description" content="Every NBA game predicted before tip-off from team results, play-by-play player ratings and the official injury report, with the reasoning, the betting market's price and a public record.">
+<meta property="og:url" content="{SITE}">
+<meta property="og:image" content="{SITE}figures/preview.png">
+<meta name="twitter:card" content="summary_large_image">
 <style>{STYLE}</style>
 </head>
 <body>
@@ -637,7 +647,7 @@ def render(
 <a href="{REPO}">the repository</a> before it starts, so the record can't be edited after the fact.
 Elo plus player ratings from play-by-play data and the latest injury report.
 Paper trading only.</p>
-<p class="note">Updated {now:%Y-%m-%d %H:%M} ET</p>
+<p class="note">Updated {now:%Y-%m-%d %H:%M} ET &middot; <a href="players.html">Player ratings</a></p>
 <div class="tiles" style="margin-top:16px">{tiles}</div>
 {_headlines(locked, at_pick, why)}
 <section class="card"><h2>Today, {now:%A %B %-d}</h2>{_today_table(locked, waiting, tipoffs, at_pick, why)}</section>

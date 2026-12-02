@@ -98,7 +98,7 @@ and this project measures it rather than assuming it.
 - **Live = backtest.** On real days, live predictions reproduce the evaluated backtest exactly.
 - **Measured against the market**, the hardest benchmark there is, rather than only against a
   naive baseline.
-- **140 offline tests** run in CI, including checks that later results can never change an
+- **142 offline tests** run in CI, including checks that later results can never change an
   earlier prediction.
 
 ## Live paper trading (2026-27)
@@ -135,6 +135,14 @@ you can hover over, its record and season projection, its rotation with every pl
 and injury status, and every prediction the model has made for its games. The main page opens
 with tonight's two stories: the closest game, and the game where the model and the betting market
 disagree most, with the absences behind it.
+
+A **[players page](https://nojanpourjafar.github.io/nba-analyzer/players.html)** ranks everyone
+with 150+ minutes this season by the play-by-play rating the model uses, with each player's lineup
+value, searchable and sortable. Season projections also rank how hard each team's remaining
+schedule is, and every day's projections are logged
+([`predictions/projections_log.csv`](predictions/projections_log.csv)) so each team page can
+chart how its playoff and title chances move through the season. Shared links show a preview
+card (title, description and image).
 
 **Public JSON feed.** The same data is published for anyone to use in a bot, an app or a
 spreadsheet: [`api/today.json`](https://nojanpourjafar.github.io/nba-analyzer/api/today.json)
@@ -282,6 +290,7 @@ carryover 0.65, back-to-back penalty 50, no travel penalty) are what walk-forwar
 | `nba_analyzer/espn.py` | Live betting odds from ESPN's public scoreboard |
 | `nba_analyzer/betting.py` | The append-only market log and the paper-betting record |
 | `nba_analyzer/teampage.py` | One page per team: Elo through the season, rotation, projection and the model's picks |
+| `nba_analyzer/playerpage.py` | The players page: every player's rating and lineup value, searchable and sortable |
 | `nba_analyzer/api.py` | The public JSON feed (`docs/api/today.json`, `docs/api/teams.json`) |
 | `nba_analyzer/season.py` | Season projections: the rest of the season, the play-in and the playoffs, simulated |
 | `nba_analyzer/evaluate.py` | Accuracy, Brier, log loss, calibration, market blends, against-the-spread records |
@@ -289,7 +298,7 @@ carryover 0.65, back-to-back penalty 50, no travel penalty) are what walk-forwar
 | `nba_analyzer/tune.py` | Grid search and walk-forward tuning of Elo settings |
 | `nba_analyzer/teams.py`, `simulate.py` | Team-name aliases and arena locations; simulated seasons for tests and demos |
 | `scripts/` | Command-line entry points |
-| `tests/` | 140 offline tests |
+| `tests/` | 142 offline tests |
 | `predictions/` | Live paper-trading log and record (written by the hourly job) |
 | `docs/figures/` | Charts and the GIF (`scripts/make_figures.py`) |
 

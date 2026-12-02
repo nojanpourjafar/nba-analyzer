@@ -107,7 +107,8 @@ def simulate(
 
     Returns one row per team: wins and losses so far, projected wins (mean and 10th-90th
     percentile), and the chances of a top-6 seed, of making the playoffs (directly or through
-    the play-in), of reaching the conference finals, winning the conference and the title.
+    the play-in), of reaching the conference finals, winning the conference and the title; plus
+    games left and schedule_rank (1 = hardest remaining schedule, by the model's team strengths).
     """
     rng = np.random.default_rng(seed)
     teams = list(strength.index)
@@ -171,6 +172,11 @@ def simulate(
     np.add.at(counts["title"], title, 1)
 
     games_total = wins_now + losses_now + np.bincount(h, minlength=k) + np.bincount(a, minlength=k)
+    # How strong each team's remaining opponents are on average (its strength scale, 0 = average).
+    base = strength.to_numpy()
+    opp_sum = np.bincount(h, weights=base[a], minlength=k) + np.bincount(a, weights=base[h], minlength=k)
+    left = np.bincount(h, minlength=k) + np.bincount(a, minlength=k)
+    opp_strength = np.where(left > 0, opp_sum / np.maximum(left, 1), np.nan)
     out = pd.DataFrame(
         {
             "team": teams,
@@ -182,6 +188,27 @@ def simulate(
             "wins_lo": np.percentile(wins, 10, axis=0),
             "wins_hi": np.percentile(wins, 90, axis=0),
             **{f"p_{key}": value / n for key, value in counts.items()},
+            "games_left": left,
+            "schedule_rank": pd.Series(opp_strength).rank(ascending=False, method="min").to_numpy(),
         }
     )
     return out.sort_values("proj_wins", ascending=False).reset_index(drop=True)
+
+
+HISTORY_COLUMNS = ["date", "team", "proj_wins", "p_playoffs", "p_title"]
+
+
+def log_projections(projections: pd.DataFrame, day: pd.Timestamp, path) -> bool:
+    """Keep the first projection of each day (append-only), for charts of how the odds move."""
+    from pathlib import Path
+
+    path = Path(path)
+    stamp = pd.Timestamp(day).strftime("%Y-%m-%d")
+    if path.exists() and stamp in set(pd.read_csv(path)["date"].astype(str)):
+        return False
+    rows = projections.assign(date=stamp)[HISTORY_COLUMNS].round(
+        {"proj_wins": 1, "p_playoffs": 4, "p_title": 4}
+    )
+    path.parent.mkdir(parents=True, exist_ok=True)
+    rows.to_csv(path, mode="a", header=not path.exists(), index=False)
+    return True

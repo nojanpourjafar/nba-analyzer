@@ -16,11 +16,10 @@ import pandas as pd
 from nba_analyzer.dashboard import REPO, STYLE
 
 TEAM_JS = """
-(() => {
-  const data = JSON.parse(document.getElementById("elo-data").textContent);
-  const svg = document.getElementById("elo-chart"), tip = document.getElementById("elo-tip");
-  const line = document.getElementById("elo-cross");
-  if (!svg || !data.x.length) return;
+document.querySelectorAll("[data-chart]").forEach((wrap) => {
+  const data = JSON.parse(wrap.querySelector("script").textContent);
+  const svg = wrap.querySelector("svg"), tip = wrap.querySelector(".tip"), line = wrap.querySelector(".cross");
+  if (!data.x.length) return;
   svg.addEventListener("pointermove", (evt) => {
     const box = svg.getBoundingClientRect();
     const sx = (evt.clientX - box.left) * (data.width / box.width);
@@ -28,58 +27,100 @@ TEAM_JS = """
     data.x.forEach((x, j) => { if (Math.abs(x - sx) < Math.abs(data.x[i] - sx)) i = j; });
     line.setAttribute("x1", data.x[i]); line.setAttribute("x2", data.x[i]); line.style.display = "";
     tip.replaceChildren();
-    const value = document.createElement("b"); value.textContent = "Elo " + data.elo[i];
-    const label = document.createElement("div"); label.textContent = data.label[i];
-    tip.append(value, label);
+    const head = document.createElement("div"); head.textContent = data.label[i]; tip.append(head);
+    data.series.forEach((sr) => {
+      const row = document.createElement("div");
+      const key = document.createElement("span"); key.className = "key"; key.style.background = sr.color;
+      const v = document.createElement("b"); v.textContent = sr.text[i];
+      row.append(key, v, document.createTextNode(" " + sr.name)); tip.append(row);
+    });
     tip.style.display = "block";
     tip.style.left = Math.min(data.x[i] * box.width / data.width + 12, box.width - tip.offsetWidth) + "px";
     tip.style.top = "8px";
   });
   svg.addEventListener("pointerleave", () => { tip.style.display = "none"; line.style.display = "none"; });
-})();
+});
 """
 
 
-def _elo_chart(points: pd.DataFrame, width: int = 760, height: int = 240) -> tuple[str, dict]:
-    """points: elo and label per step (going into each game, then now). One line, hover readout."""
+def _line_chart(series: list[dict], labels: list[str], lo: float, hi: float, ticks: list[float], tick_text,
+                ref: tuple[float, str] | None, aria: str, width: int = 760, height: int = 240) -> str:  # fmt: skip
+    """An SVG line chart (one or more series: name, values, color, text) with a hover readout.
+
+    Returns the chart wrapped with its data, for TEAM_JS. ref draws a labelled reference line.
+    """
     left, right, top, bottom = 48, 20, 12, 28
-    lo = min(points["elo"].min(), 1500) - 20
-    hi = max(points["elo"].max(), 1500) + 20
-    lo, hi = 50 * (lo // 50), 50 * (hi // 50 + 1)
-    n = len(points)
+    n = len(labels)
     xs = [left + i / max(n - 1, 1) * (width - left - right) for i in range(n)]
 
     def sy(v):
         return top + (1 - (v - lo) / (hi - lo)) * (height - top - bottom)
 
-    parts = []
-    for t in range(int(lo), int(hi) + 1, 50):
+    parts = [
+        f'<line x1="{left}" x2="{width - right}" y1="{sy(t):.1f}" y2="{sy(t):.1f}" stroke="var(--grid)"/>'
+        f'<text x="{left - 8}" y="{sy(t) + 4:.1f}" text-anchor="end">{tick_text(t)}</text>'
+        for t in ticks
+    ]
+    if ref is not None:
         parts.append(
-            f'<line x1="{left}" x2="{width - right}" y1="{sy(t):.1f}" y2="{sy(t):.1f}" stroke="var(--grid)"/>'
-            f'<text x="{left - 8}" y="{sy(t) + 4:.1f}" text-anchor="end">{t}</text>'
+            f'<line x1="{left}" x2="{width - right}" y1="{sy(ref[0]):.1f}" y2="{sy(ref[0]):.1f}" stroke="var(--axis)"/>'
+            f'<text x="{left + 6}" y="{sy(ref[0]) - 6:.1f}">{escape(ref[1])}</text>'
+        )
+    for sr in series:
+        pts = " ".join(f"{x:.1f},{sy(v):.1f}" for x, v in zip(xs, sr["values"], strict=True))
+        parts.append(
+            f'<polyline points="{pts}" fill="none" stroke="{sr["color"]}" stroke-width="2" '
+            'stroke-linejoin="round" stroke-linecap="round"/>'
+            f'<circle cx="{xs[-1]:.1f}" cy="{sy(sr["values"][-1]):.1f}" r="4" fill="{sr["color"]}" '
+            'stroke="var(--surface-1)" stroke-width="2"/>'
         )
     parts.append(
-        f'<line x1="{left}" x2="{width - right}" y1="{sy(1500):.1f}" y2="{sy(1500):.1f}" stroke="var(--axis)"/>'
-        f'<text x="{left + 6}" y="{sy(1500) - 6:.1f}">league average 1500</text>'
+        f'<text x="{left}" y="{height - 6}">{escape(labels[0].split(":")[0])}</text>'
+        f'<text x="{width - right}" y="{height - 6}" text-anchor="end">{escape(labels[-1].split(":")[0])}</text>'
+        f'<line class="cross" x1="0" x2="0" y1="{top}" y2="{height - bottom}" stroke="var(--axis)" style="display:none"/>'
     )
-    pts = " ".join(f"{x:.1f},{sy(v):.1f}" for x, v in zip(xs, points["elo"], strict=True))
-    parts.append(
-        f'<polyline points="{pts}" fill="none" stroke="var(--series-1)" stroke-width="2" '
-        'stroke-linejoin="round" stroke-linecap="round"/>'
-        f'<circle cx="{xs[-1]:.1f}" cy="{sy(points["elo"].iloc[-1]):.1f}" r="4" fill="var(--series-1)" '
-        'stroke="var(--surface-1)" stroke-width="2"/>'
-        f'<text x="{left}" y="{height - 6}">season start</text>'
-        f'<text x="{width - right}" y="{height - 6}" text-anchor="end">now</text>'
-        f'<line id="elo-cross" x1="0" x2="0" y1="{top}" y2="{height - bottom}" stroke="var(--axis)" style="display:none"/>'
+    data = {
+        "width": width,
+        "x": [round(x, 1) for x in xs],
+        "label": labels,
+        "series": [{"name": sr["name"], "color": sr["color"], "text": sr["text"]} for sr in series],
+    }
+    payload = json.dumps(data).replace("<", "\\u003c")
+    return (
+        f'<div class="chart" data-chart><svg viewBox="0 0 {width} {height}" role="img" aria-label="{escape(aria)}">'
+        f'{"".join(parts)}</svg><div class="tip"></div><script type="application/json">{payload}</script></div>'
     )
-    svg = (
-        f'<svg id="elo-chart" viewBox="0 0 {width} {height}" role="img" aria-label="Elo rating through the '
-        f'season, from {points["elo"].iloc[0]:.0f} to {points["elo"].iloc[-1]:.0f}; the table below has every game.">'
-        f"{''.join(parts)}</svg>"
-    )
-    data = {"width": width, "x": [round(x, 1) for x in xs], "elo": [round(float(v)) for v in points["elo"]],
-            "label": list(points["label"])}  # fmt: skip
-    return svg, data
+
+
+def _elo_chart(history: pd.DataFrame, elo_now: float, wins: int, losses: int) -> str:
+    labels = [f"{r.date:%b %-d}: {'vs' if r.home else '@'} {r.opponent}, {'won' if r.won else 'lost'}"
+              for r in history.itertuples(index=False)]  # fmt: skip
+    values = [*history["elo"], elo_now]
+    labels = [*labels, f"Now: after {wins}-{losses}"]
+    lo = 50 * (min(min(values), 1500) - 20) // 50
+    hi = 50 * ((max(max(values), 1500) + 20) // 50 + 1)
+    series = [
+        {"name": "Elo", "values": values, "color": "var(--series-1)", "text": [f"{v:.0f}" for v in values]}
+    ]
+    return _line_chart(series, labels, lo, hi, list(range(int(lo), int(hi) + 1, 50)), lambda t: f"{t:.0f}",
+                       (1500, "league average 1500"),
+                       f"Elo rating through the season, from {values[0]:.0f} to {values[-1]:.0f}")  # fmt: skip
+
+
+def _odds_chart(odds: pd.DataFrame) -> str:
+    """Playoff and title chances by day, from the daily projection log."""
+    labels = [
+        f"{pd.Timestamp(d):%b %-d}: projected {w:.0f} wins"
+        for d, w in zip(odds["date"], odds["proj_wins"], strict=True)
+    ]
+    series = [
+        {"name": "playoffs", "values": list(odds["p_playoffs"]), "color": "var(--series-1)",
+         "text": [f"{v:.0%}" for v in odds["p_playoffs"]]},
+        {"name": "title", "values": list(odds["p_title"]), "color": "var(--series-3)",
+         "text": [f"{v:.0%}" for v in odds["p_title"]]},
+    ]  # fmt: skip
+    return _line_chart(series, labels, 0, 1, [0, 0.25, 0.5, 0.75, 1], lambda t: f"{t:.0%}", None,
+                       "Chances of making the playoffs and of winning the title, by day")  # fmt: skip
 
 
 def _pct(p) -> str:
@@ -104,18 +145,15 @@ def render_team(
     now: datetime,
     ranking: dict | None = None,
     projection: dict | None = None,
+    odds: pd.DataFrame | None = None,
 ) -> str:
     """The team's page. history: this season's games (date, opponent, home, won, elo going in);
     roster: [{name, value, sit}]; graded / pending: logged predictions involving the team
-    (graded with home_pts / away_pts); ranking: {rank, chance}; projection: a season.simulate row."""
+    (graded with home_pts / away_pts); ranking: {rank, chance}; projection: a season.simulate row;
+    odds: this team's rows of the daily projection log (date, proj_wins, p_playoffs, p_title)."""
     h = history.sort_values(["date", "game_id"])
     wins, losses = int(h["won"].sum()), int((~h["won"]).sum())
-    labels = [
-        f"{r.date:%b %-d} {'vs' if r.home else '@'} {r.opponent}: {'won' if r.won else 'lost'}"
-        for r in h.itertuples(index=False)
-    ]
-    points = pd.DataFrame({"elo": [*h["elo"], elo_now], "label": [*labels, f"Now, after {wins}-{losses}"]})
-    svg, data = _elo_chart(points)
+    elo_html = _elo_chart(h, elo_now, wins, losses)
 
     tiles = [("Record", f"{wins}-{losses}", ""), ("Elo now", f"{elo_now:.0f}", "1500 is league average")]
     if ranking:
@@ -169,7 +207,16 @@ def render_team(
         if picks
         else "<p class='note'>No live predictions for this team yet.</p>"
     )
-    chart_data = json.dumps(data).replace("<", "\\u003c")
+    if odds is not None and len(odds) >= 2:
+        odds_html = (
+            "<div class='legend'><span><span class='key' style='background:var(--series-1)'></span>Playoffs</span>"
+            "<span><span class='key' style='background:var(--series-3)'></span>Title</span></div>"
+            + _odds_chart(odds)
+        )
+    else:
+        odds_html = (
+            "<p class='note'>Tracked daily from December 2, 2026; the chart appears after the second day.</p>"
+        )
     name = escape(team)
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -186,16 +233,16 @@ def render_team(
 <p class="note">Updated {now:%Y-%m-%d %H:%M} ET</p>
 <div class="tiles" style="margin-top:16px">{tile_html}</div>
 <section class="card"><h2>Elo rating this season</h2>
-<div class="chart">{svg}<div class="tip" id="elo-tip"></div></div>
+{elo_html}
 <p class="note">Elo rises with wins and falls with losses, more for bigger margins and surprises. Hover for each game.</p>
 </section>
+<section class="card"><h2>Playoff and title chances over time</h2>{odds_html}</section>
 <section class="card"><h2>Rotation</h2>
 <p class="note">Each player's expected contribution to the next game, in points of lineup value: recent minutes times his
 play-by-play rating above a replacement player.</p>{roster_html}</section>
 <section class="card"><h2>The model's picks for {name}</h2>{picks_html}</section>
 <p class="note" style="margin-top:20px">How the model works: <a href="{REPO}#readme">README</a>.</p>
 </main></div>
-<script type="application/json" id="elo-data">{chart_data}</script>
 <script>{TEAM_JS}</script>
 </body>
 </html>

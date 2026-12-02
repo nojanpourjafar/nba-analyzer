@@ -401,6 +401,12 @@ def main() -> None:
         top_players(rated, t, out / f"top_players_{mode}.png")
         elo_race(keys, args.race_season, t, out / f"elo_race_{mode}.gif")
         explainer(example, t, out / f"how_it_works_{mode}.gif")
+        if mode == "light":  # the last frame doubles as the site's link-preview image
+            from PIL import Image
+
+            with Image.open(out / "how_it_works_light.gif") as gif:
+                gif.seek(gif.n_frames - 1)
+                gif.convert("RGB").save(out / "preview.png")
         print(f"{mode}: 5 figures written to {out}")
 
 
