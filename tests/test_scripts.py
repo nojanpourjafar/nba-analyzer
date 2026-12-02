@@ -43,11 +43,7 @@ def test_backtest_with_odds(tmp_path):
 
 
 def test_paper_trade_predicts_only_games_about_to_start():
-    import importlib.util
-
-    spec = importlib.util.spec_from_file_location("paper_trade", ROOT / "scripts" / "paper_trade.py")
-    paper_trade = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(paper_trade)
+    from nba_analyzer import paper_trading as paper_trade
 
     day = pd.Timestamp("2026-12-01")
     hours = pd.Timedelta(hours=1)
@@ -64,11 +60,7 @@ def test_paper_trade_predicts_only_games_about_to_start():
 
 
 def test_paper_trade_falls_back_when_the_official_report_fails(monkeypatch):
-    import importlib.util
-
-    spec = importlib.util.spec_from_file_location("paper_trade", ROOT / "scripts" / "paper_trade.py")
-    paper_trade = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(paper_trade)
+    from nba_analyzer import paper_trading as paper_trade
 
     def broken(*args, **kwargs):
         raise OSError("site down")
@@ -83,11 +75,7 @@ def test_paper_trade_falls_back_when_the_official_report_fails(monkeypatch):
 
 
 def test_market_odds_survive_a_day_with_no_open_games(monkeypatch):
-    import importlib.util
-
-    spec = importlib.util.spec_from_file_location("paper_trade", ROOT / "scripts" / "paper_trade.py")
-    paper_trade = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(paper_trade)
+    from nba_analyzer import paper_trading as paper_trade
     from nba_analyzer.espn import parse_scoreboard
 
     tomorrow = {
@@ -118,11 +106,7 @@ def test_market_odds_survive_a_day_with_no_open_games(monkeypatch):
 
 
 def test_same_night_finals_fill_in_until_the_official_data_arrives(monkeypatch):
-    import importlib.util
-
-    spec = importlib.util.spec_from_file_location("paper_trade", ROOT / "scripts" / "paper_trade.py")
-    paper_trade = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(paper_trade)
+    from nba_analyzer import paper_trading as paper_trade
 
     day = pd.Timestamp("2026-11-30")
     espn_rows = pd.DataFrame(

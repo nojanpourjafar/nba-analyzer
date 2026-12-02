@@ -33,6 +33,7 @@ LOG_COLUMNS = [
     "home_b2b", "away_b2b", "injury_report", "predicted_at",
 ]  # fmt: skip
 FEATURE_SET = ("elo", "lineup")
+LOCK_HOURS = 3.0  # live games are predicted once they are this close to tip-off
 REASON_COLUMNS = ["game_id", "p_results", "p_rosters", "p_home", "home_out", "away_out"]
 
 
