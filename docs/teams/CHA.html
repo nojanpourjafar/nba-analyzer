@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHA: NBA win probabilities</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface-1: #ffffff; --text-primary: #191919; --text-secondary: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+  --series-1: #257de0; --series-3: #00b894; --track: #cce3fd;
+  --good: #006c10; --bad: #dc3c3d;
+}
+@media (prefers-color-scheme: dark) {
+  .viz-root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface-1: #191919; --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+    --series-1: #338ced; --series-3: #00a888; --track: #0f4a96;
+    --good: #53c556; --bad: #eb6263;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.viz-root {
+  background: var(--page); color: var(--text-primary); min-height: 100vh;
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 32px 16px 48px;
+}
+main { max-width: 880px; margin: 0 auto; }
+h1 { font-size: 26px; margin: 0 0 4px; font-weight: 650; }
+h2 { font-size: 17px; margin: 0 0 12px; font-weight: 600; }
+p { margin: 0 0 8px; }
+a { color: var(--series-1); }
+.sub, .note, th { color: var(--text-secondary); }
+.note { font-size: 13px; }
+.card {
+  background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px;
+  padding: 20px; margin-top: 20px;
+}
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+.tile .label { color: var(--text-secondary); font-size: 13px; }
+.tile .value { font-size: 28px; font-weight: 600; }
+.tile .delta { font-size: 13px; color: var(--text-secondary); }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--grid); font-size: 14px; }
+th { font-weight: 500; font-size: 13px; }
+td.num, th.num { text-align: right; }
+.meter { display: flex; align-items: center; gap: 8px; min-width: 150px; }
+.track { flex: 1; height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
+.fill { height: 100%; border-radius: 4px; background: var(--series-1); }
+.ok { color: var(--good); font-weight: 600; }
+tr.why td { font-size: 12.5px; color: var(--text-secondary); padding-top: 0; border-bottom: 1px solid var(--grid); }
+tr:has(+ tr.why) td { border-bottom: none; }
+.pill { font-size: 11px; border: 1px solid var(--border); border-radius: 999px; padding: 1px 6px; color: var(--text-secondary); white-space: nowrap; }
+.miss { color: var(--bad); font-weight: 600; }
+.legend { display: flex; gap: 16px; font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; }
+.key { display: inline-block; width: 16px; height: 2px; vertical-align: middle; margin-right: 6px; }
+.chart { position: relative; }
+.chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+.chart text { fill: var(--text-secondary); font-size: 12px; }
+.tip {
+  position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 10px; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  white-space: nowrap; display: none;
+}
+.tip b { font-weight: 600; }
+details { margin-top: 12px; }
+summary { cursor: pointer; color: var(--text-secondary); font-size: 13px; }
+.scroll { overflow-x: auto; }
+a.team { color: inherit; text-decoration: none; border-bottom: 1px dotted var(--axis); }
+.tile .headline { font-size: 18px; font-weight: 600; margin: 2px 0; }
+.mu-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 8px 0 12px; }
+.mu-controls select { font: inherit; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--surface-1); color: var(--text-primary); }
+.mu-track { height: 12px; border-radius: 6px; }
+.mu-headline { font-size: 20px; font-weight: 600; margin: 8px 0 2px; }
+.mu-rosters { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 12px; }
+.mu-head { font-weight: 600; margin-bottom: 4px; }
+.mu-player { display: flex; gap: 8px; align-items: baseline; font-size: 14px; padding: 2px 0; cursor: pointer; }
+@media (max-width: 600px) {
+  .viz-root { padding: 20px 10px 40px; }
+  .card { padding: 14px; }
+  th, td { padding: 8px 4px; font-size: 13px; }
+  .meter { min-width: 0; }
+  .track { display: none; }
+  .chart { overflow-x: auto; }
+  .chart svg { min-width: 560px; }
+}
+</style>
+</head>
+<body>
+<div class="viz-root"><main>
+<p class="note"><a href="../index.html">&larr; All games and teams</a></p>
+<h1>CHA</h1>
+<p class="note">Updated 2026-12-02 18:03 ET</p>
+<div class="tiles" style="margin-top:16px"><div class='tile'><div class='label'>Record</div><div class='value'>5-14</div><div class='delta'></div></div><div class='tile'><div class='label'>Elo now</div><div class='value'>1471</div><div class='delta'>1500 is league average</div></div><div class='tile'><div class='label'>Power ranking</div><div class='value'>#19</div><div class='delta'>42% vs an average team</div></div><div class='tile'><div class='label'>Projected record</div><div class='value'>29-53</div><div class='delta'>playoffs 6% &middot; title 0%</div></div></div>
+<section class="card"><h2>Elo rating this season</h2>
+<div class="chart"><svg id="elo-chart" viewBox="0 0 760 240" role="img" aria-label="Elo rating through the season, from 1585 to 1471; the table below has every game."><line x1="48" x2="740" y1="212.0" y2="212.0" stroke="var(--grid)"/><text x="40" y="216.0" text-anchor="end">1400</text><line x1="48" x2="740" y1="172.0" y2="172.0" stroke="var(--grid)"/><text x="40" y="176.0" text-anchor="end">1450</text><line x1="48" x2="740" y1="132.0" y2="132.0" stroke="var(--grid)"/><text x="40" y="136.0" text-anchor="end">1500</text><line x1="48" x2="740" y1="92.0" y2="92.0" stroke="var(--grid)"/><text x="40" y="96.0" text-anchor="end">1550</text><line x1="48" x2="740" y1="52.0" y2="52.0" stroke="var(--grid)"/><text x="40" y="56.0" text-anchor="end">1600</text><line x1="48" x2="740" y1="12.0" y2="12.0" stroke="var(--grid)"/><text x="40" y="16.0" text-anchor="end">1650</text><line x1="48" x2="740" y1="132.0" y2="132.0" stroke="var(--axis)"/><text x="54" y="126.0">league average 1500</text><polyline points="48.0,63.9 84.4,61.7 120.8,84.9 157.3,82.1 193.7,80.5 230.1,85.2 266.5,99.8 302.9,104.8 339.4,115.9 375.8,125.5 412.2,137.0 448.6,129.0 485.1,132.5 521.5,137.5 557.9,139.4 594.3,144.8 630.7,150.0 667.2,153.9 703.6,159.3 740.0,155.5" fill="none" stroke="var(--series-1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="740.0" cy="155.5" r="4" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"/><text x="48" y="234">season start</text><text x="740" y="234" text-anchor="end">now</text><line id="elo-cross" x1="0" x2="0" y1="12" y2="212" stroke="var(--axis)" style="display:none"/></svg><div class="tip" id="elo-tip"></div></div>
+<p class="note">Elo rises with wins and falls with losses, more for bigger margins and surprises. Hover for each game.</p>
+</section>
+<section class="card"><h2>Rotation</h2>
+<p class="note">Each player's expected contribution to the next game, in points of lineup value: recent minutes times his
+play-by-play rating above a replacement player.</p><div class='scroll'><table><tr><th>Player</th><th class='num'>Lineup value</th><th>Injury report</th></tr><tr><td>Moussa Diabaté</td><td class='num'>1.6</td><td class='note'></td></tr><tr><td>Coby White</td><td class='num'>0.9</td><td class='note'></td></tr><tr><td>Sion James</td><td class='num'>0.9</td><td class='note'></td></tr><tr><td>Brandon Miller</td><td class='num'>0.8</td><td class='note'></td></tr><tr><td>Naz Reid</td><td class='num'>0.7</td><td class='note'></td></tr><tr><td>Ryan Kalkbrenner</td><td class='num'>0.6</td><td class='note'></td></tr><tr><td>Royce O&#x27;Neale</td><td class='num'>0.4</td><td class='note'></td></tr><tr><td>Grayson Allen</td><td class='num'>0.3</td><td class='note'></td></tr><tr><td>Grant Williams</td><td class='num'>0.3</td><td class='note'></td></tr><tr><td>Liam McNeeley</td><td class='num'>0.1</td><td class='note'></td></tr></table></div></section>
+<section class="card"><h2>The model's picks for CHA</h2><div class='scroll'><table><tr><th>Date</th><th>Game</th><th class='num'>Model's chance</th><th>Result</th></tr><tr><td>2026-12-02</td><td>@ BOS</td><td class='num'>15%</td><td class='note'>to play</td></tr><tr><td>2026-11-30</td><td>vs WAS</td><td class='num'>59%</td><td>W 115-103 &middot; <span class='ok'>&#10003; right</span></td></tr></table></div></section>
+<p class="note" style="margin-top:20px">How the model works: <a href="https://github.com/nojanpourjafar/nba-analyzer#readme">README</a>.</p>
+</main></div>
+<script type="application/json" id="elo-data">{"width": 760, "x": [48.0, 84.4, 120.8, 157.3, 193.7, 230.1, 266.5, 302.9, 339.4, 375.8, 412.2, 448.6, 485.1, 521.5, 557.9, 594.3, 630.7, 667.2, 703.6, 740.0], "elo": [1585, 1588, 1559, 1562, 1564, 1559, 1540, 1534, 1520, 1508, 1494, 1504, 1499, 1493, 1491, 1484, 1478, 1473, 1466, 1471], "label": ["Oct 21 @ BKN: won", "Oct 23 vs ATL: lost", "Oct 24 vs MIA: won", "Oct 26 vs WAS: won", "Oct 28 @ DET: lost", "Oct 30 @ WAS: lost", "Oct 31 vs PHI: lost", "Nov 2 vs DET: lost", "Nov 4 @ BKN: lost", "Nov 6 vs BOS: lost", "Nov 9 vs CLE: won", "Nov 12 @ PHX: lost", "Nov 15 @ LAC: lost", "Nov 17 @ LAL: lost", "Nov 20 @ ATL: lost", "Nov 23 vs MEM: lost", "Nov 25 vs CHI: lost", "Nov 28 vs BKN: lost", "Nov 30 vs WAS: won", "Now, after 5-14"]}</script>
+<script>
+(() => {
+  const data = JSON.parse(document.getElementById("elo-data").textContent);
+  const svg = document.getElementById("elo-chart"), tip = document.getElementById("elo-tip");
+  const line = document.getElementById("elo-cross");
+  if (!svg || !data.x.length) return;
+  svg.addEventListener("pointermove", (evt) => {
+    const box = svg.getBoundingClientRect();
+    const sx = (evt.clientX - box.left) * (data.width / box.width);
+    let i = 0;
+    data.x.forEach((x, j) => { if (Math.abs(x - sx) < Math.abs(data.x[i] - sx)) i = j; });
+    line.setAttribute("x1", data.x[i]); line.setAttribute("x2", data.x[i]); line.style.display = "";
+    tip.replaceChildren();
+    const value = document.createElement("b"); value.textContent = "Elo " + data.elo[i];
+    const label = document.createElement("div"); label.textContent = data.label[i];
+    tip.append(value, label);
+    tip.style.display = "block";
+    tip.style.left = Math.min(data.x[i] * box.width / data.width + 12, box.width - tip.offsetWidth) + "px";
+    tip.style.top = "8px";
+  });
+  svg.addEventListener("pointerleave", () => { tip.style.display = "none"; line.style.display = "none"; });
+})();
+</script>
+</body>
+</html>
