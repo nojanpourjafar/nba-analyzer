@@ -33,6 +33,34 @@ LOG_COLUMNS = [
     "home_b2b", "away_b2b", "injury_report", "predicted_at",
 ]  # fmt: skip
 FEATURE_SET = ("elo", "lineup")
+REASON_COLUMNS = ["game_id", "p_results", "p_rosters", "p_home", "home_out", "away_out"]
+
+
+def explain(weights: np.ndarray, spread: float, home_full: float, home_loss: float, away_full: float,
+            away_loss: float) -> tuple[float, float, float]:  # fmt: skip
+    """The home team's chance after each of the model's steps, with its fitted weights.
+
+    1. results: Elo's expected margin (team results, home court, back-to-backs) alone;
+    2. rosters: plus both teams' full-strength lineups;
+    3. final: plus tonight's injury report. The last equals the model's prediction.
+    """
+    w = dict(zip(["const", *FEATURE_SET], weights, strict=True))
+    base = w["const"] + w["elo"] * spread / 10
+    rosters = base + w["lineup"] * (home_full - away_full)
+    final = rosters - w["lineup"] * (home_loss - away_loss)
+    return tuple(float(1 / (1 + np.exp(-x))) for x in (base, rosters, final))
+
+
+def who_is_out(values: pd.Series, p_sit: dict, names: pd.Series, min_value: float = 0.3) -> str:
+    """'Kyrie Irving -2.9; Luka Doncic (questionable) -0.8': listed players and the lineup value
+    each is expected to cost (value x chance he sits), biggest first; small ones are left out."""
+    lost = []
+    for pid, value in values.items():
+        sit = p_sit.get(pid, 0.0)
+        if sit > 0 and value * sit >= min_value:
+            tag = "" if sit >= 0.95 else " (doubtful)" if sit >= 0.75 else " (questionable)"
+            lost.append((value * sit, f"{names.get(pid, pid)}{tag} \u2212{value * sit:.1f}"))
+    return "; ".join(text for _, text in sorted(lost, reverse=True))
 
 
 def player_values(rated: pd.DataFrame, team: str, season: str, window: int = 10,
@@ -133,6 +161,7 @@ def predict_upcoming(
         model.last_played,
     )
 
+    names = rated.drop_duplicates("player_id", keep="last").set_index("player_id")["player"]
     rows = []
     for g in upcoming.itertuples(index=False):
         day = pd.Timestamp(g.date).normalize()
@@ -149,6 +178,9 @@ def predict_upcoming(
             }
         )
         p_home = float(1 / (1 + np.exp(-_design(frame, FEATURE_SET) @ weights))[0])
+        p_results, p_rosters, _ = explain(
+            weights, frame["spread"].iloc[0], home_full, home_loss, away_full, away_loss
+        )
         rows.append(
             {
                 "game_id": g.game_id,
@@ -161,9 +193,29 @@ def predict_upcoming(
                 "lineup_gap": round(frame["home_lineup"].iloc[0] - frame["away_lineup"].iloc[0], 2),
                 **b2b,
                 "injury_report": "" if report_time is None else str(report_time),
+                "p_results": round(p_results, 4),
+                "p_rosters": round(p_rosters, 4),
+                "home_out": who_is_out(player_values(rated, g.home, season), p_sit, names),
+                "away_out": who_is_out(player_values(rated, g.away, season), p_sit, names),
             }
         )
     return pd.DataFrame(rows)
+
+
+def log_reasons(predictions: pd.DataFrame, path: str | Path) -> pd.DataFrame:
+    """Append each new prediction's explanation (REASON_COLUMNS), one row per game, never changed."""
+    path = Path(path)
+    if predictions.empty:
+        return predictions
+    logged = (
+        pd.read_csv(path, dtype={"game_id": str}) if path.exists() else pd.DataFrame(columns=REASON_COLUMNS)
+    )
+    new = predictions[~predictions["game_id"].astype(str).isin(logged["game_id"].astype(str))]
+    if new.empty:
+        return new
+    path.parent.mkdir(parents=True, exist_ok=True)
+    new[REASON_COLUMNS].to_csv(path, mode="a", header=not path.exists(), index=False)
+    return new
 
 
 def log_predictions(predictions: pd.DataFrame, path: str | Path) -> pd.DataFrame:

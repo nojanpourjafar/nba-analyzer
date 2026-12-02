@@ -69,6 +69,8 @@ td.num, th.num { text-align: right; }
 .track { flex: 1; height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
 .fill { height: 100%; border-radius: 4px; background: var(--series-1); }
 .ok { color: var(--good); font-weight: 600; }
+tr.why td { font-size: 12.5px; color: var(--text-secondary); padding-top: 0; border-bottom: 1px solid var(--grid); }
+tr:has(+ tr.why) td { border-bottom: none; }
 .pill { font-size: 11px; border: 1px solid var(--border); border-radius: 999px; padding: 1px 6px; color: var(--text-secondary); white-space: nowrap; }
 .miss { color: var(--bad); font-weight: 600; }
 .legend { display: flex; gap: 16px; font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; }
@@ -152,7 +154,31 @@ def _tip(tipoffs: dict, game_id: str) -> str:
     return "" if t is None or pd.isna(t) else f"{pd.Timestamp(t):%-I:%M %p}"
 
 
-def _today_table(locked: pd.DataFrame, waiting: pd.DataFrame, tipoffs: dict, at_pick: dict) -> str:
+def _why(r, team: str, reason) -> str:
+    """One sentence on how the model got from team results to its final chance for `team`."""
+    if reason is None:
+        return ""
+
+    def chance(p):
+        return p if team == r["home"] else 1 - p
+
+    steps = (
+        f"Results and home court: {chance(reason['p_results']):.0%} &rarr; full rosters: "
+        f"{chance(reason['p_rosters']):.0%} &rarr; tonight's injury report: {chance(reason['p_home']):.0%}"
+    )
+    out = [
+        f"{escape(side)} without {escape(str(names))}"
+        for side, names in ((r["home"], reason["home_out"]), (r["away"], reason["away_out"]))
+        if isinstance(names, str) and names
+    ]
+    detail = ". " + "; ".join(out) if out else ""
+    return f"<tr class='why'><td></td><td colspan='5'>Why {escape(team)}: {steps}{detail}.</td></tr>"
+
+
+def _today_table(
+    locked: pd.DataFrame, waiting: pd.DataFrame, tipoffs: dict, at_pick: dict, reasons: dict | None = None
+) -> str:
+    reasons = reasons or {}
     rows = []
     for _, r in locked.iterrows():
         team, p = _pick(r)
@@ -168,7 +194,8 @@ def _today_table(locked: pd.DataFrame, waiting: pd.DataFrame, tipoffs: dict, at_
             (
                 _tip(tipoffs, r["game_id"]),
                 f"<tr><td>{_tip(tipoffs, r['game_id'])}</td><td>{escape(r['away'])} @ {escape(r['home'])}</td>"
-                f"<td><b>{escape(team)}</b></td><td>{_meter(p)}</td><td class='num'>{elo:.0%}</td>{market_cell}</tr>",
+                f"<td><b>{escape(team)}</b></td><td>{_meter(p)}</td><td class='num'>{elo:.0%}</td>{market_cell}</tr>"
+                + _why(r, team, reasons.get(r["game_id"])),
             )
         )
     for _, r in waiting.iterrows():
@@ -374,10 +401,12 @@ def render(
     rankings: pd.DataFrame | None = None,
     market: pd.DataFrame | None = None,
     projections: pd.DataFrame | None = None,
+    reasons: pd.DataFrame | None = None,
 ) -> str:
     """The full page. today_games: today's schedule (game_id, home, away); tipoffs: game_id -> ET time;
     rankings: live.power_rankings output; market: the market log (betting.log_market);
-    projections: season.simulate output. Sections without data are left out."""
+    projections: season.simulate output; reasons: the explanation log (live.log_reasons). Sections
+    without data are left out."""
     log = log.assign(game_id=log["game_id"].astype(str))
     graded = grade(log, games).sort_values(["date", "game_id"]).reset_index(drop=True)
     today_ids = set(today_games["game_id"].astype(str))
@@ -395,6 +424,15 @@ def render(
     picks = market[market["kind"] == "at_pick"].drop_duplicates("game_id")
     at_pick = dict(zip(picks["game_id"], picks["p_market"], strict=True))
     vs_market = _market_section(graded, market)
+
+    why = {}
+    if reasons is not None and len(reasons):
+        why = (
+            reasons.assign(game_id=reasons["game_id"].astype(str))
+            .drop_duplicates("game_id")
+            .set_index("game_id")
+        )
+        why = {gid: row for gid, row in why.iterrows()}
 
     power = ""
     if rankings is not None and len(rankings):
@@ -464,7 +502,7 @@ Elo plus player ratings from play-by-play data and the latest injury report.
 Paper trading only.</p>
 <p class="note">Updated {now:%Y-%m-%d %H:%M} ET</p>
 <div class="tiles" style="margin-top:16px">{tiles}</div>
-<section class="card"><h2>Today, {now:%A %B %-d}</h2>{_today_table(locked, waiting, tipoffs, at_pick)}</section>
+<section class="card"><h2>Today, {now:%A %B %-d}</h2>{_today_table(locked, waiting, tipoffs, at_pick, why)}</section>
 {vs_market}
 {power}
 {_projections_section(projections) if projections is not None and len(projections) else ""}

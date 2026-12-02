@@ -82,3 +82,34 @@ def test_page_compares_with_the_market():
     assert "Against the betting market (1 games)" in page
     assert "paper bet" in page  # CHA: model 65% vs market 55%
     assert "Paper bets" in page and "-1.00 u" in page  # game 1: bet PHX, lost
+
+
+def test_page_explains_each_locked_pick():
+    log = pd.DataFrame(
+        {
+            "game_id": ["9"],
+            "date": ["2026-12-01"],
+            "home": ["SAC"],
+            "away": ["DAL"],
+            "p_home": [0.69],
+            "p_elo": [0.41],
+        }
+    )
+    reasons = pd.DataFrame(
+        {
+            "game_id": ["9"],
+            "p_results": [0.44],
+            "p_rosters": [0.40],
+            "p_home": [0.69],
+            "home_out": [""],
+            "away_out": [f"Kyrie Irving {chr(0x2212)}2.9; <b>Luka"],
+        }
+    )
+    today = pd.DataFrame({"game_id": ["9"], "home": ["SAC"], "away": ["DAL"]})
+    games = pd.DataFrame(columns=["game_id", "home_pts", "away_pts"])
+    page = render(log, games, today, {}, datetime(2026, 12, 1, 18), reasons=reasons)
+    assert (
+        "Why SAC: Results and home court: 44% &rarr; full rosters: 40% &rarr; tonight's injury report: 69%"
+        in page
+    )
+    assert "DAL without Kyrie Irving" in page and "&lt;b&gt;Luka" in page

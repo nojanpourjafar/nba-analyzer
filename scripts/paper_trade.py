@@ -22,7 +22,14 @@ from nba_analyzer import dashboard, espn, official, season, sources
 from nba_analyzer.betting import EDGE, log_market, paper_bets, with_market
 from nba_analyzer.data import season_label
 from nba_analyzer.evaluate import accuracy, brier, log_loss
-from nba_analyzer.live import fit_live_model, grade, log_predictions, power_rankings, predict_upcoming
+from nba_analyzer.live import (
+    fit_live_model,
+    grade,
+    log_predictions,
+    log_reasons,
+    power_rankings,
+    predict_upcoming,
+)
 
 EASTERN = ZoneInfo("America/New_York")
 log = logging.getLogger(__name__)
@@ -291,8 +298,11 @@ def main() -> None:
     possessions = sources.load_possessions(seasons, args.cache)
     possessions = possessions[possessions["game_id"].isin(games["game_id"])]  # completed games only
     model = fit_live_model(games, players, injuries, possessions, season)
-    added = log_predictions(
-        predict_upcoming(games, players, injuries, possessions, upcoming, as_of, model), log_path
+    predictions = predict_upcoming(games, players, injuries, possessions, upcoming, as_of, model)
+    added = log_predictions(predictions, log_path)
+    reasons_path = log_path.parent / "reasons.csv"
+    log_reasons(
+        predictions[predictions["game_id"].astype(str).isin(added["game_id"].astype(str))], reasons_path
     )
     market_path = log_path.parent / "market_log.csv"
     at_pick = log_market(odds[odds["game_id"].isin(added["game_id"].astype(str))], "at_pick", market_path)
@@ -323,6 +333,7 @@ def main() -> None:
             power_rankings(model, injuries, as_of),
             market,
             project_season(model, results, schedule, today),
+            pd.read_csv(reasons_path, dtype={"game_id": str}) if reasons_path.exists() else None,
         )
         Path(args.page).parent.mkdir(parents=True, exist_ok=True)
         Path(args.page).write_text(page)

@@ -98,7 +98,7 @@ and this project measures it rather than assuming it.
 - **Live = backtest.** On real days, live predictions reproduce the evaluated backtest exactly.
 - **Measured against the market**, the hardest benchmark there is, rather than only against a
   naive baseline.
-- **132 offline tests** run in CI, including checks that later results can never change an
+- **136 offline tests** run in CI, including checks that later results can never change an
   earlier prediction.
 
 ## Live paper trading (2026-27)
@@ -117,6 +117,13 @@ changed, and the commit history proves it was made before the game. The running 
 night from ESPN's final scores, within about an hour of the final buzzer; the model itself learns only from
 the official data, which arrives about a day later and takes precedence. The page also ranks all 30
 teams by the model's own strength rating, with who is likely out.
+
+Every pick also comes with its reasoning, logged in
+[`predictions/reasons.csv`](predictions/reasons.csv) and shown on the live page: the chance from
+team results and home court alone, then with both full rosters, then with tonight's injury
+report, plus who is out and what each absence costs, e.g. *"Why BOS: results and home court
+64% -> full rosters 85% -> tonight's injury report 85%."* The steps use the model's own fitted
+weights, so the last one is exactly its prediction. A sportsbook shows a price; this shows why.
 
 The same job records the betting market's price for every game: DraftKings moneylines from
 ESPN's public scoreboard, with the bookmaker's margin removed, once when the model's pick is
@@ -263,7 +270,7 @@ carryover 0.65, back-to-back penalty 50, no travel penalty) are what walk-forwar
 | `nba_analyzer/tune.py` | Grid search and walk-forward tuning of Elo settings |
 | `nba_analyzer/teams.py`, `simulate.py` | Team-name aliases and arena locations; simulated seasons for tests and demos |
 | `scripts/` | Command-line entry points |
-| `tests/` | 132 offline tests |
+| `tests/` | 136 offline tests |
 | `predictions/` | Live paper-trading log and record (written by the hourly job) |
 | `docs/figures/` | Charts and the GIF (`scripts/make_figures.py`) |
 

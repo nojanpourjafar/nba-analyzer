@@ -1,6 +1,7 @@
 """Live predictions must match the evaluated model, and the paper log must be append-only."""
 
 import pandas as pd
+import pytest
 
 from nba_analyzer.features import add_lineup_strength
 from nba_analyzer.live import LOG_COLUMNS, log_predictions, team_lineup_now
@@ -108,3 +109,40 @@ def test_power_rankings_rank_teams_and_list_who_is_out():
     # A report older than a few days is ignored.
     stale = report.assign(report_time=as_of - pd.Timedelta(days=5))
     assert power_rankings(model, stale, as_of).set_index("team").loc["BOS", "lost"] == 0
+
+
+def test_explanation_ends_exactly_at_the_models_prediction():
+    import numpy as np
+
+    from nba_analyzer.live import FEATURE_SET, explain
+    from nba_analyzer.model import _design
+
+    weights = np.array([0.12, 0.65, 0.17])
+    spread, home_full, home_loss, away_full, away_loss = -2.3, 9.0, 0.04, 11.2, 6.8
+    frame = pd.DataFrame({"spread": [spread], "home_lineup": [home_full - home_loss],
+                          "away_lineup": [away_full - away_loss]})  # fmt: skip
+    p_model = float(1 / (1 + np.exp(-_design(frame, FEATURE_SET) @ weights))[0])
+    p_results, p_rosters, p_final = explain(weights, spread, home_full, home_loss, away_full, away_loss)
+    assert p_final == pytest.approx(p_model)
+    assert p_results < 0.5 and p_rosters < p_results  # the away team looks better on both counts...
+    assert p_final > 0.5  # ...until its injuries flip the pick
+
+
+def test_who_is_out_lists_the_costliest_absences_first():
+    from nba_analyzer.live import who_is_out
+
+    values = pd.Series({1: 1.7, 2: 2.9, 3: 0.2, 4: 1.0})
+    names = pd.Series({1: "Luka Doncic", 2: "Kyrie Irving", 3: "Bench Guy", 4: "Maybe Guy"})
+    text = who_is_out(values, {1: 1.0, 2: 1.0, 3: 1.0, 4: 0.5}, names)
+    minus = chr(0x2212)  # the page shows a true minus sign
+    assert text == f"Kyrie Irving {minus}2.9; Luka Doncic {minus}1.7; Maybe Guy (questionable) {minus}0.5"
+
+
+def test_reason_log_keeps_the_first_explanation(tmp_path):
+    from nba_analyzer.live import REASON_COLUMNS, log_reasons
+
+    path = tmp_path / "reasons.csv"
+    row = pd.DataFrame([{c: "" for c in REASON_COLUMNS} | {"game_id": "1", "p_home": 0.6}])
+    assert len(log_reasons(row, path)) == 1
+    assert log_reasons(row.assign(p_home=0.9), path).empty
+    assert pd.read_csv(path, dtype={"game_id": str}).loc[0, "p_home"] == 0.6
