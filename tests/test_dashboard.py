@@ -113,3 +113,31 @@ def test_page_explains_each_locked_pick():
         in page
     )
     assert "DAL without Kyrie Irving" in page and "&lt;b&gt;Luka" in page
+
+
+def test_matchup_panel_embeds_data_safely():
+    import json
+    import re
+
+    empty = pd.DataFrame(columns=["game_id", "date", "home", "away", "p_home", "p_elo"])
+    games = pd.DataFrame(columns=["game_id", "home_pts", "away_pts"])
+    matchup = {
+        "teams": {
+            "DEN": {"elo": 1580.0, "players": [{"name": "Nikola Jokić", "value": 6.1, "sit": 0.0}]},
+            "SAS": {"elo": 1670.0, "players": [{"name": "</script><b>x & y", "value": 4.7, "sit": 0.5}]},
+        },
+        "weights": {"const": 0.12, "elo": 0.65, "lineup": 0.17},
+        "home_adv": 40.0,
+        "elo_per_point": 28.0,
+    }
+    page = render(
+        empty,
+        games,
+        pd.DataFrame(columns=["game_id", "home", "away"]),
+        {},
+        datetime(2026, 12, 2),
+        matchup=matchup,
+    )
+    assert "Try a matchup" in page and "</script><b>" not in page
+    raw = re.search(r"id='matchup-data'[^>]*>(.*?)</script>", page, re.S).group(1)
+    assert json.loads(raw) == matchup  # names survive exactly, accents and all

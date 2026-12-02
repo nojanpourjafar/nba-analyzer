@@ -87,6 +87,14 @@ tr:has(+ tr.why) td { border-bottom: none; }
 details { margin-top: 12px; }
 summary { cursor: pointer; color: var(--text-secondary); font-size: 13px; }
 .scroll { overflow-x: auto; }
+.mu-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 8px 0 12px; }
+.mu-controls select { font: inherit; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--surface-1); color: var(--text-primary); }
+.mu-track { height: 12px; border-radius: 6px; }
+.mu-headline { font-size: 20px; font-weight: 600; margin: 8px 0 2px; }
+.mu-rosters { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 12px; }
+.mu-head { font-weight: 600; margin-bottom: 4px; }
+.mu-player { display: flex; gap: 8px; align-items: baseline; font-size: 14px; padding: 2px 0; cursor: pointer; }
 @media (max-width: 600px) {
   .viz-root { padding: 20px 10px 40px; }
   .card { padding: 14px; }
@@ -375,6 +383,85 @@ def _projections_section(proj: pd.DataFrame) -> str:
     )
 
 
+MATCHUP_JS = """
+(() => {
+  const el = document.getElementById("matchup-data");
+  if (!el) return;
+  const D = JSON.parse(el.textContent);
+  const $ = (id) => document.getElementById(id);
+  const home = $("mu-home"), away = $("mu-away"), neutral = $("mu-neutral");
+  const sig = (x) => 1 / (1 + Math.exp(-x));
+  const pct = (p) => Math.round(p * 100) + "%";
+  const state = {};  // team -> per-player chance of playing
+
+  function fillTeams(select, chosen) {
+    Object.keys(D.teams).forEach((t) => {
+      const o = document.createElement("option"); o.value = t; o.textContent = t;
+      if (t === chosen) o.selected = true;
+      select.append(o);
+    });
+  }
+  function roster(team, box) {
+    box.replaceChildren();
+    const head = document.createElement("div"); head.className = "mu-head"; head.textContent = team + " rotation";
+    box.append(head);
+    if (!state[team]) state[team] = D.teams[team].players.map((p) => 1 - p.sit);
+    D.teams[team].players.forEach((p, i) => {
+      const row = document.createElement("label"); row.className = "mu-player";
+      const cb = document.createElement("input"); cb.type = "checkbox";
+      const play = state[team][i];
+      cb.checked = play >= 0.999; cb.indeterminate = play > 0.001 && play < 0.999;
+      cb.addEventListener("change", () => { state[team][i] = cb.checked ? 1 : 0; update(); });
+      const name = document.createElement("span"); name.textContent = p.name;
+      const tag = document.createElement("span"); tag.className = "note";
+      tag.textContent = " " + p.value.toFixed(1) + (p.sit >= 0.95 ? " · out on the report" : p.sit > 0 ? " · " + pct(p.sit) + " to sit" : "");
+      row.append(cb, name, tag);
+      box.append(row);
+    });
+  }
+  function update() {
+    const h = home.value, a = away.value, w = D.weights;
+    const lineup = (t) => D.teams[t].players.reduce((s, p, i) => s + p.value * state[t][i], 0);
+    const full = (t) => D.teams[t].players.reduce((s, p) => s + p.value, 0);
+    const edge = neutral.checked ? 0 : D.home_adv;
+    const base = (neutral.checked ? 0 : w.const) + w.elo * (D.teams[h].elo + edge - D.teams[a].elo) / D.elo_per_point / 10;
+    const pResults = sig(base), pRosters = sig(base + w.lineup * (full(h) - full(a)));
+    const p = sig(base + w.lineup * (lineup(h) - lineup(a)));
+    $("mu-fill").style.width = pct(p);
+    $("mu-headline").textContent = h + " " + pct(p) + " · " + a + " " + pct(1 - p);
+    $("mu-steps").textContent = "Chance for " + h + ": results and " + (neutral.checked ? "a neutral court " : "home court ") +
+      pct(pResults) + " → full rosters " + pct(pRosters) + " → with the players above " + pct(p) + ".";
+  }
+  function redraw() { roster(away.value, $("mu-away-roster")); roster(home.value, $("mu-home-roster")); update(); }
+  fillTeams(home, el.dataset.home); fillTeams(away, el.dataset.away);
+  [home, away].forEach((s) => s.addEventListener("change", redraw));
+  neutral.addEventListener("change", update);
+  redraw();
+})();
+"""
+
+
+def _matchup_section(data: dict, home: str, away: str) -> str:
+    """An interactive panel: any two teams, any players in or out, the model's chance live."""
+    # JSON's own escape for "<", so no name can close the script tag; the browser parses it back intact.
+    payload = json.dumps(data).replace("<", "\\u003c")
+    return (
+        "<section class='card'><h2>Try a matchup</h2>"
+        "<p class='note'>Pick two teams and tick who plays. This reruns the model with today's ratings and "
+        "fitted weights (without back-to-back fatigue). Players start from the latest injury report; a "
+        "half-ticked box means he might sit. The number next to each name is his lineup value in points.</p>"
+        "<div class='mu-controls'>"
+        "<label>Away <select id='mu-away'></select></label><span class='note'>at</span>"
+        "<label>Home <select id='mu-home'></select></label>"
+        "<label><input type='checkbox' id='mu-neutral'> Neutral court</label></div>"
+        "<div class='mu-result'><div class='track mu-track'><div class='fill' id='mu-fill'></div></div>"
+        "<div id='mu-headline' class='mu-headline'></div><div id='mu-steps' class='note'></div></div>"
+        "<div class='mu-rosters'><div id='mu-away-roster'></div><div id='mu-home-roster'></div></div>"
+        f"<script type='application/json' id='matchup-data' data-home='{escape(home)}' data-away='{escape(away)}'>"
+        f"{payload}</script></section>"
+    )
+
+
 def _rankings_table(rankings: pd.DataFrame) -> str:
     rows = []
     for i, r in enumerate(rankings.itertuples(index=False), start=1):
@@ -402,6 +489,7 @@ def render(
     market: pd.DataFrame | None = None,
     projections: pd.DataFrame | None = None,
     reasons: pd.DataFrame | None = None,
+    matchup: dict | None = None,
 ) -> str:
     """The full page. today_games: today's schedule (game_id, home, away); tipoffs: game_id -> ET time;
     rankings: live.power_rankings output; market: the market log (betting.log_market);
@@ -433,6 +521,15 @@ def render(
             .set_index("game_id")
         )
         why = {gid: row for gid, row in why.iterrows()}
+
+    matchup_html = ""
+    if matchup and len(matchup.get("teams", {})) >= 2:
+        first = locked.iloc[0] if len(locked) else waiting.iloc[0] if len(waiting) else None
+        teams = sorted(matchup["teams"])
+        home, away = (first["home"], first["away"]) if first is not None else (teams[0], teams[1])
+        if home not in matchup["teams"] or away not in matchup["teams"]:
+            home, away = teams[0], teams[1]
+        matchup_html = _matchup_section(matchup, home, away)
 
     power = ""
     if rankings is not None and len(rankings):
@@ -506,6 +603,7 @@ Paper trading only.</p>
 {vs_market}
 {power}
 {_projections_section(projections) if projections is not None and len(projections) else ""}
+{matchup_html}
 {record}
 <p class="note" style="margin-top:20px">How it works, the backtest on 7,035 games and its limits:
 <a href="{REPO}#readme">README</a>. Raw log: <a href="{REPO}/blob/main/predictions/paper_log.csv">paper_log.csv</a>.
@@ -513,6 +611,7 @@ Data: sportsdataverse (CC BY 4.0); injury reports from the NBA; odds from DraftK
 </main></div>
 <script type="application/json" id="chart-data">{chart_data}</script>
 <script>{HOVER}</script>
+<script>{MATCHUP_JS}</script>
 </body>
 </html>
 """

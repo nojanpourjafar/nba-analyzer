@@ -27,6 +27,7 @@ from nba_analyzer.live import (
     grade,
     log_predictions,
     log_reasons,
+    matchup_data,
     power_rankings,
     predict_upcoming,
 )
@@ -334,6 +335,7 @@ def main() -> None:
             market,
             project_season(model, results, schedule, today),
             pd.read_csv(reasons_path, dtype={"game_id": str}) if reasons_path.exists() else None,
+            matchup_data(model, injuries, as_of),
         )
         Path(args.page).parent.mkdir(parents=True, exist_ok=True)
         Path(args.page).write_text(page)

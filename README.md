@@ -98,7 +98,7 @@ and this project measures it rather than assuming it.
 - **Live = backtest.** On real days, live predictions reproduce the evaluated backtest exactly.
 - **Measured against the market**, the hardest benchmark there is, rather than only against a
   naive baseline.
-- **136 offline tests** run in CI, including checks that later results can never change an
+- **137 offline tests** run in CI, including checks that later results can never change an
   earlier prediction.
 
 ## Live paper trading (2026-27)
@@ -124,6 +124,11 @@ team results and home court alone, then with both full rosters, then with tonigh
 report, plus who is out and what each absence costs, e.g. *"Why BOS: results and home court
 64% -> full rosters 85% -> tonight's injury report 85%."* The steps use the model's own fitted
 weights, so the last one is exactly its prediction. A sportsbook shows a price; this shows why.
+
+The page's **"Try a matchup"** panel reruns the model in the browser for any two teams: tick who
+plays and the win probability updates instantly (with Denver at home against San Antonio, taking
+Nikola Jokic out moves Denver from 58% to 35%). It uses the day's fitted weights, Elo ratings
+and player values, and starts from the latest injury report.
 
 The same job records the betting market's price for every game: DraftKings moneylines from
 ESPN's public scoreboard, with the bookmaker's margin removed, once when the model's pick is
@@ -270,7 +275,7 @@ carryover 0.65, back-to-back penalty 50, no travel penalty) are what walk-forwar
 | `nba_analyzer/tune.py` | Grid search and walk-forward tuning of Elo settings |
 | `nba_analyzer/teams.py`, `simulate.py` | Team-name aliases and arena locations; simulated seasons for tests and demos |
 | `scripts/` | Command-line entry points |
-| `tests/` | 136 offline tests |
+| `tests/` | 137 offline tests |
 | `predictions/` | Live paper-trading log and record (written by the hourly job) |
 | `docs/figures/` | Charts and the GIF (`scripts/make_figures.py`) |
 

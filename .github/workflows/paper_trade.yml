@@ -8,6 +8,9 @@ name: Paper trading
 on:
   schedule:
     - cron: "17 0-3,13-23 * * *" # hourly, 8:17 AM to 10:17 PM ET in winter (9:17 to 11:17 in summer)
+    # GitHub skips many scheduled runs when it is busy, so a second slot each hour doubles the
+    # chances; a run with nothing new commits nothing.
+    - cron: "47 0-3,13-23 * * *"
   workflow_dispatch:
 
 permissions:

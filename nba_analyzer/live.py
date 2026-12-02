@@ -285,3 +285,39 @@ def power_rankings(model: LiveModel, injuries: pd.DataFrame, as_of: pd.Timestamp
     w = dict(zip(["const", *FEATURE_SET], model.weights, strict=True))
     table["chance"] = 1 / (1 + np.exp(-(w["elo"] * elo_term + w["lineup"] * lineup_term)))
     return table.sort_values("chance", ascending=False).reset_index(drop=True)
+
+
+def matchup_data(
+    model: LiveModel, injuries: pd.DataFrame, as_of: pd.Timestamp, min_value: float = 0.05
+) -> dict:
+    """Everything the live page's matchup tool needs to rerun the model in the browser.
+
+    Per team: its Elo rating and its rotation (name, lineup value, chance he sits per the latest
+    report). Plus the fitted weights and the home-court edge. A game's home chance is then
+    sigmoid(const + w_elo * (elo_home + home_adv - elo_away) / ELO_PER_POINT / 10
+    + w_lineup * (lineup_home - lineup_away)), the model without back-to-back fatigue.
+    """
+    names = model.rated.drop_duplicates("player_id", keep="last").set_index("player_id")["player"]
+    teams = {}
+    for team in sorted(model.last_played.index):
+        values = player_values(model.rated, team, model.season).sort_values(ascending=False)
+        p_sit = latest_team_report(injuries, team, as_of)
+        teams[team] = {
+            "elo": round(float(model.elo.rating(team)), 1),
+            "players": [
+                {
+                    "name": str(names.get(pid, pid)),
+                    "value": round(float(v), 2),
+                    "sit": round(float(p_sit.get(pid, 0.0)), 2),
+                }
+                for pid, v in values.items()
+                if v >= min_value
+            ],
+        }
+    w = dict(zip(["const", *FEATURE_SET], model.weights, strict=True))
+    return {
+        "teams": teams,
+        "weights": {k: round(float(v), 4) for k, v in w.items()},
+        "home_adv": round(float(model.elo.home_adv), 1),
+        "elo_per_point": ELO_PER_POINT,
+    }
