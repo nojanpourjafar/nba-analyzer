@@ -1,6 +1,6 @@
 # Paper-trading record
 
-Updated 2026-12-02 08:53 ET. Each game is predicted in the 3 hours before tip-off, with the latest injury report, and committed to this repository before it starts; the commit history is the timestamp.
+Updated 2026-12-02 17:44 ET. Each game is predicted in the 3 hours before tip-off, with the latest injury report, and committed to this repository before it starts; the commit history is the timestamp.
 
 ## So far
 
@@ -28,3 +28,17 @@ Updated 2026-12-02 08:53 ET. Each game is predicted in the 3 hours before tip-of
 | 2026-12-01 | PHX | LAC | PHX | 72% | 94-104 | no |
 | 2026-12-01 | POR | MIN | POR | 56% | 104-113 | no |
 | 2026-12-01 | GSW | UTA | GSW | 67% | 110-114 | no |
+
+## Upcoming
+
+| date | home | away | pick | confidence |
+|---|---|---|---|---|
+| 2026-12-02 | DET | MEM | DET | 65% |
+| 2026-12-02 | PHI | DEN | DEN | 74% |
+| 2026-12-02 | BOS | CHA | BOS | 85% |
+| 2026-12-02 | DAL | ORL | ORL | 58% |
+| 2026-12-02 | MIL | NYK | NYK | 82% |
+| 2026-12-02 | NOP | LAL | LAL | 81% |
+| 2026-12-02 | OKC | BKN | OKC | 84% |
+| 2026-12-02 | ATL | IND | ATL | 71% |
+| 2026-12-02 | SAS | TOR | SAS | 82% |
