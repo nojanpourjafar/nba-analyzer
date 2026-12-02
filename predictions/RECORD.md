@@ -1,19 +1,18 @@
 # Paper-trading record
 
-Updated 2026-12-01 03:00 ET. Each game is predicted in the 3 hours before tip-off, with the latest injury report, and committed to this repository before it starts; the commit history is the timestamp.
+Updated 2026-12-01 21:31 ET. Each game is predicted in the 3 hours before tip-off, with the latest injury report, and committed to this repository before it starts; the commit history is the timestamp.
 
 ## So far
 
 | model | games | accuracy | log loss | Brier |
 |---|---|---|---|---|
-| Model (Elo + lineups) | 14 | 57.1% | 0.7693 | 0.2781 |
-| Elo only | 14 | 64.3% | 0.7093 | 0.2513 |
+| Model (Elo + lineups) | 16 | 56.2% | 0.7796 | 0.2838 |
+| Elo only | 16 | 62.5% | 0.7376 | 0.2644 |
 
 ## Latest results
 
 | date | home | away | pick | confidence | score | correct |
 |---|---|---|---|---|---|---|
-| 2026-11-29 | UTA | PHX | PHX | 70% | 112-105 | no |
 | 2026-11-29 | DET | ORL | DET | 70% | 101-108 | no |
 | 2026-11-29 | NYK | ATL | NYK | 56% | 108-132 | no |
 | 2026-11-29 | TOR | DEN | DEN | 76% | 118-105 | no |
@@ -27,13 +26,13 @@ Updated 2026-12-01 03:00 ET. Each game is predicted in the 3 hours before tip-of
 | 2026-11-30 | DAL | BOS | BOS | 65% | 101-125 | yes |
 | 2026-11-30 | MIL | SAS | SAS | 85% | 132-125 | no |
 | 2026-11-30 | SAC | NOP | NOP | 53% | 105-113 | yes |
+| 2026-12-01 | CLE | IND | CLE | 68% | 107-124 | no |
+| 2026-12-01 | PHI | MEM | PHI | 58% | 103-97 | yes |
 
 ## Upcoming
 
 | date | home | away | pick | confidence |
 |---|---|---|---|---|
-| 2026-12-01 | CLE | IND | CLE | 68% |
-| 2026-12-01 | PHI | MEM | PHI | 58% |
 | 2026-12-01 | MIA | ATL | MIA | 61% |
 | 2026-12-01 | CHI | NYK | NYK | 76% |
 | 2026-12-01 | HOU | TOR | HOU | 78% |
