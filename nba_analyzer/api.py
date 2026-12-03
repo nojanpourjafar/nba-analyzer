@@ -37,7 +37,8 @@ def today_feed(
     if reasons is not None and len(reasons):
         why = reasons.assign(game_id=reasons["game_id"].astype(str)).set_index("game_id").to_dict("index")
     games = []
-    for g in today_games.assign(game_id=today_games["game_id"].astype(str)).itertuples(index=False):
+    known = today_games.dropna(subset=["home", "away"])  # NBA Cup knockouts: teams not known yet
+    for g in known.assign(game_id=known["game_id"].astype(str)).itertuples(index=False):
         tip = tipoffs.get(g.game_id)
         when = None if tip is None or pd.isna(tip) else pd.Timestamp(tip).isoformat()
         entry = {"game_id": g.game_id, "home": g.home, "away": g.away, "tipoff_et": when}

@@ -253,6 +253,7 @@ def run(
         reasons,
         matchup_data(model, injuries, as_of),
         pd.read_csv(history_path) if history_path.exists() else None,
+        schedule,
     )  # fmt: skip
     log.info("Updated the record, %s, the players page, 30 team pages and the JSON feed", page_path)
     return summary

@@ -72,11 +72,13 @@ def render_team(
     ranking: dict | None = None,
     projection: dict | None = None,
     odds: pd.DataFrame | None = None,
+    upcoming: pd.DataFrame | None = None,
 ) -> str:
     """The team's page. history: this season's games (date, opponent, home, won, elo going in);
     roster: [{name, value, sit}]; graded / pending: logged predictions involving the team
     (graded with home_pts / away_pts); ranking: {rank, chance}; projection: a season.simulate row;
-    odds: this team's rows of the daily projection log (date, proj_wins, p_playoffs, p_title)."""
+    odds: this team's rows of the daily projection log (date, proj_wins, p_playoffs, p_title);
+    upcoming: its next games with the model's chance (site.upcoming_chances)."""
     h = history.sort_values(["date", "game_id"])
     wins, losses = int(h["won"].sum()), int((~h["won"]).sum())
     elo_html = _elo_chart(h, elo_now, wins, losses)
@@ -144,6 +146,21 @@ def render_team(
             "<p class='note'>Tracked daily from December 2, 2026; the chart appears after the second day.</p>"
         )
     name = escape(team)
+    if upcoming is not None and len(upcoming):
+        rows = "".join(
+            f"<tr><td>{pd.Timestamp(g.date):%a %b %-d}</td><td>{'vs' if g.home else '@'} "
+            f"<a class='team' href='{escape(g.opponent)}.html'>{escape(g.opponent)}</a></td>"
+            f"<td><div class='meter'><div class='track'><div class='fill' style='width:{g.chance:.0%}'></div></div>"
+            f"<span>{g.chance:.0%}</span></div></td></tr>"
+            for g in upcoming.itertuples(index=False)
+        )
+        next_html = (
+            "<div class='scroll'><table><tr><th>Date</th><th>Game</th><th>Chance to win</th></tr>"
+            f"{rows}</table></div><p class='note'>Both teams at full strength. The pick itself is made in the "
+            "3 hours before tip-off, with the injury report.</p>"
+        )
+    else:
+        next_html = "<p class='note'>No games scheduled.</p>"
     body = f"""<section class="hero"><div class="kicker"><a href="../teams.html">All teams</a></div>
 <h1>{name}</h1>
 <div class="tiles">{tile_html}</div></section>
@@ -151,6 +168,7 @@ def render_team(
 {elo_html}
 <p class="note">Elo rises with wins and falls with losses, more for bigger margins and surprises. Hover for each game.</p>
 </section>
+<section class="card"><h2>Next games</h2>{next_html}</section>
 <section class="card"><h2>Playoff and title chances over time</h2>{odds_html}</section>
 <section class="card"><h2>Rotation</h2>
 <p class="note">Each player's expected contribution to the next game, in points of lineup value: recent minutes times his

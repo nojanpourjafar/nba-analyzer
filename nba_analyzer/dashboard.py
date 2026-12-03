@@ -552,6 +552,33 @@ def _rankings_table(rankings: pd.DataFrame) -> str:
     return f"<div class='scroll'><table>{head}{''.join(rows)}</table></div>"
 
 
+def _absences(matchup: dict | None, teams: list[str], limit: int = 8) -> str:
+    """Tonight's most costly absences: players likely to sit, by the lineup value they take away."""
+    if not matchup:
+        return ""
+    lost = []
+    for team in teams:
+        for pl in matchup.get("teams", {}).get(team, {}).get("players", []):
+            cost = pl["value"] * pl["sit"]
+            if pl["sit"] >= 0.5 and cost >= 0.3:
+                status = "out" if pl["sit"] >= 0.95 else "doubtful" if pl["sit"] >= 0.75 else "questionable"
+                lost.append((cost, team, pl["name"], status))
+    if not lost:
+        return ""
+    rows = "".join(
+        f"<tr><td>{escape(name)}</td><td>{_team_link(team)}</td><td class='note'>{status}</td>"
+        f"<td class='num'>&minus;{cost:.1f}</td></tr>"
+        for cost, team, name, status in sorted(lost, reverse=True)[:limit]
+    )
+    return (
+        f"<section class='section'>{_head('Biggest absences tonight')}<div class='card' style='margin-top:0'>"
+        "<div class='scroll'><table><tr><th>Player</th><th>Team</th><th>Injury report</th>"
+        f"<th class='num'>Lineup value lost</th></tr>{rows}</table></div><p class='note'>Points of lineup "
+        "strength each absence is expected to cost, from the latest injury report: his value times his "
+        "chance of sitting.</p></div></section>"
+    )
+
+
 def _season_tiles(graded: pd.DataFrame, market: pd.DataFrame) -> str:
     """The season so far: games graded, records of the model and Elo, log loss, paper bets."""
     if not len(graded):
@@ -624,6 +651,7 @@ def render_pages(
     data are left out.
     """
     log = log.assign(game_id=log["game_id"].astype(str))
+    today_games = today_games.dropna(subset=["home", "away"])  # NBA Cup knockouts: teams not known yet
     graded = grade(log, games).sort_values(["date", "game_id"]).reset_index(drop=True)
     today_ids = set(today_games["game_id"].astype(str))
     locked = log[log["game_id"].isin(today_ids) & ~log["game_id"].isin(graded["game_id"])]
@@ -688,6 +716,7 @@ before the game starts.</p>{tiles}</section>
 {_headlines(locked, at_pick, why)}
 <section class="section">{_head(f"Today, {now:%A %B %-d}", "matchup.html", "Try any matchup")}
 {_tonight(locked, waiting, finals, tipoffs, at_pick, market_spreads, why, scores)}</section>
+{_absences(matchup, sorted(set(today_games["home"]) | set(today_games["away"])))}
 {last_night}
 <section class="section">{_head("The last seven days", "record.html", "Full record")}{_this_week(graded, market, now)}</section>
 {top}""",

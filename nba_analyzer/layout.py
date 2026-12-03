@@ -30,8 +30,9 @@ STYLE = """
   --series-1: #257de0; --series-3: #00b894; --track: #cce3fd; --accent-soft: #e8f1fc;
   --good: #006c10; --bad: #dc3c3d;
 }
+/* Dark: the system setting, unless the visitor chose light with the toggle; or the toggle's dark. */
 @media (prefers-color-scheme: dark) {
-  .viz-root {
+  :root:where(:not([data-theme="light"])) .viz-root {
     color-scheme: dark;
     --page: #0b0b0b; --surface-1: #161718; --surface-2: #1f2123; --text-primary: #efefef; --text-secondary: #9c9c9c;
     --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
@@ -39,6 +40,16 @@ STYLE = """
     --good: #53c556; --bad: #eb6263;
   }
 }
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface-1: #161718; --surface-2: #1f2123; --text-primary: #efefef; --text-secondary: #9c9c9c;
+  --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+  --series-1: #338ced; --series-3: #00a888; --track: #0f4a96; --accent-soft: #14253b;
+  --good: #53c556; --bad: #eb6263;
+}
+.theme-toggle { margin-left: auto; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-secondary);
+  border-radius: 8px; padding: 5px 9px; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
+.theme-toggle:hover { color: var(--text-primary); }
 * { box-sizing: border-box; }
 body { margin: 0; }
 .viz-root { background: var(--page); color: var(--text-primary); min-height: 100vh;
@@ -176,6 +187,23 @@ footer { border-top: 1px solid var(--border); margin-top: 48px; }
 """
 
 
+THEME_JS = """<script>
+(() => {
+  const button = document.getElementById("theme-toggle");
+  if (!button) return;
+  const root = document.documentElement;
+  const dark = () => root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  const label = () => { button.textContent = dark() ? "Light mode" : "Dark mode"; };
+  button.addEventListener("click", () => {
+    root.dataset.theme = dark() ? "light" : "dark";
+    try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+    label();
+  });
+  label();
+})();
+</script>"""
+
+
 def page(
     title: str,
     body: str,
@@ -212,6 +240,8 @@ def page(
 <meta property="og:url" content="{SITE}">
 <meta property="og:image" content="{SITE}figures/preview.png">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="application/rss+xml" title="NBA win probabilities: new picks" href="{SITE}feed.xml">
+<script>try {{ const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; }} catch (e) {{}}</script>
 <style>{STYLE}{extra_style}</style>
 </head>
 <body>
@@ -219,6 +249,7 @@ def page(
 <header class="topbar"><div class="topbar-inner">
 <a class="brand" href="{root}index.html"><span class="brand-dot"></span><span class="brand-text">NBA win probabilities</span></a>
 <nav class="nav" aria-label="Site">{links}</nav>
+<button class="theme-toggle" type="button" id="theme-toggle" aria-label="Switch between light and dark">Theme</button>
 </div></header>
 <main>
 {body}
@@ -226,10 +257,11 @@ def page(
 <footer><div class="footer-inner">
 {updated}Paper trading only, not betting advice. Every prediction is committed to
 <a href="{REPO}">the repository</a> before its game. Data: sportsdataverse (CC BY 4.0); injury reports
-from the NBA; odds from DraftKings via ESPN. JSON feed: <a href="{root}api/today.json">today</a>,
+from the NBA; odds from DraftKings via ESPN. <a href="{root}feed.xml">RSS feed of picks</a>. JSON feed: <a href="{root}api/today.json">today</a>,
 <a href="{root}api/teams.json">teams</a>.
 </div></footer>
 </div>
+{THEME_JS}
 {scripts}
 </body>
 </html>

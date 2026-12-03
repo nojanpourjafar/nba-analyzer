@@ -52,17 +52,18 @@ An hourly [GitHub Actions job](.github/workflows/paper_trade.yml) predicts each 
 hours before tip-off with exactly the evaluated model and the NBA's latest injury report, then
 rebuilds **[the site](https://nojanpourjafar.github.io/nba-analyzer/)**:
 
-- **Tonight's picks, explained**: the model's chance and spread, Elo's and the market's, and why
+- **Tonight's picks, explained**, with tonight's most costly absences: the model's chance and spread, Elo's and the market's, and why
   (*"results and home court 64% &rarr; full rosters 85% &rarr; tonight's injury report 85%"*,
   with who is out and what each absence costs).
 - **The record against Elo and the market**, graded the same night, with a paper-betting record
   under a rule fixed in advance and a calibration check.
 - **Power rankings**, **season projections** (the playoffs and title simulated 10,000 times;
   from December 1 they missed final win totals by 5.5 wins on average, against 6.4 for each
-  team's pace) and **a page per team** with its Elo through the season.
+  team's pace) and **a page per team** with its Elo through the season and its next games.
 - **Try a matchup**: pick two teams, tick who plays, and the model updates in the browser.
 - **[Player ratings](https://nojanpourjafar.github.io/nba-analyzer/players.html)**, a **[JSON feed](https://nojanpourjafar.github.io/nba-analyzer/api/today.json)** for bots and
-  spreadsheets, and optional Discord posts of each batch of picks.
+  spreadsheets, an [RSS feed](https://nojanpourjafar.github.io/nba-analyzer/feed.xml) of new picks,
+  and optional Discord posts of each batch.
 - **[A case study](https://nojanpourjafar.github.io/nba-analyzer/about.html)**: what worked, what
   didn't, and where the market still wins, in one page.
 
@@ -97,7 +98,7 @@ Each pick, its explanation and the market's price at that moment are append-only
   ideas that looked good were dropped when the holdout disagreed.
 - **Live = backtest.** Live predictions reproduce the evaluated model exactly, with the same
   injury-report rule, and are locked before tip-off.
-- **147 offline tests** in CI, including a run of the whole hourly job on made-up data and checks
+- **149 offline tests** in CI, including a run of the whole hourly job on made-up data and checks
   that later results can never change an earlier prediction.
 
 ## Quick start
@@ -145,7 +146,7 @@ run on simulated seasons.
 | `nba_analyzer/tune.py` | Grid search and walk-forward tuning of Elo settings |
 | `nba_analyzer/teams.py`, `simulate.py` | Team-name aliases and arena locations; simulated seasons for tests and demos |
 | `scripts/` | Command-line entry points |
-| `tests/` | 147 offline tests |
+| `tests/` | 149 offline tests |
 | `predictions/` | Live paper-trading log and record (written by the hourly job) |
 | `docs/figures/` | Charts and the GIF (`scripts/make_figures.py`) |
 

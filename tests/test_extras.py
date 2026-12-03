@@ -96,3 +96,77 @@ def test_discord_message_and_post(monkeypatch):
     monkeypatch.setattr(notify.urllib.request, "urlopen", fake_urlopen)
     assert notify.post_to_discord(text, url="https://discord.com/api/webhooks/x/y")
     assert sent["url"].endswith("/x/y") and b'"parse": []' in sent["body"]  # never pings anyone
+
+
+def test_rss_feed_lists_picks_with_reasons():
+    import xml.etree.ElementTree as ET
+
+    from nba_analyzer.feed import rss
+
+    log = pd.DataFrame(
+        {
+            "game_id": ["1", "2"],
+            "date": ["2026-12-02", "2026-12-03"],
+            "home": ["SAC", "<B>"],
+            "away": ["DAL", "X"],
+            "p_home": [0.69, 0.4],
+            "p_elo": [0.41, 0.5],
+            "predicted_at": ["2026-12-02T22:44:00Z", "2026-12-03T21:00:00Z"],
+        }
+    )
+    reasons = pd.DataFrame(
+        {
+            "game_id": ["1"],
+            "p_results": [0.44],
+            "p_rosters": [0.40],
+            "p_home": [0.69],
+            "home_out": [None],
+            "away_out": ["Kyrie Irving -2.9"],
+        }
+    )
+    xml = rss(log, reasons, datetime(2026, 12, 3, 22))
+    items = ET.fromstring(xml).find("channel").findall("item")  # well-formed, names escaped
+    assert [i.find("title").text for i in items] == [
+        f"X at <B>: X 60% (X {MINUS}3)",
+        f"DAL at SAC: SAC 69% (SAC {MINUS}5.5)",
+    ]
+    assert "Out: Kyrie Irving -2.9" in items[1].find("description").text
+
+
+def test_team_pages_list_next_games_and_tonight_lists_absences():
+    from test_live import _live_model
+
+    from nba_analyzer.site import upcoming_chances
+
+    model = _live_model()
+    schedule = pd.DataFrame(
+        {
+            "date": pd.to_datetime(["2024-01-20", "2024-01-22", "2024-01-25"]),
+            "home": ["BOS", "NYK", None],
+            "away": ["NYK", "BOS", None],
+        }
+    )
+    nxt = upcoming_chances(model, schedule, "BOS", pd.Timestamp("2024-01-19").date())
+    assert nxt["opponent"].tolist() == ["NYK", "NYK"]  # the undecided game is skipped
+    assert nxt.iloc[0]["chance"] > 0.5 and bool(nxt.iloc[0]["home"]) and not bool(nxt.iloc[1]["home"])
+
+    matchup = {
+        "teams": {
+            "PHI": {
+                "elo": 1500.0,
+                "players": [
+                    {"name": "Joel Embiid", "value": 1.6, "sit": 1.0},
+                    {"name": "Bench", "value": 0.2, "sit": 1.0},
+                ],
+            }
+        },
+        "weights": {"const": 0.1, "elo": 0.6, "lineup": 0.17},
+        "home_adv": 40.0,
+        "elo_per_point": 28.0,
+    }
+    empty = pd.DataFrame(columns=["game_id", "date", "home", "away", "p_home", "p_elo"])
+    today = pd.DataFrame({"game_id": ["9", "10"], "home": ["PHI", None], "away": ["DEN", None]})
+    games = pd.DataFrame(columns=["game_id", "home_pts", "away_pts"])
+    page = render(empty, games, today, {}, datetime(2026, 12, 2, 18), matchup=matchup)
+    assert "Biggest absences tonight" in page and "Joel Embiid" in page and "Bench" not in page
+    assert 'id="theme-toggle"' in page and "feed.xml" in page
