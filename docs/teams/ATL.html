@@ -4,110 +4,193 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ATL: NBA win probabilities</title>
+<meta name="description" content="Every NBA game predicted before tip-off from team results, play-by-play player ratings and the official injury report, with the reasoning, the betting market&#x27;s price and a public record.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ATL: NBA win probabilities">
+<meta property="og:description" content="Every NBA game predicted before tip-off from team results, play-by-play player ratings and the official injury report, with the reasoning, the betting market&#x27;s price and a public record.">
+<meta property="og:url" content="https://nojanpourjafar.github.io/nba-analyzer/">
+<meta property="og:image" content="https://nojanpourjafar.github.io/nba-analyzer/figures/preview.png">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 .viz-root {
   color-scheme: light;
-  --page: #f9f9f9; --surface-1: #ffffff; --text-primary: #191919; --text-secondary: #666666;
+  --page: #f6f7f9; --surface-1: #ffffff; --surface-2: #f2f4f7; --text-primary: #191919; --text-secondary: #666666;
   --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
-  --series-1: #257de0; --series-3: #00b894; --track: #cce3fd;
+  --series-1: #257de0; --series-3: #00b894; --track: #cce3fd; --accent-soft: #e8f1fc;
   --good: #006c10; --bad: #dc3c3d;
 }
 @media (prefers-color-scheme: dark) {
   .viz-root {
     color-scheme: dark;
-    --page: #0b0b0b; --surface-1: #191919; --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --page: #0b0b0b; --surface-1: #161718; --surface-2: #1f2123; --text-primary: #efefef; --text-secondary: #9c9c9c;
     --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
-    --series-1: #338ced; --series-3: #00a888; --track: #0f4a96;
+    --series-1: #338ced; --series-3: #00a888; --track: #0f4a96; --accent-soft: #14253b;
     --good: #53c556; --bad: #eb6263;
   }
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
-.viz-root {
-  background: var(--page); color: var(--text-primary); min-height: 100vh;
-  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 32px 16px 48px;
-}
-main { max-width: 880px; margin: 0 auto; }
-h1 { font-size: 26px; margin: 0 0 4px; font-weight: 650; }
-h2 { font-size: 17px; margin: 0 0 12px; font-weight: 600; }
-p { margin: 0 0 8px; }
+.viz-root { background: var(--page); color: var(--text-primary); min-height: 100vh;
+  font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 28px 20px 48px; }
 a { color: var(--series-1); }
+p { margin: 0 0 8px; }
+h1 { font-size: 34px; line-height: 1.15; margin: 0 0 10px; font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; font-weight: 650; }
+h3.sub-h { font-size: 15px; font-weight: 600; margin: 20px 0 8px; }
 .sub, .note, th { color: var(--text-secondary); }
+.sub { font-size: 16px; max-width: 760px; }
 .note { font-size: 13px; }
-.card {
-  background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px;
-  padding: 20px; margin-top: 20px;
-}
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
-.tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+
+/* navigation */
+.topbar { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--surface-1) 88%, transparent);
+  backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+.topbar-inner { max-width: 1040px; margin: 0 auto; padding: 0 20px; display: flex; align-items: center; gap: 20px; height: 54px; }
+.brand { font-weight: 700; color: var(--text-primary); text-decoration: none; white-space: nowrap; display: flex; gap: 8px; align-items: center; }
+.brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--series-1); box-shadow: 0 0 0 3px var(--accent-soft); }
+.nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.nav::-webkit-scrollbar { display: none; }
+.nav a { color: var(--text-secondary); text-decoration: none; font-size: 14px; padding: 6px 10px; border-radius: 8px; white-space: nowrap; }
+.nav a:hover { background: var(--surface-2); color: var(--text-primary); }
+.nav a.active { color: var(--text-primary); background: var(--accent-soft); font-weight: 600; }
+
+/* sections and cards */
+.hero { padding: 18px 0 8px; }
+.kicker { text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px; font-weight: 650; color: var(--series-1); margin-bottom: 8px; }
+.section { margin-top: 34px; }
+.section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.section-head a { font-size: 14px; text-decoration: none; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-top: 16px; }
+.card > h2 { margin-bottom: 10px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 18px; }
+.tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
 .tile .label { color: var(--text-secondary); font-size: 13px; }
-.tile .value { font-size: 28px; font-weight: 600; }
+.tile .value { font-size: 28px; font-weight: 650; margin: 2px 0; }
 .tile .delta { font-size: 13px; color: var(--text-secondary); }
+.tile .headline { font-size: 18px; font-weight: 650; margin: 2px 0; }
+
+/* tonight's game cards */
+.games { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 12px; }
+.game { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px;
+  display: flex; flex-direction: column; gap: 8px; }
+.game-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--text-secondary); }
+.matchup { font-size: 17px; font-weight: 650; }
+.matchup .at { color: var(--text-secondary); font-weight: 400; margin: 0 4px; }
+.pick { display: flex; align-items: baseline; gap: 8px; }
+.pick .team-name { font-size: 15px; font-weight: 600; }
+.pick .big { font-size: 26px; font-weight: 700; }
+.pick .label { font-size: 13px; color: var(--text-secondary); }
+.odds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 2px 0 0; padding: 0; }
+.odds div { background: var(--surface-2); border-radius: 8px; padding: 6px 8px; }
+.odds dt { font-size: 11px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.04em; }
+.odds dd { margin: 0; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.why-text { font-size: 13px; color: var(--text-secondary); margin: 0; }
+.game .track { flex: none; height: 8px; }
+.result { font-size: 14px; font-weight: 600; }
+
+/* tables */
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--grid); font-size: 14px; }
 th { font-weight: 500; font-size: 13px; }
 td.num, th.num { text-align: right; }
+.scroll { overflow-x: auto; }
+a.team { color: inherit; text-decoration: none; border-bottom: 1px dotted var(--axis); }
 .meter { display: flex; align-items: center; gap: 8px; min-width: 150px; }
 .track { flex: 1; height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
 .fill { height: 100%; border-radius: 4px; background: var(--series-1); }
 .ok { color: var(--good); font-weight: 600; }
-tr.why td { font-size: 12.5px; color: var(--text-secondary); padding-top: 0; border-bottom: 1px solid var(--grid); }
-tr:has(+ tr.why) td { border-bottom: none; }
-.pill { font-size: 11px; border: 1px solid var(--border); border-radius: 999px; padding: 1px 6px; color: var(--text-secondary); white-space: nowrap; }
 .miss { color: var(--bad); font-weight: 600; }
+.pill { font-size: 11px; border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px; color: var(--text-secondary); white-space: nowrap; background: var(--surface-1); }
+.pill.accent { border-color: transparent; background: var(--accent-soft); color: var(--series-1); font-weight: 600; }
+
+/* charts */
 .legend { display: flex; gap: 16px; font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; }
 .key { display: inline-block; width: 16px; height: 2px; vertical-align: middle; margin-right: 6px; }
 .chart { position: relative; }
 .chart svg { width: 100%; height: auto; display: block; overflow: visible; }
 .chart text { fill: var(--text-secondary); font-size: 12px; }
-.tip {
-  position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border);
-  border-radius: 8px; padding: 6px 10px; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,0.12);
-  white-space: nowrap; display: none;
-}
+.tip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 10px; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,0.12); white-space: nowrap; display: none; }
 .tip b { font-weight: 600; }
 details { margin-top: 12px; }
 summary { cursor: pointer; color: var(--text-secondary); font-size: 13px; }
-.scroll { overflow-x: auto; }
-h3.sub-h { font-size: 15px; font-weight: 600; margin: 18px 0 8px; }
-a.team { color: inherit; text-decoration: none; border-bottom: 1px dotted var(--axis); }
-.tile .headline { font-size: 18px; font-weight: 600; margin: 2px 0; }
+
+/* teams grid */
+.team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.team-card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px;
+  text-decoration: none; color: inherit; display: block; }
+.team-card:hover { border-color: var(--series-1); }
+.team-card .abbr { font-size: 20px; font-weight: 700; }
+.team-card .rank { float: right; font-size: 13px; color: var(--text-secondary); }
+.team-card .line { font-size: 13px; color: var(--text-secondary); }
+
+/* matchup tool */
 .mu-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 8px 0 12px; }
-.mu-controls select { font: inherit; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--border);
+.mu-controls select { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border);
   background: var(--surface-1); color: var(--text-primary); }
 .mu-track { height: 12px; border-radius: 6px; }
-.mu-headline { font-size: 20px; font-weight: 600; margin: 8px 0 2px; }
-.mu-rosters { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 12px; }
+.mu-headline { font-size: 24px; font-weight: 700; margin: 10px 0 2px; }
+.mu-rosters { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 14px; }
 .mu-head { font-weight: 600; margin-bottom: 4px; }
 .mu-player { display: flex; gap: 8px; align-items: baseline; font-size: 14px; padding: 2px 0; cursor: pointer; }
-@media (max-width: 600px) {
-  .viz-root { padding: 20px 10px 40px; }
+
+/* case study */
+.prose { max-width: 720px; font-size: 16px; line-height: 1.7; }
+.prose h2 { font-size: 22px; margin: 32px 0 10px; }
+.prose p { margin: 0 0 14px; }
+.prose ul { padding-left: 20px; }
+.prose li { margin-bottom: 6px; }
+.prose .callout { background: var(--accent-soft); border-radius: 12px; padding: 14px 18px; margin: 18px 0; }
+
+footer { border-top: 1px solid var(--border); margin-top: 48px; }
+.footer-inner { max-width: 1040px; margin: 0 auto; padding: 20px; font-size: 13px; color: var(--text-secondary); }
+.footer-inner a { color: var(--text-secondary); }
+
+@media (max-width: 640px) {
+  main { padding: 18px 14px 40px; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .tile { padding: 12px 14px; }
+  .tile .value { font-size: 22px; }
+  .tile .headline { font-size: 16px; }
+  h1 { font-size: 27px; }
+  .topbar-inner { gap: 10px; padding: 0 12px; }
+  .brand-text { display: none; }
   .card { padding: 14px; }
   th, td { padding: 8px 4px; font-size: 13px; }
   .meter { min-width: 0; }
-  .track { display: none; }
+  .meter .track { display: none; }
   .chart { overflow-x: auto; }
   .chart svg { min-width: 560px; }
 }
 </style>
 </head>
 <body>
-<div class="viz-root"><main>
-<p class="note"><a href="../index.html">&larr; All games and teams</a></p>
+<div class="viz-root">
+<header class="topbar"><div class="topbar-inner">
+<a class="brand" href="../index.html"><span class="brand-dot"></span><span class="brand-text">NBA win probabilities</span></a>
+<nav class="nav" aria-label="Site"><a href="../index.html">Tonight</a><a href="../rankings.html">Rankings</a><a href="../record.html">Record</a><a href="../matchup.html">Matchup</a><a href="../teams.html" class="active" aria-current="page">Teams</a><a href="../players.html">Players</a><a href="../about.html">Case study</a></nav>
+</div></header>
+<main>
+<section class="hero"><div class="kicker"><a href="../teams.html">All teams</a></div>
 <h1>ATL</h1>
-<p class="note">Updated 2026-12-02 20:16 ET</p>
-<div class="tiles" style="margin-top:16px"><div class='tile'><div class='label'>Record</div><div class='value'>13-6</div><div class='delta'></div></div><div class='tile'><div class='label'>Elo now</div><div class='value'>1585</div><div class='delta'>1500 is league average</div></div><div class='tile'><div class='label'>Power ranking</div><div class='value'>#12</div><div class='delta'>59% vs an average team</div></div><div class='tile'><div class='label'>Projected record</div><div class='value'>48-33</div><div class='delta'>playoffs 91% &middot; title 1%</div></div></div>
+<div class="tiles"><div class='tile'><div class='label'>Record</div><div class='value'>13-6</div><div class='delta'></div></div><div class='tile'><div class='label'>Elo now</div><div class='value'>1585</div><div class='delta'>1500 is league average</div></div><div class='tile'><div class='label'>Power ranking</div><div class='value'>#10</div><div class='delta'>60% vs an average team</div></div><div class='tile'><div class='label'>Projected record</div><div class='value'>47-33</div><div class='delta'>playoffs 90% &middot; title 1%</div></div></div></section>
 <section class="card"><h2>Elo rating this season</h2>
-<div class="chart" data-chart><svg viewBox="0 0 760 240" role="img" aria-label="Elo rating through the season, from 1549 to 1585"><line x1="48" x2="740" y1="212.0" y2="212.0" stroke="var(--grid)"/><text x="40" y="216.0" text-anchor="end">1480</text><line x1="48" x2="740" y1="153.2" y2="153.2" stroke="var(--grid)"/><text x="40" y="157.2" text-anchor="end">1530</text><line x1="48" x2="740" y1="94.4" y2="94.4" stroke="var(--grid)"/><text x="40" y="98.4" text-anchor="end">1580</text><line x1="48" x2="740" y1="35.5" y2="35.5" stroke="var(--grid)"/><text x="40" y="39.5" text-anchor="end">1630</text><line x1="48" x2="740" y1="188.5" y2="188.5" stroke="var(--axis)"/><text x="54" y="182.5">league average 1500</text><polyline points="48.0,130.3 84.4,122.7 120.8,88.5 157.3,97.0 193.7,104.6 230.1,119.9 266.5,115.3 302.9,136.4 339.4,133.8 375.8,127.2 412.2,124.4 448.6,122.1 485.1,132.6 521.5,145.0 557.9,141.0 594.3,132.1 630.7,124.2 667.2,113.8 703.6,108.8 740.0,88.0" fill="none" stroke="var(--series-1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="740.0" cy="88.0" r="4" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"/><text x="48" y="234">Oct 21</text><text x="740" y="234" text-anchor="end">Now</text><line class="cross" x1="0" x2="0" y1="12" y2="212" stroke="var(--axis)" style="display:none"/></svg><div class="tip"></div><script type="application/json">{"width": 760, "x": [48.0, 84.4, 120.8, 157.3, 193.7, 230.1, 266.5, 302.9, 339.4, 375.8, 412.2, 448.6, 485.1, 521.5, 557.9, 594.3, 630.7, 667.2, 703.6, 740.0], "label": ["Oct 21: @ ORL, won", "Oct 23: @ CHA, won", "Oct 24: vs HOU, lost", "Oct 26: @ HOU, lost", "Oct 28: vs MIA, lost", "Oct 29: vs CLE, won", "Oct 31: @ NOP, lost", "Nov 2: @ IND, won", "Nov 4: @ WAS, won", "Nov 6: vs WAS, won", "Nov 7: vs BKN, won", "Nov 9: vs LAL, lost", "Nov 13: @ CHI, lost", "Nov 15: @ MIL, won", "Nov 18: @ OKC, won", "Nov 20: vs CHA, won", "Nov 22: vs DET, won", "Nov 27: @ BOS, won", "Nov 29: @ NYK, won", "Now: after 13-6"], "series": [{"name": "Elo", "color": "var(--series-1)", "text": ["1549", "1556", "1585", "1578", "1571", "1558", "1562", "1544", "1546", "1552", "1554", "1556", "1547", "1537", "1540", "1548", "1555", "1563", "1568", "1585"]}]}</script></div>
+<div class="chart" data-chart><svg viewBox="0 0 760 240" role="img" aria-label="Elo rating through the season, from 1549 to 1585"><line x1="48" x2="740" y1="212.0" y2="212.0" stroke="var(--grid)"/><text x="40" y="216.0" text-anchor="end">1480</text><line x1="48" x2="740" y1="153.2" y2="153.2" stroke="var(--grid)"/><text x="40" y="157.2" text-anchor="end">1530</text><line x1="48" x2="740" y1="94.4" y2="94.4" stroke="var(--grid)"/><text x="40" y="98.4" text-anchor="end">1580</text><line x1="48" x2="740" y1="35.5" y2="35.5" stroke="var(--grid)"/><text x="40" y="39.5" text-anchor="end">1630</text><line x1="48" x2="740" y1="188.5" y2="188.5" stroke="var(--axis)"/><text x="54" y="182.5">league average 1500</text><polyline points="48.0,130.3 84.4,122.7 120.8,88.5 157.3,97.0 193.7,104.6 230.1,119.9 266.5,115.3 302.9,136.4 339.4,133.8 375.8,127.2 412.2,124.4 448.6,122.1 485.1,132.6 521.5,145.0 557.9,141.0 594.3,132.1 630.7,124.2 667.2,113.8 703.6,108.8 740.0,88.0" fill="none" stroke="var(--series-1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="740.0" cy="88.0" r="4" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"/><text x="48" y="234">Oct 21</text><text x="740" y="234" text-anchor="end">Now</text><line class="cross" x1="0" x2="0" y1="12" y2="212" stroke="var(--axis)" style="display:none"/></svg><div class="tip"></div><script type="application/json">{"width": 760, "x": [48.0, 84.4, 120.8, 157.3, 193.7, 230.1, 266.5, 302.9, 339.4, 375.8, 412.2, 448.6, 485.1, 521.5, 557.9, 594.3, 630.7, 667.2, 703.6, 740.0], "label": ["Oct 21: @ ORL, won", "Oct 23: @ CHA, won", "Oct 24: vs HOU, lost", "Oct 26: @ HOU, lost", "Oct 28: vs MIA, lost", "Oct 29: vs CLE, won", "Oct 31: @ NOP, lost", "Nov 2: @ IND, won", "Nov 4: @ WAS, won", "Nov 6: vs WAS, won", "Nov 7: vs BKN, won", "Nov 9: vs LAL, lost", "Nov 13: @ CHI, lost", "Nov 15: @ MIL, won", "Nov 18: @ OKC, won", "Nov 20: vs CHA, won", "Nov 22: vs DET, won", "Nov 27: @ BOS, won", "Nov 29: @ NYK, won", "Now: after 13-6"], "series": [{"name": "Elo", "color": "var(--series-1)", "text": ["1549", "1556", "1585", "1578", "1571", "1558", "1562", "1544", "1546", "1552", "1554", "1556", "1547", "1537", "1540", "1548", "1555", "1563", "1568", "1585"]}]}</script></div><details><summary>Show the chart as a table</summary><div class='scroll'><table><tr><th></th><th class='num'>Elo</th></tr><tr><td>Oct 21: @ ORL, won</td><td class='num'>1549</td></tr><tr><td>Oct 23: @ CHA, won</td><td class='num'>1556</td></tr><tr><td>Oct 24: vs HOU, lost</td><td class='num'>1585</td></tr><tr><td>Oct 26: @ HOU, lost</td><td class='num'>1578</td></tr><tr><td>Oct 28: vs MIA, lost</td><td class='num'>1571</td></tr><tr><td>Oct 29: vs CLE, won</td><td class='num'>1558</td></tr><tr><td>Oct 31: @ NOP, lost</td><td class='num'>1562</td></tr><tr><td>Nov 2: @ IND, won</td><td class='num'>1544</td></tr><tr><td>Nov 4: @ WAS, won</td><td class='num'>1546</td></tr><tr><td>Nov 6: vs WAS, won</td><td class='num'>1552</td></tr><tr><td>Nov 7: vs BKN, won</td><td class='num'>1554</td></tr><tr><td>Nov 9: vs LAL, lost</td><td class='num'>1556</td></tr><tr><td>Nov 13: @ CHI, lost</td><td class='num'>1547</td></tr><tr><td>Nov 15: @ MIL, won</td><td class='num'>1537</td></tr><tr><td>Nov 18: @ OKC, won</td><td class='num'>1540</td></tr><tr><td>Nov 20: vs CHA, won</td><td class='num'>1548</td></tr><tr><td>Nov 22: vs DET, won</td><td class='num'>1555</td></tr><tr><td>Nov 27: @ BOS, won</td><td class='num'>1563</td></tr><tr><td>Nov 29: @ NYK, won</td><td class='num'>1568</td></tr><tr><td>Now: after 13-6</td><td class='num'>1585</td></tr></table></div></details>
 <p class="note">Elo rises with wins and falls with losses, more for bigger margins and surprises. Hover for each game.</p>
 </section>
-<section class="card"><h2>Playoff and title chances over time</h2><p class='note'>Tracked daily from December 2, 2026; the chart appears after the second day.</p></section>
+<section class="card"><h2>Playoff and title chances over time</h2><div class='legend'><span><span class='key' style='background:var(--series-1)'></span>Playoffs</span><span><span class='key' style='background:var(--series-3)'></span>Title</span></div><div class="chart" data-chart><svg viewBox="0 0 760 240" role="img" aria-label="Chances of making the playoffs and of winning the title, by day"><line x1="48" x2="740" y1="212.0" y2="212.0" stroke="var(--grid)"/><text x="40" y="216.0" text-anchor="end">0%</text><line x1="48" x2="740" y1="162.0" y2="162.0" stroke="var(--grid)"/><text x="40" y="166.0" text-anchor="end">25%</text><line x1="48" x2="740" y1="112.0" y2="112.0" stroke="var(--grid)"/><text x="40" y="116.0" text-anchor="end">50%</text><line x1="48" x2="740" y1="62.0" y2="62.0" stroke="var(--grid)"/><text x="40" y="66.0" text-anchor="end">75%</text><line x1="48" x2="740" y1="12.0" y2="12.0" stroke="var(--grid)"/><text x="40" y="16.0" text-anchor="end">100%</text><polyline points="48.0,29.5 740.0,31.4" fill="none" stroke="var(--series-1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="740.0" cy="31.4" r="4" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"/><polyline points="48.0,209.6 740.0,210.2" fill="none" stroke="var(--series-3)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="740.0" cy="210.2" r="4" fill="var(--series-3)" stroke="var(--surface-1)" stroke-width="2"/><text x="48" y="234">Dec 2</text><text x="740" y="234" text-anchor="end">Dec 3</text><line class="cross" x1="0" x2="0" y1="12" y2="212" stroke="var(--axis)" style="display:none"/></svg><div class="tip"></div><script type="application/json">{"width": 760, "x": [48.0, 740.0], "label": ["Dec 2: projected 48 wins", "Dec 3: projected 47 wins"], "series": [{"name": "playoffs", "color": "var(--series-1)", "text": ["91%", "90%"]}, {"name": "title", "color": "var(--series-3)", "text": ["1%", "1%"]}]}</script></div><details><summary>Show the chart as a table</summary><div class='scroll'><table><tr><th></th><th class='num'>playoffs</th><th class='num'>title</th></tr><tr><td>Dec 2: projected 48 wins</td><td class='num'>91%</td><td class='num'>1%</td></tr><tr><td>Dec 3: projected 47 wins</td><td class='num'>90%</td><td class='num'>1%</td></tr></table></div></details></section>
 <section class="card"><h2>Rotation</h2>
 <p class="note">Each player's expected contribution to the next game, in points of lineup value: recent minutes times his
-play-by-play rating above a replacement player.</p><div class='scroll'><table><tr><th>Player</th><th class='num'>Lineup value</th><th>Injury report</th></tr><tr><td>Dyson Daniels</td><td class='num'>2.9</td><td class='note'></td></tr><tr><td>Nickeil Alexander-Walker</td><td class='num'>1.8</td><td class='note'></td></tr><tr><td>Onyeka Okongwu</td><td class='num'>1.5</td><td class='note'></td></tr><tr><td>Jalen Johnson</td><td class='num'>1.4</td><td class='note'></td></tr><tr><td>Aaron Wiggins</td><td class='num'>0.9</td><td class='note'></td></tr><tr><td>CJ McCollum</td><td class='num'>0.4</td><td class='note'>out on the report</td></tr><tr><td>Zuby Ejiofor</td><td class='num'>0.2</td><td class='note'></td></tr><tr><td>Jock Landale</td><td class='num'>0.1</td><td class='note'></td></tr><tr><td>Corey Kispert</td><td class='num'>0.1</td><td class='note'></td></tr><tr><td>Luguentz Dort</td><td class='num'>0.1</td><td class='note'></td></tr><tr><td>Dorian Finney-Smith</td><td class='num'>0.1</td><td class='note'></td></tr></table></div></section>
-<section class="card"><h2>The model's picks for ATL</h2><div class='scroll'><table><tr><th>Date</th><th>Game</th><th class='num'>Model's chance</th><th>Result</th></tr><tr><td>2026-12-02</td><td>vs IND</td><td class='num'>71%</td><td class='note'>to play</td></tr><tr><td>2026-12-01</td><td>@ MIA</td><td class='num'>39%</td><td>L 100-105 &middot; <span class='ok'>&#10003; right</span></td></tr><tr><td>2026-11-29</td><td>@ NYK</td><td class='num'>44%</td><td>W 132-108 &middot; <span class='miss'>&#10007; wrong</span></td></tr></table></div></section>
-<p class="note" style="margin-top:20px">How the model works: <a href="https://github.com/nojanpourjafar/nba-analyzer#readme">README</a>.</p>
-</main></div>
+play-by-play rating above a replacement player.</p><div class='scroll'><table><tr><th>Player</th><th class='num'>Lineup value</th><th>Injury report</th></tr><tr><td>Dyson Daniels</td><td class='num'>2.9</td><td class='note'></td></tr><tr><td>Nickeil Alexander-Walker</td><td class='num'>1.8</td><td class='note'></td></tr><tr><td>Onyeka Okongwu</td><td class='num'>1.5</td><td class='note'></td></tr><tr><td>Jalen Johnson</td><td class='num'>1.4</td><td class='note'></td></tr><tr><td>Aaron Wiggins</td><td class='num'>0.9</td><td class='note'></td></tr><tr><td>CJ McCollum</td><td class='num'>0.4</td><td class='note'>out on the report</td></tr><tr><td>Zuby Ejiofor</td><td class='num'>0.2</td><td class='note'></td></tr><tr><td>Jock Landale</td><td class='num'>0.1</td><td class='note'>out on the report</td></tr><tr><td>Corey Kispert</td><td class='num'>0.1</td><td class='note'></td></tr><tr><td>Luguentz Dort</td><td class='num'>0.1</td><td class='note'></td></tr><tr><td>Dorian Finney-Smith</td><td class='num'>0.1</td><td class='note'></td></tr></table></div></section>
+<section class="card"><h2>The model's picks for ATL</h2><div class='scroll'><table><tr><th>Date</th><th>Game</th><th class='num'>Model's chance</th><th>Result</th></tr><tr><td>2026-12-01</td><td>@ MIA</td><td class='num'>39%</td><td class='note'>to play</td></tr><tr><td>2026-12-02</td><td>vs IND</td><td class='num'>71%</td><td>L 119-127 &middot; <span class='miss'>&#10007; wrong</span></td></tr><tr><td>2026-11-29</td><td>@ NYK</td><td class='num'>44%</td><td>W 132-108 &middot; <span class='miss'>&#10007; wrong</span></td></tr></table></div></section>
+</main>
+<footer><div class="footer-inner">
+Updated 2026-12-03 01:01 ET &middot; Paper trading only, not betting advice. Every prediction is committed to
+<a href="https://github.com/nojanpourjafar/nba-analyzer">the repository</a> before its game. Data: sportsdataverse (CC BY 4.0); injury reports
+from the NBA; odds from DraftKings via ESPN. JSON feed: <a href="../api/today.json">today</a>,
+<a href="../api/teams.json">teams</a>.
+</div></footer>
+</div>
 <script>
 document.querySelectorAll("[data-chart]").forEach((wrap) => {
   const data = JSON.parse(wrap.querySelector("script").textContent);

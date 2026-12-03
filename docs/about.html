@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case study: can public data beat the betting market?</title>
+<meta name="description" content="Every NBA game predicted before tip-off from team results, play-by-play player ratings and the official injury report, with the reasoning, the betting market&#x27;s price and a public record.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Case study: can public data beat the betting market?">
+<meta property="og:description" content="Every NBA game predicted before tip-off from team results, play-by-play player ratings and the official injury report, with the reasoning, the betting market&#x27;s price and a public record.">
+<meta property="og:url" content="https://nojanpourjafar.github.io/nba-analyzer/">
+<meta property="og:image" content="https://nojanpourjafar.github.io/nba-analyzer/figures/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+.viz-root {
+  color-scheme: light;
+  --page: #f6f7f9; --surface-1: #ffffff; --surface-2: #f2f4f7; --text-primary: #191919; --text-secondary: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+  --series-1: #257de0; --series-3: #00b894; --track: #cce3fd; --accent-soft: #e8f1fc;
+  --good: #006c10; --bad: #dc3c3d;
+}
+@media (prefers-color-scheme: dark) {
+  .viz-root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface-1: #161718; --surface-2: #1f2123; --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+    --series-1: #338ced; --series-3: #00a888; --track: #0f4a96; --accent-soft: #14253b;
+    --good: #53c556; --bad: #eb6263;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.viz-root { background: var(--page); color: var(--text-primary); min-height: 100vh;
+  font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 28px 20px 48px; }
+a { color: var(--series-1); }
+p { margin: 0 0 8px; }
+h1 { font-size: 34px; line-height: 1.15; margin: 0 0 10px; font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; font-weight: 650; }
+h3.sub-h { font-size: 15px; font-weight: 600; margin: 20px 0 8px; }
+.sub, .note, th { color: var(--text-secondary); }
+.sub { font-size: 16px; max-width: 760px; }
+.note { font-size: 13px; }
+
+/* navigation */
+.topbar { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--surface-1) 88%, transparent);
+  backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+.topbar-inner { max-width: 1040px; margin: 0 auto; padding: 0 20px; display: flex; align-items: center; gap: 20px; height: 54px; }
+.brand { font-weight: 700; color: var(--text-primary); text-decoration: none; white-space: nowrap; display: flex; gap: 8px; align-items: center; }
+.brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--series-1); box-shadow: 0 0 0 3px var(--accent-soft); }
+.nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.nav::-webkit-scrollbar { display: none; }
+.nav a { color: var(--text-secondary); text-decoration: none; font-size: 14px; padding: 6px 10px; border-radius: 8px; white-space: nowrap; }
+.nav a:hover { background: var(--surface-2); color: var(--text-primary); }
+.nav a.active { color: var(--text-primary); background: var(--accent-soft); font-weight: 600; }
+
+/* sections and cards */
+.hero { padding: 18px 0 8px; }
+.kicker { text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px; font-weight: 650; color: var(--series-1); margin-bottom: 8px; }
+.section { margin-top: 34px; }
+.section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.section-head a { font-size: 14px; text-decoration: none; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-top: 16px; }
+.card > h2 { margin-bottom: 10px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 18px; }
+.tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+.tile .label { color: var(--text-secondary); font-size: 13px; }
+.tile .value { font-size: 28px; font-weight: 650; margin: 2px 0; }
+.tile .delta { font-size: 13px; color: var(--text-secondary); }
+.tile .headline { font-size: 18px; font-weight: 650; margin: 2px 0; }
+
+/* tonight's game cards */
+.games { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 12px; }
+.game { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px;
+  display: flex; flex-direction: column; gap: 8px; }
+.game-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--text-secondary); }
+.matchup { font-size: 17px; font-weight: 650; }
+.matchup .at { color: var(--text-secondary); font-weight: 400; margin: 0 4px; }
+.pick { display: flex; align-items: baseline; gap: 8px; }
+.pick .team-name { font-size: 15px; font-weight: 600; }
+.pick .big { font-size: 26px; font-weight: 700; }
+.pick .label { font-size: 13px; color: var(--text-secondary); }
+.odds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 2px 0 0; padding: 0; }
+.odds div { background: var(--surface-2); border-radius: 8px; padding: 6px 8px; }
+.odds dt { font-size: 11px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.04em; }
+.odds dd { margin: 0; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.why-text { font-size: 13px; color: var(--text-secondary); margin: 0; }
+.game .track { flex: none; height: 8px; }
+.result { font-size: 14px; font-weight: 600; }
+
+/* tables */
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--grid); font-size: 14px; }
+th { font-weight: 500; font-size: 13px; }
+td.num, th.num { text-align: right; }
+.scroll { overflow-x: auto; }
+a.team { color: inherit; text-decoration: none; border-bottom: 1px dotted var(--axis); }
+.meter { display: flex; align-items: center; gap: 8px; min-width: 150px; }
+.track { flex: 1; height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
+.fill { height: 100%; border-radius: 4px; background: var(--series-1); }
+.ok { color: var(--good); font-weight: 600; }
+.miss { color: var(--bad); font-weight: 600; }
+.pill { font-size: 11px; border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px; color: var(--text-secondary); white-space: nowrap; background: var(--surface-1); }
+.pill.accent { border-color: transparent; background: var(--accent-soft); color: var(--series-1); font-weight: 600; }
+
+/* charts */
+.legend { display: flex; gap: 16px; font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; }
+.key { display: inline-block; width: 16px; height: 2px; vertical-align: middle; margin-right: 6px; }
+.chart { position: relative; }
+.chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+.chart text { fill: var(--text-secondary); font-size: 12px; }
+.tip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 10px; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,0.12); white-space: nowrap; display: none; }
+.tip b { font-weight: 600; }
+details { margin-top: 12px; }
+summary { cursor: pointer; color: var(--text-secondary); font-size: 13px; }
+
+/* teams grid */
+.team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.team-card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px;
+  text-decoration: none; color: inherit; display: block; }
+.team-card:hover { border-color: var(--series-1); }
+.team-card .abbr { font-size: 20px; font-weight: 700; }
+.team-card .rank { float: right; font-size: 13px; color: var(--text-secondary); }
+.team-card .line { font-size: 13px; color: var(--text-secondary); }
+
+/* matchup tool */
+.mu-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 8px 0 12px; }
+.mu-controls select { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface-1); color: var(--text-primary); }
+.mu-track { height: 12px; border-radius: 6px; }
+.mu-headline { font-size: 24px; font-weight: 700; margin: 10px 0 2px; }
+.mu-rosters { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 14px; }
+.mu-head { font-weight: 600; margin-bottom: 4px; }
+.mu-player { display: flex; gap: 8px; align-items: baseline; font-size: 14px; padding: 2px 0; cursor: pointer; }
+
+/* case study */
+.prose { max-width: 720px; font-size: 16px; line-height: 1.7; }
+.prose h2 { font-size: 22px; margin: 32px 0 10px; }
+.prose p { margin: 0 0 14px; }
+.prose ul { padding-left: 20px; }
+.prose li { margin-bottom: 6px; }
+.prose .callout { background: var(--accent-soft); border-radius: 12px; padding: 14px 18px; margin: 18px 0; }
+
+footer { border-top: 1px solid var(--border); margin-top: 48px; }
+.footer-inner { max-width: 1040px; margin: 0 auto; padding: 20px; font-size: 13px; color: var(--text-secondary); }
+.footer-inner a { color: var(--text-secondary); }
+
+@media (max-width: 640px) {
+  main { padding: 18px 14px 40px; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .tile { padding: 12px 14px; }
+  .tile .value { font-size: 22px; }
+  .tile .headline { font-size: 16px; }
+  h1 { font-size: 27px; }
+  .topbar-inner { gap: 10px; padding: 0 12px; }
+  .brand-text { display: none; }
+  .card { padding: 14px; }
+  th, td { padding: 8px 4px; font-size: 13px; }
+  .meter { min-width: 0; }
+  .meter .track { display: none; }
+  .chart { overflow-x: auto; }
+  .chart svg { min-width: 560px; }
+}
+</style>
+</head>
+<body>
+<div class="viz-root">
+<header class="topbar"><div class="topbar-inner">
+<a class="brand" href="index.html"><span class="brand-dot"></span><span class="brand-text">NBA win probabilities</span></a>
+<nav class="nav" aria-label="Site"><a href="index.html">Tonight</a><a href="rankings.html">Rankings</a><a href="record.html">Record</a><a href="matchup.html">Matchup</a><a href="teams.html">Teams</a><a href="players.html">Players</a><a href="about.html" class="active" aria-current="page">Case study</a></nav>
+</div></header>
+<main>
+<section class="hero"><div class="kicker">Case study</div>
+<h1>Can public data beat the betting market?</h1>
+<p class="sub">What happened when I built an NBA prediction model from free data, tested it so it couldn't cheat,
+and ran it live against the sportsbooks.</p></section>
+<article class="card prose">
+<div class="callout"><b>Short answer:</b> it gets close but doesn't beat them. On 7,035 games it picks the winner
+66.5% of the time against the market's 67.6%, closing about 69% of the gap between a classic Elo model and the
+sportsbooks. The interesting part is measuring exactly where, and why, the market still wins.
+So far this season the live model is 15-10 and plain Elo 16-9 on the same 25 games: far too few to mean anything yet, which is exactly why the record keeps running.</div>
+
+<h2>The question</h2>
+<p>Sportsbooks set prices with huge amounts of information and money behind them. I wanted to know how far a
+single person can get with public data only: game results, play-by-play logs and the league's own injury reports,
+no paid feeds and no peeking at the odds.</p>
+
+<h2>Building it in layers</h2>
+<ul>
+<li><b>Elo team ratings</b> from every result since 2015-16: 64.6% right, log loss 0.6255.</li>
+<li><b>Player ratings and injury reports.</b> A simple box-score rating per player, weighted by expected minutes
+and the official injury report from an hour before tip-off: 66.1%, 0.6149.</li>
+<li><b>Play-by-play ratings (RAPM).</b> 2.6 million possessions, each an equation of the ten players on the floor,
+solved together so every player is credited with how the score moves while he plays: 66.5%, 0.6094. The
+betting market scores 67.6%, 0.6022.</li>
+</ul>
+<p>Each season is predicted by a model fitted only on earlier seasons, and every idea was chosen on 2019-20 to
+2022-23 and then checked once on seasons it had never seen.</p>
+
+<h2>Not fooling myself</h2>
+<p>The easiest way to build an impressive sports model is to accidentally let it see the future. Everything here
+uses only what was known before tip-off, down to a home-court adjustment that waits a day because games on the
+same night overlap. Twice an idea looked like a real gain on the seasons used for choosing (a tuning tweak worth
+0.002, and a combination of three small fixes worth 0.001) and both disappeared on the untouched seasons, so
+neither was adopted. More than a dozen ideas were tested and rejected, each written up with its numbers.</p>
+
+<h2>Where the market still wins</h2>
+<p>The model's gap to the market is concentrated. <b>45%</b> of it comes from the <b>5%</b> of games where the
+two disagree by 15+ points: games where Elo is out of date while the lineups look even, and the market is usually
+right. December and April account for most of the rest: the model is over-confident early in the season and
+under-confident in the last weeks, when tanking and resting set in. But where injuries are heaviest, the model
+<b>ties the market exactly</b> (0.562 each, against Elo's 0.682): reading injury reports is its real strength.</p>
+
+<h2>Going live</h2>
+<p>A backtest can always be second-guessed, so the model also predicts every game this season live, from an
+hourly job, and commits each pick to a public repository before tip-off. Building that taught me things the
+backtest couldn't:</p>
+<ul>
+<li><b>Timing matters.</b> Injury news from a day early instead of an hour early costs 0.005 of log loss, most of
+what the play-by-play ratings gained. The free dataset lags by most of a day, so the live job reads the NBA's own
+injury report PDFs, posted every 15-30 minutes.</li>
+<li><b>Live runs catch what tests don't.</b> Players with no rating yet blanked whole predictions; an empty odds
+feed after the last tip-off crashed the job. Each was fixed with a test that fails on the old code, and the whole
+hourly job now runs end to end in CI on made-up data.</li>
+<li><b>Infrastructure is part of the result.</b> GitHub skips many scheduled runs, so a live record needs more than
+a correct model.</li>
+</ul>
+
+<h2>What it does now</h2>
+<p>Every pick shows why (team results, then full rosters, then tonight's injury report), next to Elo, the market's
+price and spread. It keeps a paper-betting record under a rule fixed in advance, projects the season 10,000 times
+(missing final win totals by 5.5 wins on average from December 1, against 6.4 for each team's pace), and lets you
+rerun the model for any matchup in the browser.</p>
+
+<h2>What I'd take away</h2>
+<p>Public data and careful modelling get you most of the way to a sportsbook, but the last stretch is information
+the market has and results don't. The value is in knowing precisely where that line is, and in a record that
+can't be quietly edited.</p>
+<p class="note">Every number here, and every rejected idea, is in
+<a href="https://github.com/nojanpourjafar/nba-analyzer/blob/main/docs/FINDINGS.md">the findings</a>; the code is on
+<a href="https://github.com/nojanpourjafar/nba-analyzer">GitHub</a>.</p>
+</article>
+</main>
+<footer><div class="footer-inner">
+Updated 2026-12-03 01:01 ET &middot; Paper trading only, not betting advice. Every prediction is committed to
+<a href="https://github.com/nojanpourjafar/nba-analyzer">the repository</a> before its game. Data: sportsdataverse (CC BY 4.0); injury reports
+from the NBA; odds from DraftKings via ESPN. JSON feed: <a href="api/today.json">today</a>,
+<a href="api/teams.json">teams</a>.
+</div></footer>
+</div>
+
+</body>
+</html>
