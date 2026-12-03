@@ -23,7 +23,7 @@ def test_page_shows_picks_record_and_waiting_games():
     tipoffs = {"3": pd.Timestamp("2026-11-30 19:00"), "4": pd.Timestamp("2026-11-30 22:00")}
     page = render(log, games, today, tipoffs, datetime(2026, 11, 30, 18, 0))
     assert "1-1" in page  # PHX picked and lost, POR picked and won
-    assert "CHA</b>" in page and "59%" in page  # today's locked pick
+    assert "<span class='team-name'>CHA</span><span class='big'>59%</span>" in page  # today's locked pick
     assert "Predicted in the 3 hours before tip-off" in page  # game 4 not locked yet
     assert "<b>NOP" not in page and "&lt;b&gt;NOP" in page  # names are escaped
     assert '<svg id="chart"' in page

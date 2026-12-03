@@ -80,7 +80,19 @@ def line_chart(series: list[dict], labels: list[str], lo: float, hi: float, tick
         "series": [{"name": sr["name"], "color": sr["color"], "text": sr["text"]} for sr in series],
     }
     payload = json.dumps(data).replace("<", "\\u003c")
+    head = "".join(f"<th class='num'>{escape(sr['name'])}</th>" for sr in series)
+    rows = "".join(
+        f"<tr><td>{escape(label)}</td>"
+        + "".join(f"<td class='num'>{escape(sr['text'][i])}</td>" for sr in series)
+        + "</tr>"
+        for i, label in enumerate(labels)
+    )
+    table = (
+        "<details><summary>Show the chart as a table</summary><div class='scroll'><table>"
+        f"<tr><th></th>{head}</tr>{rows}</table></div></details>"
+    )
     return (
         f'<div class="chart" data-chart><svg viewBox="0 0 {width} {height}" role="img" aria-label="{escape(aria)}">'
         f'{"".join(parts)}</svg><div class="tip"></div><script type="application/json">{payload}</script></div>'
+        + table
     )

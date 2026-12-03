@@ -12,8 +12,8 @@ from html import escape
 
 import pandas as pd
 
+from nba_analyzer import layout
 from nba_analyzer.charts import CHART_JS, line_chart
-from nba_analyzer.dashboard import REPO, STYLE
 
 TEAM_JS = CHART_JS
 
@@ -144,20 +144,9 @@ def render_team(
             "<p class='note'>Tracked daily from December 2, 2026; the chart appears after the second day.</p>"
         )
     name = escape(team)
-    return f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{name}: NBA win probabilities</title>
-<style>{STYLE}</style>
-</head>
-<body>
-<div class="viz-root"><main>
-<p class="note"><a href="../index.html">&larr; All games and teams</a></p>
+    body = f"""<section class="hero"><div class="kicker"><a href="../teams.html">All teams</a></div>
 <h1>{name}</h1>
-<p class="note">Updated {now:%Y-%m-%d %H:%M} ET</p>
-<div class="tiles" style="margin-top:16px">{tile_html}</div>
+<div class="tiles">{tile_html}</div></section>
 <section class="card"><h2>Elo rating this season</h2>
 {elo_html}
 <p class="note">Elo rises with wins and falls with losses, more for bigger margins and surprises. Hover for each game.</p>
@@ -166,10 +155,6 @@ def render_team(
 <section class="card"><h2>Rotation</h2>
 <p class="note">Each player's expected contribution to the next game, in points of lineup value: recent minutes times his
 play-by-play rating above a replacement player.</p>{roster_html}</section>
-<section class="card"><h2>The model's picks for {name}</h2>{picks_html}</section>
-<p class="note" style="margin-top:20px">How the model works: <a href="{REPO}#readme">README</a>.</p>
-</main></div>
-<script>{TEAM_JS}</script>
-</body>
-</html>
-"""
+<section class="card"><h2>The model's picks for {name}</h2>{picks_html}</section>"""
+    return layout.page(f"{team}: NBA win probabilities", body, "teams.html", root="../", now=now,
+                       scripts=f"<script>{TEAM_JS}</script>")  # fmt: skip

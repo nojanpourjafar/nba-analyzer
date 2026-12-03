@@ -38,7 +38,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add predictions/ docs/index.html docs/players.html docs/teams docs/api
+          git add predictions/ docs/
           # Commit only when there is a new prediction or result (ignoring the "Updated" time). The
           # page, whose rankings shift with every injury report, is refreshed along with them.
           if git diff --cached --quiet -I 'Updated 20' -- predictions/; then

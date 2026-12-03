@@ -32,3 +32,5 @@ select = ["E", "F", "I", "B", "UP", "RUF"]
 "nba_analyzer/teampage.py" = ["E501"]  # the team pages' HTML and JavaScript
 "nba_analyzer/playerpage.py" = ["E501"]  # the players page's HTML and JavaScript
 "nba_analyzer/charts.py" = ["E501"]  # SVG markup and JavaScript
+"nba_analyzer/layout.py" = ["E501"]  # the site's stylesheet and page frame
+"nba_analyzer/casestudy.py" = ["E501"]  # the case study's prose

@@ -10,7 +10,7 @@ committed to this repository so the record can't be edited afterwards.
 
 **[Live site](https://nojanpourjafar.github.io/nba-analyzer/)** &middot; [Player ratings](https://nojanpourjafar.github.io/nba-analyzer/players.html) &middot;
 [Record](predictions/RECORD.md) &middot; [JSON feed](https://nojanpourjafar.github.io/nba-analyzer/api/today.json) &middot;
-[Every experiment](docs/FINDINGS.md)
+[Every experiment](docs/FINDINGS.md) &middot; [Case study](https://nojanpourjafar.github.io/nba-analyzer/about.html)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/figures/how_it_works_dark.gif">
@@ -63,6 +63,8 @@ rebuilds **[the site](https://nojanpourjafar.github.io/nba-analyzer/)**:
 - **Try a matchup**: pick two teams, tick who plays, and the model updates in the browser.
 - **[Player ratings](https://nojanpourjafar.github.io/nba-analyzer/players.html)**, a **[JSON feed](https://nojanpourjafar.github.io/nba-analyzer/api/today.json)** for bots and
   spreadsheets, and optional Discord posts of each batch of picks.
+- **[A case study](https://nojanpourjafar.github.io/nba-analyzer/about.html)**: what worked, what
+  didn't, and where the market still wins, in one page.
 
 Each pick, its explanation and the market's price at that moment are append-only logs in
 [`predictions/`](predictions/), so the commit history proves every prediction came before its game.
@@ -129,7 +131,8 @@ run on simulated seasons.
 | `nba_analyzer/paper_trading.py`, `record.py`, `site.py` | One run of the hourly job; the markdown record; the website |
 | `nba_analyzer/live.py` | Live predictions with the evaluated model, and the append-only paper-trading log |
 | `nba_analyzer/official.py` | Read the NBA's official injury report PDFs for live predictions |
-| `nba_analyzer/dashboard.py` | The live page (`docs/index.html`, served by GitHub Pages) |
+| `nba_analyzer/dashboard.py`, `layout.py` | The site's main pages (tonight, rankings, record, matchup, teams) and its shared look |
+| `nba_analyzer/casestudy.py` | The case study page |
 | `nba_analyzer/espn.py` | Live betting odds from ESPN's public scoreboard |
 | `nba_analyzer/betting.py` | The append-only market log and the paper-betting record |
 | `nba_analyzer/teampage.py` | One page per team: Elo through the season, rotation, projection and the model's picks |

@@ -13,7 +13,7 @@ from html import escape
 
 import pandas as pd
 
-from nba_analyzer.dashboard import REPO, STYLE
+from nba_analyzer import layout
 from nba_analyzer.live import LiveModel, player_values
 
 PLAYERS_JS = """
@@ -79,33 +79,19 @@ def render_players(table: pd.DataFrame, now: datetime) -> str:
         "<th class='num' data-key='rating'>Rating</th><th class='num' data-key='value'>Lineup value</th>"
         "<th class='num' data-key='mpg'>Minutes</th><th class='num' data-key='games'>Games</th></tr></thead>"
     )
-    return f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Player ratings: NBA win probabilities</title>
-<style>{STYLE}
-th[data-key] {{ cursor: pointer; }}
-#player-search {{ font: inherit; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
-  background: var(--surface-1); color: var(--text-primary); width: min(320px, 100%); margin-bottom: 12px; }}
-</style>
-</head>
-<body>
-<div class="viz-root"><main>
-<p class="note"><a href="index.html">&larr; All games and teams</a></p>
-<h1>Player ratings</h1>
+    body = f"""<section class="hero"><div class="kicker">Players</div><h1>Player ratings</h1>
 <p class="sub">All {len(table)} players with at least 150 minutes this season: the play-by-play rating the model uses
 (points per 100 possessions compared with an average player, from every possession since 2015-16 with recent
 games counting most) and his lineup value, what he adds to his team's next game in points. Click a column to sort.</p>
-<p class="note">Updated {now:%Y-%m-%d %H:%M} ET</p>
+</section>
 <section class="card">
 <input id="player-search" type="search" placeholder="Search a player or team" aria-label="Search a player or team">
 <div class="scroll"><table id="players">{head}<tbody>{"".join(rows)}</tbody></table></div>
-</section>
-<p class="note" style="margin-top:20px">How the ratings work: <a href="{REPO}#how-it-works">README</a>.</p>
-</main></div>
-<script>{PLAYERS_JS}</script>
-</body>
-</html>
+</section>"""
+    style = """
+th[data-key] { cursor: pointer; }
+#player-search { font: inherit; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface-1); color: var(--text-primary); width: min(340px, 100%); margin-bottom: 12px; }
 """
+    return layout.page("Player ratings: NBA win probabilities", body, "players.html", now=now,
+                       scripts=f"<script>{PLAYERS_JS}</script>", extra_style=style)  # fmt: skip

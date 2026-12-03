@@ -15,101 +15,17 @@ from html import escape
 import numpy as np
 import pandas as pd
 
+from nba_analyzer import layout
 from nba_analyzer.betting import EDGE, paper_bets, with_market
 from nba_analyzer.charts import CHART_JS, line_chart
 from nba_analyzer.evaluate import accuracy, log_loss
 from nba_analyzer.live import grade, model_spread, spread_text
 
-REPO = "https://github.com/nojanpourjafar/nba-analyzer"
-SITE = "https://nojanpourjafar.github.io/nba-analyzer/"
+REPO, SITE = layout.REPO, layout.SITE
 COIN_FLIP = float(np.log(2))  # log loss of always saying 50%
 
-STYLE = """
-.viz-root {
-  color-scheme: light;
-  --page: #f9f9f9; --surface-1: #ffffff; --text-primary: #191919; --text-secondary: #666666;
-  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
-  --series-1: #257de0; --series-3: #00b894; --track: #cce3fd;
-  --good: #006c10; --bad: #dc3c3d;
-}
-@media (prefers-color-scheme: dark) {
-  .viz-root {
-    color-scheme: dark;
-    --page: #0b0b0b; --surface-1: #191919; --text-primary: #efefef; --text-secondary: #9c9c9c;
-    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
-    --series-1: #338ced; --series-3: #00a888; --track: #0f4a96;
-    --good: #53c556; --bad: #eb6263;
-  }
-}
-* { box-sizing: border-box; }
-body { margin: 0; }
-.viz-root {
-  background: var(--page); color: var(--text-primary); min-height: 100vh;
-  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 32px 16px 48px;
-}
-main { max-width: 880px; margin: 0 auto; }
-h1 { font-size: 26px; margin: 0 0 4px; font-weight: 650; }
-h2 { font-size: 17px; margin: 0 0 12px; font-weight: 600; }
-p { margin: 0 0 8px; }
-a { color: var(--series-1); }
-.sub, .note, th { color: var(--text-secondary); }
-.note { font-size: 13px; }
-.card {
-  background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px;
-  padding: 20px; margin-top: 20px;
-}
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
-.tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
-.tile .label { color: var(--text-secondary); font-size: 13px; }
-.tile .value { font-size: 28px; font-weight: 600; }
-.tile .delta { font-size: 13px; color: var(--text-secondary); }
-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--grid); font-size: 14px; }
-th { font-weight: 500; font-size: 13px; }
-td.num, th.num { text-align: right; }
-.meter { display: flex; align-items: center; gap: 8px; min-width: 150px; }
-.track { flex: 1; height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
-.fill { height: 100%; border-radius: 4px; background: var(--series-1); }
-.ok { color: var(--good); font-weight: 600; }
-tr.why td { font-size: 12.5px; color: var(--text-secondary); padding-top: 0; border-bottom: 1px solid var(--grid); }
-tr:has(+ tr.why) td { border-bottom: none; }
-.pill { font-size: 11px; border: 1px solid var(--border); border-radius: 999px; padding: 1px 6px; color: var(--text-secondary); white-space: nowrap; }
-.miss { color: var(--bad); font-weight: 600; }
-.legend { display: flex; gap: 16px; font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; }
-.key { display: inline-block; width: 16px; height: 2px; vertical-align: middle; margin-right: 6px; }
-.chart { position: relative; }
-.chart svg { width: 100%; height: auto; display: block; overflow: visible; }
-.chart text { fill: var(--text-secondary); font-size: 12px; }
-.tip {
-  position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border);
-  border-radius: 8px; padding: 6px 10px; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,0.12);
-  white-space: nowrap; display: none;
-}
-.tip b { font-weight: 600; }
-details { margin-top: 12px; }
-summary { cursor: pointer; color: var(--text-secondary); font-size: 13px; }
-.scroll { overflow-x: auto; }
-h3.sub-h { font-size: 15px; font-weight: 600; margin: 18px 0 8px; }
-a.team { color: inherit; text-decoration: none; border-bottom: 1px dotted var(--axis); }
-.tile .headline { font-size: 18px; font-weight: 600; margin: 2px 0; }
-.mu-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 8px 0 12px; }
-.mu-controls select { font: inherit; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--border);
-  background: var(--surface-1); color: var(--text-primary); }
-.mu-track { height: 12px; border-radius: 6px; }
-.mu-headline { font-size: 20px; font-weight: 600; margin: 8px 0 2px; }
-.mu-rosters { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 12px; }
-.mu-head { font-weight: 600; margin-bottom: 4px; }
-.mu-player { display: flex; gap: 8px; align-items: baseline; font-size: 14px; padding: 2px 0; cursor: pointer; }
-@media (max-width: 600px) {
-  .viz-root { padding: 20px 10px 40px; }
-  .card { padding: 14px; }
-  th, td { padding: 8px 4px; font-size: 13px; }
-  .meter { min-width: 0; }
-  .track { display: none; }
-  .chart { overflow-x: auto; }
-  .chart svg { min-width: 560px; }
-}
-"""
+STYLE = layout.STYLE  # kept for pages that still import it from here
+
 
 HOVER = """
 (() => {
@@ -185,62 +101,111 @@ def _why(r, team: str, reason) -> str:
         if isinstance(names, str) and names
     ]
     detail = ". " + "; ".join(out) if out else ""
-    return f"<tr class='why'><td></td><td colspan='6'>Why {escape(team)}: {steps}{detail}.</td></tr>"
+    return f"<p class='why-text'>Why {escape(team)}: {steps}{detail}.</p>"
 
 
-def _today_table(
-    locked: pd.DataFrame,
-    waiting: pd.DataFrame,
-    tipoffs: dict,
-    at_pick: dict,
-    reasons: dict | None = None,
-    market_spreads: dict | None = None,
-) -> str:
-    reasons, market_spreads = reasons or {}, market_spreads or {}
-    rows = []
-    for _, r in locked.iterrows():
-        team, p = _pick(r)
-        elo = r["p_elo"] if team == r["home"] else 1 - r["p_elo"]
-        market = at_pick.get(r["game_id"])
-        if market is None or pd.isna(market):
-            market_cell = "<td class='num note'>&mdash;</td>"
-        else:
-            m = market if team == r["home"] else 1 - market
-            bet = " <span class='pill'>paper bet</span>" if p - m >= EDGE else ""
-            market_cell = f"<td class='num'>{m:.0%}{bet}</td>"
-        line = market_spreads.get(r["game_id"])
-        book = (
-            ""
-            if line is None or pd.isna(line)
-            else f" <span class='note'>(market {spread_text(r['home'], r['away'], line)})</span>"
-        )
-        spread_cell = (
-            f"<td class='num'>{spread_text(r['home'], r['away'], model_spread(r['p_home']))}{book}</td>"
-        )
-        rows.append(
-            (
-                _tip(tipoffs, r["game_id"]),
-                f"<tr><td>{_tip(tipoffs, r['game_id'])}</td><td>{escape(r['away'])} @ {escape(r['home'])}</td>"
-                f"<td><b>{escape(team)}</b></td><td>{_meter(p)}</td><td class='num'>{elo:.0%}</td>{market_cell}{spread_cell}</tr>"
-                + _why(r, team, reasons.get(r["game_id"])),
-            )
-        )
-    for _, r in waiting.iterrows():
-        rows.append(
-            (
-                _tip(tipoffs, r["game_id"]),
-                f"<tr><td>{_tip(tipoffs, r['game_id'])}</td><td>{escape(r['away'])} @ {escape(r['home'])}</td>"
-                "<td colspan='5' class='note'>Predicted in the 3 hours before tip-off</td></tr>",
-            )
-        )
-    if not rows:
-        return "<p class='note'>No games today.</p>"
-    head = (
-        "<tr><th>Tip-off (ET)</th><th>Game</th><th>Model pick</th><th>Model chance</th>"
-        "<th class='num'>Elo's chance</th><th class='num'>Market's chance</th><th class='num'>Spread</th></tr>"
+def _odds(label: str, value: str) -> str:
+    return f"<div><dt>{label}</dt><dd>{value}</dd></div>"
+
+
+def _game_card(r, tipoffs: dict, at_pick: dict, market_spreads: dict, reasons: dict, final=None) -> str:
+    """One game: the pick and its chance, Elo / market / spreads, why, and the result once final."""
+    team, p = _pick(r)
+    elo = r["p_elo"] if team == r["home"] else 1 - r["p_elo"]
+    market = at_pick.get(r["game_id"])
+    has_market = market is not None and not pd.isna(market)
+    m = (market if team == r["home"] else 1 - market) if has_market else None
+    status = ""
+    if final is not None:
+        won = team == (r["home"] if final["home_pts"] > final["away_pts"] else r["away"])
+        mark = "<span class='ok'>&#10003; right</span>" if won else "<span class='miss'>&#10007; wrong</span>"
+        status = f"<span class='result'>Final {int(final['away_pts'])}-{int(final['home_pts'])} &middot; {mark}</span>"
+    elif has_market and p - m >= EDGE:
+        status = "<span class='pill accent'>paper bet</span>"
+    line = market_spreads.get(r["game_id"])
+    book = "&mdash;" if line is None or pd.isna(line) else spread_text(r["home"], r["away"], line)
+    odds = (
+        _odds("Elo", f"{elo:.0%}")
+        + _odds("Market", f"{m:.0%}" if has_market else "&mdash;")
+        + _odds("Spread", spread_text(r["home"], r["away"], model_spread(r["p_home"])))
     )
-    body = "".join(html for _, html in rows)
-    return f"<div class='scroll'><table>{head}{body}</table></div>"
+    why = _why(r, team, reasons.get(r["game_id"]))
+    when = _tip(tipoffs, r["game_id"]) or f"{pd.Timestamp(r['date']):%a %b %-d}"
+    return (
+        f"<article class='game'><div class='game-top'><span>{when}</span>{status}</div>"
+        f"<div class='matchup'>{_team_link(r['away'])}<span class='at'>at</span>{_team_link(r['home'])}</div>"
+        f"<div class='pick'><span class='team-name'>{escape(team)}</span><span class='big'>{p:.0%}</span>"
+        f"<span class='label'>model's chance</span></div>"
+        f"<div class='track'><div class='fill' style='width:{p:.0%}'></div></div>"
+        f"<dl class='odds'>{odds}</dl>"
+        f"<p class='note'>Market's spread: {book}</p>{why}</article>"
+    )
+
+
+def _waiting_card(r, tipoffs: dict) -> str:
+    tip = _tip(tipoffs, r["game_id"])
+    return (
+        f"<article class='game'><div class='game-top'><span>{tip or 'Today'}</span>"
+        "<span class='pill'>not predicted yet</span></div>"
+        f"<div class='matchup'>{_team_link(r['away'])}<span class='at'>at</span>{_team_link(r['home'])}</div>"
+        "<p class='why-text'>Predicted in the 3 hours before tip-off, with the latest injury report.</p></article>"
+    )
+
+
+def _tonight(locked, waiting, finals, tipoffs, at_pick, market_spreads, reasons, scores) -> str:
+    cards = [_game_card(r, tipoffs, at_pick, market_spreads, reasons) for _, r in locked.iterrows()]
+    cards += [_waiting_card(r, tipoffs) for _, r in waiting.iterrows()]
+    cards += [_game_card(r, tipoffs, at_pick, market_spreads, reasons, scores.get(r["game_id"]))
+              for _, r in finals.iterrows()]  # fmt: skip
+    if not cards:
+        return "<p class='note'>No games today.</p>"
+    return f"<div class='games'>{''.join(cards)}</div>"
+
+
+def _this_week(graded: pd.DataFrame, market: pd.DataFrame, now: datetime) -> str:
+    """The last seven days: records of the model, Elo and the market, the best call and worst miss."""
+    week = graded[pd.to_datetime(graded["date"]) >= pd.Timestamp(now.date()) - pd.Timedelta(days=7)]
+    if week.empty:
+        return "<p class='note'>No games graded in the last seven days.</p>"
+    y = week["home_win"] == 1
+
+    def record(p):
+        right = int(((p >= 0.5) == y).sum())
+        return f"{right}-{len(week) - right}"
+
+    tiles = [
+        ("Model", record(week["p_home"]), f"{len(week)} games"),
+        ("Elo only", record(week["p_elo"]), "same games"),
+    ]
+    both = with_market(week, market) if len(market) else pd.DataFrame()
+    if len(both):
+        yb = both["home_win"] == 1
+        right = int(((both["p_pick"] >= 0.5) == yb).sum())
+        tiles.append(("Market", f"{right}-{len(both) - right}", f"{len(both)} games with odds"))
+    conf = week["p_home"].where(week["p_home"] >= 0.5, 1 - week["p_home"])
+    model_right = (week["p_home"] >= 0.5) == y
+    elo_right = (week["p_elo"] >= 0.5) == y
+    best = week[model_right & ~elo_right]
+    if len(best):
+        b = best.loc[(best["p_home"] - best["p_elo"]).abs().idxmax()]
+        pick = b["home"] if b["p_home"] >= 0.5 else b["away"]
+        tiles.append(
+            ("Best call", escape(pick), f"{escape(b['away'])} at {escape(b['home'])}: model right, Elo wrong")
+        )
+    misses = week[~model_right]
+    if len(misses):
+        w = misses.loc[conf[~model_right].idxmax()]
+        pick = w["home"] if w["p_home"] >= 0.5 else w["away"]
+        c = max(w["p_home"], 1 - w["p_home"])
+        tiles.append(
+            ("Biggest miss", f"{escape(pick)} {c:.0%}", f"{escape(w['away'])} at {escape(w['home'])}")
+        )
+    body = "".join(
+        f"<div class='tile'><div class='label'>{label}</div><div class='value'>{value}</div>"
+        f"<div class='delta'>{delta}</div></div>"
+        for label, value, delta in tiles
+    )
+    return f"<div class='tiles' style='margin-top:0'>{body}</div>"
 
 
 def _chart(graded: pd.DataFrame, width: int = 760, height: int = 260) -> tuple[str, dict]:
@@ -554,7 +519,7 @@ def _matchup_section(data: dict, home: str, away: str) -> str:
     # JSON's own escape for "<", so no name can close the script tag; the browser parses it back intact.
     payload = json.dumps(data).replace("<", "\\u003c")
     return (
-        "<section class='card'><h2>Try a matchup</h2>"
+        "<section class='card'>"
         "<p class='note'>Pick two teams and tick who plays. This reruns the model with today's ratings and "
         "fitted weights (without back-to-back fatigue). Players start from the latest injury report; a "
         "half-ticked box means he might sit. The number next to each name is his lineup value in points.</p>"
@@ -587,7 +552,59 @@ def _rankings_table(rankings: pd.DataFrame) -> str:
     return f"<div class='scroll'><table>{head}{''.join(rows)}</table></div>"
 
 
-def render(
+def _season_tiles(graded: pd.DataFrame, market: pd.DataFrame) -> str:
+    """The season so far: games graded, records of the model and Elo, log loss, paper bets."""
+    if not len(graded):
+        return "<div class='tiles'><div class='tile'><div class='label'>Games graded</div><div class='value'>0</div></div></div>"
+    y = graded["home_win"].to_numpy()
+    acc = accuracy(graded["p_home"].to_numpy(), y)
+    acc_elo = accuracy(graded["p_elo"].to_numpy(), y)
+    right, right_elo = round(acc * len(graded)), round(acc_elo * len(graded))
+    ll, ll_elo = log_loss(graded["p_home"].to_numpy(), y), log_loss(graded["p_elo"].to_numpy(), y)
+    tiles = [
+        (
+            "Model record",
+            f"{right}-{len(graded) - right}",
+            f"{acc:.1%} right &middot; Elo {right_elo}-{len(graded) - right_elo}",
+        ),
+        ("Model log loss", f"{ll:.3f}", f"Elo {ll_elo:.3f} &middot; lower is better"),
+        ("Games graded", f"{len(graded)}", "since November 29"),
+    ]
+    bets = paper_bets(graded, market) if len(market) else pd.DataFrame()
+    if len(bets):
+        won, units = int(bets["won"].sum()), bets["profit"].sum()
+        tiles.append(("Paper bets", f"{units:+.2f} u", f"{won}-{len(bets) - won}, a rule fixed in advance"))
+    body = "".join(
+        f"<div class='tile'><div class='label'>{label}</div><div class='value'>{value}</div>"
+        f"<div class='delta'>{delta}</div></div>"
+        for label, value, delta in tiles
+    )
+    return f"<div class='tiles'>{body}</div>"
+
+
+def _teams_grid(rankings: pd.DataFrame | None, projections: pd.DataFrame | None) -> str:
+    if rankings is None or not len(rankings):
+        return "<p class='note'>No teams yet.</p>"
+    proj = {} if projections is None else projections.set_index("team").to_dict("index")
+    cards = []
+    for i, r in enumerate(rankings.itertuples(index=False), start=1):
+        p = proj.get(r.team)
+        record = f"{p['wins']}-{p['losses']}" if p else ""
+        odds = f"playoffs {_pct(p['p_playoffs'])} &middot; title {_pct(p['p_title'])}" if p else ""
+        cards.append(
+            f"<a class='team-card' href='teams/{escape(r.team)}.html'><span class='rank'>#{i}</span>"
+            f"<div class='abbr'>{escape(r.team)}</div><div class='line'>{record} &middot; Elo {r.elo:.0f}</div>"
+            f"<div class='line'>{r.chance:.0%} vs an average team</div><div class='line'>{odds}</div></a>"
+        )
+    return f"<div class='team-grid'>{''.join(cards)}</div>"
+
+
+def _head(title: str, link: str = "", label: str = "") -> str:
+    more = f"<a href='{link}'>{label} &rarr;</a>" if link else ""
+    return f"<div class='section-head'><h2>{title}</h2>{more}</div>"
+
+
+def render_pages(
     log: pd.DataFrame,
     games: pd.DataFrame,
     today_games: pd.DataFrame,
@@ -598,21 +615,27 @@ def render(
     projections: pd.DataFrame | None = None,
     reasons: pd.DataFrame | None = None,
     matchup: dict | None = None,
-) -> str:
-    """The full page. today_games: today's schedule (game_id, home, away); tipoffs: game_id -> ET time;
-    rankings: live.power_rankings output; market: the market log (betting.log_market);
-    projections: season.simulate output; reasons: the explanation log (live.log_reasons). Sections
-    without data are left out."""
+) -> dict[str, str]:
+    """The site's main pages, by file name: index (tonight), rankings, record, matchup and teams.
+
+    today_games: today's schedule (game_id, home, away); tipoffs: game_id -> ET time; rankings:
+    live.power_rankings output; market: the market log (betting.log_market); projections:
+    season.simulate output; reasons: the explanation log (live.log_reasons). Sections without
+    data are left out.
+    """
     log = log.assign(game_id=log["game_id"].astype(str))
     graded = grade(log, games).sort_values(["date", "game_id"]).reset_index(drop=True)
     today_ids = set(today_games["game_id"].astype(str))
     locked = log[log["game_id"].isin(today_ids) & ~log["game_id"].isin(graded["game_id"])]
+    finals = log[log["game_id"].isin(today_ids) & log["game_id"].isin(graded["game_id"])]
+    scores = {r["game_id"]: r for _, r in graded[graded["game_id"].isin(today_ids)].iterrows()}
     waiting = today_games[~today_games["game_id"].astype(str).isin(log["game_id"])].assign(
         game_id=lambda d: d["game_id"].astype(str)
     )
     order = {g: tipoffs.get(g) for g in today_ids}
-    locked = locked.assign(_t=locked["game_id"].map(order)).sort_values("_t")
-    waiting = waiting.assign(_t=waiting["game_id"].map(order)).sort_values("_t")
+    locked, finals, waiting = (
+        d.assign(_t=d["game_id"].map(order)).sort_values("_t") for d in (locked, finals, waiting)
+    )
 
     if market is None:
         market = pd.DataFrame(columns=["game_id", "kind", "p_market", "home_ml", "away_ml"])
@@ -622,117 +645,137 @@ def render(
     market_spreads = (
         dict(zip(picks["game_id"], picks["home_spread"], strict=True)) if "home_spread" in picks else {}
     )
-    vs_market = _market_section(graded, market)
-
     why = {}
     if reasons is not None and len(reasons):
-        why = (
+        frame = (
             reasons.assign(game_id=reasons["game_id"].astype(str))
             .drop_duplicates("game_id")
             .set_index("game_id")
         )
-        why = {gid: row for gid, row in why.iterrows()}
+        why = {gid: row for gid, row in frame.iterrows()}
+    tiles = _season_tiles(graded, market)
+    pages = {}
+    yesterday = (pd.Timestamp(now.date()) - pd.Timedelta(days=1)).strftime("%Y-%m-%d")
+    last = log[log["game_id"].isin(graded.loc[graded["date"].astype(str) == yesterday, "game_id"])]
+    last_night = ""
+    if len(last):
+        last_scores = {r["game_id"]: r for _, r in graded[graded["game_id"].isin(last["game_id"])].iterrows()}
+        cards = "".join(
+            _game_card(r, tipoffs, at_pick, market_spreads, why, last_scores[r["game_id"]])
+            for _, r in last.iterrows()
+        )
+        right = sum(
+            (r["p_home"] >= 0.5) == (last_scores[r["game_id"]]["home_win"] == 1) for _, r in last.iterrows()
+        )
+        last_night = (
+            f"<section class='section'>{_head(f'Last night: {right}-{len(last) - right}', 'record.html', 'Every game')}"
+            f"<div class='games'>{cards}</div></section>"
+        )
 
-    matchup_html = ""
+    top = ""
+    if rankings is not None and len(rankings):
+        top = (
+            f"<section class='section'>{_head('Top of the power rankings', 'rankings.html', 'All 30 teams')}"
+            f"<div class='card' style='margin-top:0'>{_rankings_table(rankings.head(5))}</div></section>"
+        )
+    pages["index.html"] = layout.page(
+        "NBA win probabilities, live",
+        f"""<section class="hero"><div class="kicker">Live &middot; {now.year - (now.month < 9)}-{str(now.year + (now.month >= 9))[2:]} season</div>
+<h1>Every NBA game, predicted before tip-off.</h1>
+<p class="sub">Team results, play-by-play player ratings and the NBA's own injury report, combined by a model
+tested on 7,000+ games. Each pick is explained, compared with the betting market, and locked in a public record
+before the game starts.</p>{tiles}</section>
+{_headlines(locked, at_pick, why)}
+<section class="section">{_head(f"Today, {now:%A %B %-d}", "matchup.html", "Try any matchup")}
+{_tonight(locked, waiting, finals, tipoffs, at_pick, market_spreads, why, scores)}</section>
+{last_night}
+<section class="section">{_head("The last seven days", "record.html", "Full record")}{_this_week(graded, market, now)}</section>
+{top}""",
+        "index.html",
+        now=now,
+    )
+
+    rank_body = "<section class='hero'><div class='kicker'>Teams</div><h1>Power rankings and projections</h1></section>"
+    if rankings is not None and len(rankings):
+        rank_body += (
+            "<section class='card'><h2>Power rankings</h2>"
+            "<p class='note'>Each team's chance to beat an average team on a neutral court, from the model's own "
+            "inputs: Elo (results so far) and lineup strength (player ratings, with the latest injury report). "
+            "Players likely to sit are listed with the lineup value they take with them, in points per game.</p>"
+            f"{_rankings_table(rankings)}</section>"
+        )
+    if projections is not None and len(projections):
+        rank_body += _projections_section(projections)
+    pages["rankings.html"] = layout.page(
+        "Power rankings and season projections", rank_body, "rankings.html", now=now
+    )
+
+    record_body = (
+        "<section class='hero'><div class='kicker'>Public record</div><h1>How the live picks are doing</h1>"
+        "<p class='sub'>Every pick was committed to the repository before its game. A few dozen games are mostly "
+        "luck: the backtest needed thousands to separate the model from Elo.</p>"
+        f"{tiles}</section>{_market_section(graded, market)}"
+    )
+    scripts = ""
+    if len(graded):
+        svg, data = _chart(graded)
+        record_body += (
+            "<section class='card'><h2>Log loss so far, game by game</h2>"
+            "<div class='legend'><span><span class='key' style='background:var(--series-1)'></span>Model</span>"
+            "<span><span class='key' style='background:var(--series-3)'></span>Elo only</span></div>"
+            f"<div class='chart'>{svg}<div class='tip' id='chart-tip'></div></div>"
+            "<p class='note'>Running average; lower is better. A coin flip scores 0.693.</p>"
+            f"{_chart_table(graded, data)}"
+            f"<h3 class='sub-h'>Calibration</h3>{_calibration(graded)}</section>"
+            f"<section class='card'><h2>Every graded game</h2>{_results_table(graded)}</section>"
+        )
+        chart_data = json.dumps(data).replace("<", "\\u003c")
+        scripts = (
+            f"<script type='application/json' id='chart-data'>{chart_data}</script>"
+            f"<script>{HOVER}</script><script>{CHART_JS}</script>"
+        )
+    pages["record.html"] = layout.page(
+        "The live record", record_body, "record.html", now=now, scripts=scripts
+    )
+
+    matchup_body = (
+        "<section class='hero'><div class='kicker'>Interactive</div><h1>Try a matchup</h1></section>"
+    )
     if matchup and len(matchup.get("teams", {})) >= 2:
         first = locked.iloc[0] if len(locked) else waiting.iloc[0] if len(waiting) else None
         teams = sorted(matchup["teams"])
         home, away = (first["home"], first["away"]) if first is not None else (teams[0], teams[1])
         if home not in matchup["teams"] or away not in matchup["teams"]:
             home, away = teams[0], teams[1]
-        matchup_html = _matchup_section(matchup, home, away)
+        matchup_body += _matchup_section(matchup, home, away)
+    pages["matchup.html"] = layout.page(
+        "Try a matchup", matchup_body, "matchup.html", now=now, scripts=f"<script>{MATCHUP_JS}</script>"
+    )
 
-    power = ""
-    if rankings is not None and len(rankings):
-        power = (
-            "<section class='card'><h2>Power rankings</h2>"
-            "<p class='note'>Each team's chance to beat an average team on a neutral court, from the model's "
-            "own inputs: Elo (results so far) and lineup strength (player ratings, with the latest injury "
-            "report). Players likely to sit are listed with the lineup value they take with them, in points "
-            "per game.</p>"
-            f"{_rankings_table(rankings)}</section>"
-        )
+    pages["teams.html"] = layout.page(
+        "All 30 teams",
+        "<section class='hero'><div class='kicker'>Teams</div><h1>All 30 teams</h1>"
+        "<p class='sub'>By power ranking. Each page has the team's Elo through the season, its rotation, its "
+        "projection and every pick the model has made in its games.</p></section>"
+        f"<section class='section'>{_teams_grid(rankings, projections)}</section>",
+        "teams.html",
+        now=now,
+    )
+    return pages
 
-    if len(graded):
-        y = graded["home_win"].to_numpy()
-        acc = accuracy(graded["p_home"].to_numpy(), y)
-        right = round(acc * len(graded))
-        ll, ll_elo = log_loss(graded["p_home"].to_numpy(), y), log_loss(graded["p_elo"].to_numpy(), y)
-        better = "better" if ll < ll_elo else "worse"
-        tiles = (
-            f"<div class='tile'><div class='label'>Games graded</div><div class='value'>{len(graded)}</div></div>"
-            f"<div class='tile'><div class='label'>Model record</div><div class='value'>{right}-{len(graded) - right}</div>"
-            f"<div class='delta'>{acc:.1%} right</div></div>"
-            f"<div class='tile'><div class='label'>Model log loss</div><div class='value'>{ll:.3f}</div>"
-            f"<div class='delta'>Elo only {ll_elo:.3f} ({better}; lower is better)</div></div>"
-        )
-        bets = paper_bets(graded, market)
-        if len(bets):
-            won, units = int(bets["won"].sum()), bets["profit"].sum()
-            closed = bets.dropna(subset=["beat_close"])
-            beat = (
-                f" · beat the close {int(closed['beat_close'].sum())} of {len(closed)}" if len(closed) else ""
-            )
-            tiles += (
-                f"<div class='tile'><div class='label'>Paper bets</div><div class='value'>{units:+.2f} u</div>"
-                f"<div class='delta'>{won}-{len(bets) - won}{beat}</div></div>"
-            )
-        svg, data = _chart(graded)
-        record = (
-            "<section class='card'><h2>Log loss so far, game by game</h2>"
-            "<div class='legend'><span><span class='key' style='background:var(--series-1)'></span>Model</span>"
-            "<span><span class='key' style='background:var(--series-3)'></span>Elo only</span></div>"
-            f"<div class='chart'>{svg}<div class='tip' id='chart-tip'></div></div>"
-            "<p class='note'>Running average; lower is better. A coin flip scores 0.693. A few dozen games "
-            "are mostly luck: the backtest needed thousands to separate the model from Elo.</p>"
-            f"<h3 class='sub-h'>Calibration</h3>{_calibration(graded)}"
-            f"<details><summary>Every graded game</summary>{_results_table(graded)}</details></section>"
-        )
-        chart_data = json.dumps(data).replace("</", "<\\/")
-    else:
-        tiles = "<div class='tile'><div class='label'>Games graded</div><div class='value'>0</div></div>"
-        record, chart_data = "", json.dumps({"x": []})
 
-    return f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NBA win probabilities: live paper trading</title>
-<meta name="description" content="Live NBA win probabilities from an Elo + play-by-play player model, locked before every game.">
-<meta property="og:type" content="website">
-<meta property="og:title" content="NBA win probabilities, live">
-<meta property="og:description" content="Every NBA game predicted before tip-off from team results, play-by-play player ratings and the official injury report, with the reasoning, the betting market's price and a public record.">
-<meta property="og:url" content="{SITE}">
-<meta property="og:image" content="{SITE}figures/preview.png">
-<meta name="twitter:card" content="summary_large_image">
-<style>{STYLE}</style>
-</head>
-<body>
-<div class="viz-root"><main>
-<h1>NBA win probabilities, live</h1>
-<p class="sub">Every game this season is predicted in the 3 hours before tip-off and committed to
-<a href="{REPO}">the repository</a> before it starts, so the record can't be edited after the fact.
-Elo plus player ratings from play-by-play data and the latest injury report.
-Paper trading only.</p>
-<p class="note">Updated {now:%Y-%m-%d %H:%M} ET &middot; <a href="players.html">Player ratings</a></p>
-<div class="tiles" style="margin-top:16px">{tiles}</div>
-{_headlines(locked, at_pick, why)}
-<section class="card"><h2>Today, {now:%A %B %-d}</h2>{_today_table(locked, waiting, tipoffs, at_pick, why, market_spreads)}</section>
-{vs_market}
-{power}
-{_projections_section(projections) if projections is not None and len(projections) else ""}
-{matchup_html}
-{record}
-<p class="note" style="margin-top:20px">How it works, the backtest on 7,035 games and its limits:
-<a href="{REPO}#readme">README</a>. Raw log: <a href="{REPO}/blob/main/predictions/paper_log.csv">paper_log.csv</a>.
-Data: sportsdataverse (CC BY 4.0); injury reports from the NBA; odds from DraftKings via ESPN.
-JSON feed: <a href="api/today.json">today.json</a>, <a href="api/teams.json">teams.json</a>.</p>
-</main></div>
-<script type="application/json" id="chart-data">{chart_data}</script>
-<script>{HOVER}</script>
-<script>{CHART_JS}</script>
-<script>{MATCHUP_JS}</script>
-</body>
-</html>
-"""
+def render(*args, **kwargs) -> str:
+    """Every main page joined into one string: handy for checking what the site shows."""
+    return "\n".join(render_pages(*args, **kwargs).values())
+
+
+def _chart_table(graded: pd.DataFrame, data: dict) -> str:
+    """The log-loss chart's numbers as a table, for screen readers and exact values."""
+    rows = "".join(
+        f"<tr><td>{escape(label)}</td><td class='num'>{m:.3f}</td><td class='num'>{e:.3f}</td></tr>"
+        for label, m, e in zip(data["label"], data["model"], data["elo"], strict=True)
+    )
+    return (
+        "<details><summary>Show the chart as a table</summary><div class='scroll'><table><tr><th>Game</th>"
+        f"<th class='num'>Model</th><th class='num'>Elo only</th></tr>{rows}</table></div></details>"
+    )

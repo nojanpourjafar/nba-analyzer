@@ -56,7 +56,7 @@ def test_page_shows_spreads_profit_and_calibration():
     market = pd.concat([market, market.iloc[[0]].assign(game_id="99")], ignore_index=True)
     today = pd.DataFrame({"game_id": ["99"], "home": ["BOS"], "away": ["CHA"]})
     page = render(log, games, today, {}, datetime(2026, 11, 30, 18), market=market)
-    assert f"BOS {MINUS}7.5" in page and f"(market BOS {MINUS}4.5)" in page
+    assert f"BOS {MINUS}7.5" in page and f"Market's spread: BOS {MINUS}4.5" in page
     assert "Paper bets, running profit in units" in page and "break-even" in page
     # Every game is a paper bet on BOS at -150 (75% vs 60%): 45 wins x 2/3 unit - 15 losses = +15 units.
     assert "+15.00" in page

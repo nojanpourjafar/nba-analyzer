@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from nba_analyzer import api, dashboard, playerpage, teampage
+from nba_analyzer import api, casestudy, dashboard, playerpage, teampage
 from nba_analyzer.live import grade
 
 
@@ -44,13 +44,15 @@ def write_team_pages(folder: Path, model, log: pd.DataFrame, results: pd.DataFra
 def write_site(page_path: Path, model, log: pd.DataFrame, results: pd.DataFrame, today_games: pd.DataFrame,
                tipoffs: dict, now: datetime, rankings, market, projections, reasons, matchup,
                odds_history: pd.DataFrame | None) -> None:  # fmt: skip
-    """Write every page and feed of the live site next to page_path (docs/index.html)."""
+    """Write every page and feed of the live site in the folder of page_path (docs/)."""
     site = Path(page_path).parent
     site.mkdir(parents=True, exist_ok=True)
-    page = dashboard.render(
+    pages = dashboard.render_pages(
         log, results, today_games, tipoffs, now, rankings, market, projections, reasons, matchup
     )
-    Path(page_path).write_text(page)
+    pages["about.html"] = casestudy.render_case_study(log, results, now)
+    for name, html in pages.items():
+        (site / name).write_text(html)
     write_team_pages(site / "teams", model, log, results, rankings, projections, matchup, now, odds_history)
     (site / "players.html").write_text(playerpage.render_players(playerpage.player_table(model), now))
     (site / "api").mkdir(exist_ok=True)

@@ -184,7 +184,11 @@ def test_the_hourly_job_end_to_end(tmp_path, monkeypatch):
     today = json.loads((site / "api" / "today.json").read_text())
     assert [g["status"] for g in today["games"]] == ["predicted", "predicted"]
     assert today["games"][0]["p_home"]["market_at_pick"] is not None
-    assert "Try a matchup" in page.read_text() and "Season projections" in page.read_text()
+    assert "Try a matchup" in (site / "matchup.html").read_text()
+    assert "Season projections" in (site / "rankings.html").read_text()
+    assert "Can public data beat the betting market?" in (site / "about.html").read_text()
+    assert "Today," in page.read_text() and "team-grid" in (site / "teams.html").read_text()
+    assert "How the live picks are doing" in (site / "record.html").read_text()
     assert (log_path.parent / "projections_log.csv").exists()
     snapshot = {p.name: p.read_text() for p in log_path.parent.glob("*.csv")}
 
