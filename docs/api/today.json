@@ -1,5 +1,5 @@
 {
- "updated_et": "2026-12-02T18:58",
+ "updated_et": "2026-12-02T20:16",
  "games": [
   {
    "game_id": "0022600327",
@@ -206,7 +206,25 @@
    "home": "LAC",
    "away": "MIN",
    "tipoff_et": "2026-12-02T22:30:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-03T01:17:49Z",
+   "pick": "MIN",
+   "spread": {
+    "model": "MIN −3",
+    "market_at_pick": "MIN −5.5"
+   },
+   "p_home": {
+    "model": 0.4003,
+    "elo": 0.3241,
+    "market_at_pick": 0.3695
+   },
+   "why": {
+    "results_and_home_court": 0.4621,
+    "full_rosters": 0.3079,
+    "with_injury_report": 0.4003,
+    "home_missing": "Rui Hachimura (questionable) −0.4",
+    "away_missing": "LaMelo Ball −1.9; Rudy Gobert (questionable) −1.2"
+   }
   },
   {
    "game_id": "0022600336",

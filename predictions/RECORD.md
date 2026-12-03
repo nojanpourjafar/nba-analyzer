@@ -1,6 +1,6 @@
 # Paper-trading record
 
-Updated 2026-12-02 18:58 ET. Each game is predicted in the 3 hours before tip-off, with the latest injury report, and committed to this repository before it starts; the commit history is the timestamp.
+Updated 2026-12-02 20:16 ET. Each game is predicted in the 3 hours before tip-off, with the latest injury report, and committed to this repository before it starts; the commit history is the timestamp.
 
 ## So far
 
@@ -41,5 +41,6 @@ Updated 2026-12-02 18:58 ET. Each game is predicted in the 3 hours before tip-of
 | 2026-12-02 | NOP | LAL | LAL | 81% |
 | 2026-12-02 | OKC | BKN | OKC | 84% |
 | 2026-12-02 | PHX | SAC | PHX | 83% |
+| 2026-12-02 | LAC | MIN | MIN | 60% |
 | 2026-12-02 | ATL | IND | ATL | 71% |
 | 2026-12-02 | SAS | TOR | SAS | 82% |
