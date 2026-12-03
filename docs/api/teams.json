@@ -1,5 +1,5 @@
 {
- "updated_et": "2026-12-03T11:34",
+ "updated_et": "2026-12-03T14:33",
  "teams": [
   {
    "team": "BOS",
@@ -512,7 +512,7 @@
   {
    "team": "CHI",
    "power_rank": 24,
-   "chance_vs_average_team": 0.3519,
+   "chance_vs_average_team": 0.352,
    "elo": 1438.0,
    "likely_out": [
     {

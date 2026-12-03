@@ -11,6 +11,8 @@
 <meta property="og:url" content="https://nojanpourjafar.github.io/nba-analyzer/">
 <meta property="og:image" content="https://nojanpourjafar.github.io/nba-analyzer/figures/preview.png">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="application/rss+xml" title="NBA win probabilities: new picks" href="https://nojanpourjafar.github.io/nba-analyzer/feed.xml">
+<script>try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <style>
 .viz-root {
   color-scheme: light;
@@ -19,8 +21,9 @@
   --series-1: #257de0; --series-3: #00b894; --track: #cce3fd; --accent-soft: #e8f1fc;
   --good: #006c10; --bad: #dc3c3d;
 }
+/* Dark: the system setting, unless the visitor chose light with the toggle; or the toggle's dark. */
 @media (prefers-color-scheme: dark) {
-  .viz-root {
+  :root:where(:not([data-theme="light"])) .viz-root {
     color-scheme: dark;
     --page: #0b0b0b; --surface-1: #161718; --surface-2: #1f2123; --text-primary: #efefef; --text-secondary: #9c9c9c;
     --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
@@ -28,6 +31,16 @@
     --good: #53c556; --bad: #eb6263;
   }
 }
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface-1: #161718; --surface-2: #1f2123; --text-primary: #efefef; --text-secondary: #9c9c9c;
+  --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+  --series-1: #338ced; --series-3: #00a888; --track: #0f4a96; --accent-soft: #14253b;
+  --good: #53c556; --bad: #eb6263;
+}
+.theme-toggle { margin-left: auto; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-secondary);
+  border-radius: 8px; padding: 5px 9px; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
+.theme-toggle:hover { color: var(--text-primary); }
 * { box-sizing: border-box; }
 body { margin: 0; }
 .viz-root { background: var(--page); color: var(--text-primary); min-height: 100vh;
@@ -169,17 +182,33 @@ footer { border-top: 1px solid var(--border); margin-top: 48px; }
 <header class="topbar"><div class="topbar-inner">
 <a class="brand" href="index.html"><span class="brand-dot"></span><span class="brand-text">NBA win probabilities</span></a>
 <nav class="nav" aria-label="Site"><a href="index.html">Tonight</a><a href="rankings.html">Rankings</a><a href="record.html">Record</a><a href="matchup.html">Matchup</a><a href="teams.html" class="active" aria-current="page">Teams</a><a href="players.html">Players</a><a href="about.html">Case study</a></nav>
+<button class="theme-toggle" type="button" id="theme-toggle" aria-label="Switch between light and dark">Theme</button>
 </div></header>
 <main>
 <section class='hero'><div class='kicker'>Teams</div><h1>All 30 teams</h1><p class='sub'>By power ranking. Each page has the team's Elo through the season, its rotation, its projection and every pick the model has made in its games.</p></section><section class='section'><div class='team-grid'><a class='team-card' href='teams/BOS.html'><span class='rank'>#1</span><div class='abbr'>BOS</div><div class='line'>14-8 &middot; Elo 1635</div><div class='line'>76% vs an average team</div><div class='line'>playoffs >99% &middot; title 26%</div></a><a class='team-card' href='teams/DEN.html'><span class='rank'>#2</span><div class='abbr'>DEN</div><div class='line'>11-9 &middot; Elo 1560</div><div class='line'>69% vs an average team</div><div class='line'>playoffs 96% &middot; title 7%</div></a><a class='team-card' href='teams/HOU.html'><span class='rank'>#3</span><div class='abbr'>HOU</div><div class='line'>17-5 &middot; Elo 1635</div><div class='line'>69% vs an average team</div><div class='line'>playoffs >99% &middot; title 20%</div></a><a class='team-card' href='teams/SAS.html'><span class='rank'>#4</span><div class='abbr'>SAS</div><div class='line'>18-5 &middot; Elo 1667</div><div class='line'>67% vs an average team</div><div class='line'>playoffs 99% &middot; title 12%</div></a><a class='team-card' href='teams/DET.html'><span class='rank'>#5</span><div class='abbr'>DET</div><div class='line'>14-7 &middot; Elo 1619</div><div class='line'>64% vs an average team</div><div class='line'>playoffs >99% &middot; title 14%</div></a><a class='team-card' href='teams/MIA.html'><span class='rank'>#6</span><div class='abbr'>MIA</div><div class='line'>13-7 &middot; Elo 1559</div><div class='line'>64% vs an average team</div><div class='line'>playoffs 97% &middot; title 3%</div></a><a class='team-card' href='teams/OKC.html'><span class='rank'>#7</span><div class='abbr'>OKC</div><div class='line'>11-11 &middot; Elo 1574</div><div class='line'>64% vs an average team</div><div class='line'>playoffs 82% &middot; title 2%</div></a><a class='team-card' href='teams/LAL.html'><span class='rank'>#8</span><div class='abbr'>LAL</div><div class='line'>17-5 &middot; Elo 1604</div><div class='line'>63% vs an average team</div><div class='line'>playoffs 95% &middot; title 3%</div></a><a class='team-card' href='teams/NYK.html'><span class='rank'>#9</span><div class='abbr'>NYK</div><div class='line'>12-10 &middot; Elo 1576</div><div class='line'>61% vs an average team</div><div class='line'>playoffs 95% &middot; title 4%</div></a><a class='team-card' href='teams/MIN.html'><span class='rank'>#10</span><div class='abbr'>MIN</div><div class='line'>17-6 &middot; Elo 1608</div><div class='line'>60% vs an average team</div><div class='line'>playoffs 96% &middot; title 4%</div></a><a class='team-card' href='teams/ATL.html'><span class='rank'>#11</span><div class='abbr'>ATL</div><div class='line'>13-8 &middot; Elo 1580</div><div class='line'>59% vs an average team</div><div class='line'>playoffs 91% &middot; title 1%</div></a><a class='team-card' href='teams/ORL.html'><span class='rank'>#12</span><div class='abbr'>ORL</div><div class='line'>10-10 &middot; Elo 1497</div><div class='line'>59% vs an average team</div><div class='line'>playoffs 79% &middot; title 1%</div></a><a class='team-card' href='teams/PHX.html'><span class='rank'>#13</span><div class='abbr'>PHX</div><div class='line'>10-11 &middot; Elo 1511</div><div class='line'>56% vs an average team</div><div class='line'>playoffs 47% &middot; title &lt;1%</div></a><a class='team-card' href='teams/POR.html'><span class='rank'>#14</span><div class='abbr'>POR</div><div class='line'>14-7 &middot; Elo 1580</div><div class='line'>54% vs an average team</div><div class='line'>playoffs 90% &middot; title 2%</div></a><a class='team-card' href='teams/PHI.html'><span class='rank'>#15</span><div class='abbr'>PHI</div><div class='line'>18-5 &middot; Elo 1548</div><div class='line'>53% vs an average team</div><div class='line'>playoffs 94% &middot; title 1%</div></a><a class='team-card' href='teams/TOR.html'><span class='rank'>#16</span><div class='abbr'>TOR</div><div class='line'>8-13 &middot; Elo 1505</div><div class='line'>51% vs an average team</div><div class='line'>playoffs 49% &middot; title &lt;1%</div></a><a class='team-card' href='teams/CLE.html'><span class='rank'>#17</span><div class='abbr'>CLE</div><div class='line'>9-12 &middot; Elo 1511</div><div class='line'>50% vs an average team</div><div class='line'>playoffs 61% &middot; title &lt;1%</div></a><a class='team-card' href='teams/MEM.html'><span class='rank'>#18</span><div class='abbr'>MEM</div><div class='line'>15-8 &middot; Elo 1502</div><div class='line'>47% vs an average team</div><div class='line'>playoffs 54% &middot; title &lt;1%</div></a><a class='team-card' href='teams/DAL.html'><span class='rank'>#19</span><div class='abbr'>DAL</div><div class='line'>12-9 &middot; Elo 1480</div><div class='line'>45% vs an average team</div><div class='line'>playoffs 29% &middot; title &lt;1%</div></a><a class='team-card' href='teams/IND.html'><span class='rank'>#20</span><div class='abbr'>IND</div><div class='line'>8-14 &middot; Elo 1398</div><div class='line'>45% vs an average team</div><div class='line'>playoffs 21% &middot; title 0%</div></a><a class='team-card' href='teams/LAC.html'><span class='rank'>#21</span><div class='abbr'>LAC</div><div class='line'>5-16 &middot; Elo 1449</div><div class='line'>41% vs an average team</div><div class='line'>playoffs 2% &middot; title 0%</div></a><a class='team-card' href='teams/CHA.html'><span class='rank'>#22</span><div class='abbr'>CHA</div><div class='line'>5-15 &middot; Elo 1471</div><div class='line'>41% vs an average team</div><div class='line'>playoffs 5% &middot; title 0%</div></a><a class='team-card' href='teams/GSW.html'><span class='rank'>#23</span><div class='abbr'>GSW</div><div class='line'>11-10 &middot; Elo 1472</div><div class='line'>39% vs an average team</div><div class='line'>playoffs 8% &middot; title 0%</div></a><a class='team-card' href='teams/CHI.html'><span class='rank'>#24</span><div class='abbr'>CHI</div><div class='line'>8-12 &middot; Elo 1438</div><div class='line'>35% vs an average team</div><div class='line'>playoffs 7% &middot; title 0%</div></a><a class='team-card' href='teams/WAS.html'><span class='rank'>#25</span><div class='abbr'>WAS</div><div class='line'>7-14 &middot; Elo 1351</div><div class='line'>32% vs an average team</div><div class='line'>playoffs 2% &middot; title 0%</div></a><a class='team-card' href='teams/BKN.html'><span class='rank'>#26</span><div class='abbr'>BKN</div><div class='line'>6-15 &middot; Elo 1343</div><div class='line'>30% vs an average team</div><div class='line'>playoffs &lt;1% &middot; title 0%</div></a><a class='team-card' href='teams/NOP.html'><span class='rank'>#27</span><div class='abbr'>NOP</div><div class='line'>7-16 &middot; Elo 1402</div><div class='line'>29% vs an average team</div><div class='line'>playoffs 0% &middot; title 0%</div></a><a class='team-card' href='teams/SAC.html'><span class='rank'>#28</span><div class='abbr'>SAC</div><div class='line'>2-19 &middot; Elo 1326</div><div class='line'>27% vs an average team</div><div class='line'>playoffs 0% &middot; title 0%</div></a><a class='team-card' href='teams/MIL.html'><span class='rank'>#29</span><div class='abbr'>MIL</div><div class='line'>5-18 &middot; Elo 1373</div><div class='line'>26% vs an average team</div><div class='line'>playoffs &lt;1% &middot; title 0%</div></a><a class='team-card' href='teams/UTA.html'><span class='rank'>#30</span><div class='abbr'>UTA</div><div class='line'>5-17 &middot; Elo 1376</div><div class='line'>26% vs an average team</div><div class='line'>playoffs &lt;1% &middot; title 0%</div></a></div></section>
 </main>
 <footer><div class="footer-inner">
-Updated 2026-12-03 11:34 ET &middot; Paper trading only, not betting advice. Every prediction is committed to
+Updated 2026-12-03 14:33 ET &middot; Paper trading only, not betting advice. Every prediction is committed to
 <a href="https://github.com/nojanpourjafar/nba-analyzer">the repository</a> before its game. Data: sportsdataverse (CC BY 4.0); injury reports
-from the NBA; odds from DraftKings via ESPN. JSON feed: <a href="api/today.json">today</a>,
+from the NBA; odds from DraftKings via ESPN. <a href="feed.xml">RSS feed of picks</a>. JSON feed: <a href="api/today.json">today</a>,
 <a href="api/teams.json">teams</a>.
 </div></footer>
 </div>
+<script>
+(() => {
+  const button = document.getElementById("theme-toggle");
+  if (!button) return;
+  const root = document.documentElement;
+  const dark = () => root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  const label = () => { button.textContent = dark() ? "Light mode" : "Dark mode"; };
+  button.addEventListener("click", () => {
+    root.dataset.theme = dark() ? "light" : "dark";
+    try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+    label();
+  });
+  label();
+})();
+</script>
 
 </body>
 </html>

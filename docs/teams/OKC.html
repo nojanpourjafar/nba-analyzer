@@ -11,6 +11,8 @@
 <meta property="og:url" content="https://nojanpourjafar.github.io/nba-analyzer/">
 <meta property="og:image" content="https://nojanpourjafar.github.io/nba-analyzer/figures/preview.png">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="application/rss+xml" title="NBA win probabilities: new picks" href="https://nojanpourjafar.github.io/nba-analyzer/feed.xml">
+<script>try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <style>
 .viz-root {
   color-scheme: light;
@@ -19,8 +21,9 @@
   --series-1: #257de0; --series-3: #00b894; --track: #cce3fd; --accent-soft: #e8f1fc;
   --good: #006c10; --bad: #dc3c3d;
 }
+/* Dark: the system setting, unless the visitor chose light with the toggle; or the toggle's dark. */
 @media (prefers-color-scheme: dark) {
-  .viz-root {
+  :root:where(:not([data-theme="light"])) .viz-root {
     color-scheme: dark;
     --page: #0b0b0b; --surface-1: #161718; --surface-2: #1f2123; --text-primary: #efefef; --text-secondary: #9c9c9c;
     --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
@@ -28,6 +31,16 @@
     --good: #53c556; --bad: #eb6263;
   }
 }
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface-1: #161718; --surface-2: #1f2123; --text-primary: #efefef; --text-secondary: #9c9c9c;
+  --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+  --series-1: #338ced; --series-3: #00a888; --track: #0f4a96; --accent-soft: #14253b;
+  --good: #53c556; --bad: #eb6263;
+}
+.theme-toggle { margin-left: auto; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-secondary);
+  border-radius: 8px; padding: 5px 9px; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
+.theme-toggle:hover { color: var(--text-primary); }
 * { box-sizing: border-box; }
 body { margin: 0; }
 .viz-root { background: var(--page); color: var(--text-primary); min-height: 100vh;
@@ -169,6 +182,7 @@ footer { border-top: 1px solid var(--border); margin-top: 48px; }
 <header class="topbar"><div class="topbar-inner">
 <a class="brand" href="../index.html"><span class="brand-dot"></span><span class="brand-text">NBA win probabilities</span></a>
 <nav class="nav" aria-label="Site"><a href="../index.html">Tonight</a><a href="../rankings.html">Rankings</a><a href="../record.html">Record</a><a href="../matchup.html">Matchup</a><a href="../teams.html" class="active" aria-current="page">Teams</a><a href="../players.html">Players</a><a href="../about.html">Case study</a></nav>
+<button class="theme-toggle" type="button" id="theme-toggle" aria-label="Switch between light and dark">Theme</button>
 </div></header>
 <main>
 <section class="hero"><div class="kicker"><a href="../teams.html">All teams</a></div>
@@ -178,6 +192,7 @@ footer { border-top: 1px solid var(--border); margin-top: 48px; }
 <div class="chart" data-chart><svg viewBox="0 0 760 240" role="img" aria-label="Elo rating through the season, from 1632 to 1574"><line x1="48" x2="740" y1="212.0" y2="212.0" stroke="var(--grid)"/><text x="40" y="216.0" text-anchor="end">1480</text><line x1="48" x2="740" y1="166.5" y2="166.5" stroke="var(--grid)"/><text x="40" y="170.5" text-anchor="end">1530</text><line x1="48" x2="740" y1="121.1" y2="121.1" stroke="var(--grid)"/><text x="40" y="125.1" text-anchor="end">1580</text><line x1="48" x2="740" y1="75.6" y2="75.6" stroke="var(--grid)"/><text x="40" y="79.6" text-anchor="end">1630</text><line x1="48" x2="740" y1="30.2" y2="30.2" stroke="var(--grid)"/><text x="40" y="34.2" text-anchor="end">1680</text><line x1="48" x2="740" y1="193.8" y2="193.8" stroke="var(--axis)"/><text x="54" y="187.8">league average 1500</text><polyline points="48.0,74.3 81.0,65.0 113.9,59.2 146.9,56.2 179.8,51.5 212.8,74.1 245.7,87.8 278.7,83.2 311.6,78.8 344.6,70.9 377.5,66.7 410.5,80.7 443.4,88.7 476.4,92.5 509.3,88.1 542.3,95.0 575.2,93.2 608.2,101.3 641.1,109.8 674.1,116.1 707.0,128.8 740.0,126.1" fill="none" stroke="var(--series-1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="740.0" cy="126.1" r="4" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"/><text x="48" y="234">Oct 20</text><text x="740" y="234" text-anchor="end">Now</text><line class="cross" x1="0" x2="0" y1="12" y2="212" stroke="var(--axis)" style="display:none"/></svg><div class="tip"></div><script type="application/json">{"width": 760, "x": [48.0, 81.0, 113.9, 146.9, 179.8, 212.8, 245.7, 278.7, 311.6, 344.6, 377.5, 410.5, 443.4, 476.4, 509.3, 542.3, 575.2, 608.2, 641.1, 674.1, 707.0, 740.0], "label": ["Oct 20: @ SAS, won", "Oct 22: vs DEN, won", "Oct 25: vs LAC, won", "Oct 26: vs PHX, won", "Oct 28: @ DAL, lost", "Oct 31: @ HOU, lost", "Nov 2: @ CLE, won", "Nov 4: vs CLE, won", "Nov 6: @ MEM, won", "Nov 7: vs WAS, won", "Nov 10: @ POR, lost", "Nov 11: @ POR, lost", "Nov 13: @ LAC, lost", "Nov 15: @ SAC, won", "Nov 18: vs ATL, lost", "Nov 20: vs NOP, won", "Nov 22: @ MIA, lost", "Nov 23: @ IND, lost", "Nov 25: vs MIN, lost", "Nov 28: @ MIL, lost", "Nov 30: @ BKN, won", "Now: after 11-10"], "series": [{"name": "Elo", "color": "var(--series-1)", "text": ["1632", "1642", "1648", "1651", "1657", "1632", "1617", "1622", "1627", "1635", "1640", "1624", "1616", "1611", "1616", "1609", "1611", "1602", "1592", "1585", "1572", "1574"]}]}</script></div><details><summary>Show the chart as a table</summary><div class='scroll'><table><tr><th></th><th class='num'>Elo</th></tr><tr><td>Oct 20: @ SAS, won</td><td class='num'>1632</td></tr><tr><td>Oct 22: vs DEN, won</td><td class='num'>1642</td></tr><tr><td>Oct 25: vs LAC, won</td><td class='num'>1648</td></tr><tr><td>Oct 26: vs PHX, won</td><td class='num'>1651</td></tr><tr><td>Oct 28: @ DAL, lost</td><td class='num'>1657</td></tr><tr><td>Oct 31: @ HOU, lost</td><td class='num'>1632</td></tr><tr><td>Nov 2: @ CLE, won</td><td class='num'>1617</td></tr><tr><td>Nov 4: vs CLE, won</td><td class='num'>1622</td></tr><tr><td>Nov 6: @ MEM, won</td><td class='num'>1627</td></tr><tr><td>Nov 7: vs WAS, won</td><td class='num'>1635</td></tr><tr><td>Nov 10: @ POR, lost</td><td class='num'>1640</td></tr><tr><td>Nov 11: @ POR, lost</td><td class='num'>1624</td></tr><tr><td>Nov 13: @ LAC, lost</td><td class='num'>1616</td></tr><tr><td>Nov 15: @ SAC, won</td><td class='num'>1611</td></tr><tr><td>Nov 18: vs ATL, lost</td><td class='num'>1616</td></tr><tr><td>Nov 20: vs NOP, won</td><td class='num'>1609</td></tr><tr><td>Nov 22: @ MIA, lost</td><td class='num'>1611</td></tr><tr><td>Nov 23: @ IND, lost</td><td class='num'>1602</td></tr><tr><td>Nov 25: vs MIN, lost</td><td class='num'>1592</td></tr><tr><td>Nov 28: @ MIL, lost</td><td class='num'>1585</td></tr><tr><td>Nov 30: @ BKN, won</td><td class='num'>1572</td></tr><tr><td>Now: after 11-10</td><td class='num'>1574</td></tr></table></div></details>
 <p class="note">Elo rises with wins and falls with losses, more for bigger margins and surprises. Hover for each game.</p>
 </section>
+<section class="card"><h2>Next games</h2><div class='scroll'><table><tr><th>Date</th><th>Game</th><th>Chance to win</th></tr><tr><td>Sun Dec 6</td><td>vs <a class='team' href='LAL.html'>LAL</a></td><td><div class='meter'><div class='track'><div class='fill' style='width:55%'></div></div><span>55%</span></div></td></tr><tr><td>Thu Dec 10</td><td>@ <a class='team' href='PHX.html'>PHX</a></td><td><div class='meter'><div class='track'><div class='fill' style='width:54%'></div></div><span>54%</span></div></td></tr><tr><td>Sun Dec 13</td><td>vs <a class='team' href='TOR.html'>TOR</a></td><td><div class='meter'><div class='track'><div class='fill' style='width:67%'></div></div><span>67%</span></div></td></tr><tr><td>Wed Dec 16</td><td>vs <a class='team' href='SAC.html'>SAC</a></td><td><div class='meter'><div class='track'><div class='fill' style='width:86%'></div></div><span>86%</span></div></td></tr><tr><td>Fri Dec 18</td><td>@ <a class='team' href='CHA.html'>CHA</a></td><td><div class='meter'><div class='track'><div class='fill' style='width:68%'></div></div><span>68%</span></div></td></tr></table></div><p class='note'>Both teams at full strength. The pick itself is made in the 3 hours before tip-off, with the injury report.</p></section>
 <section class="card"><h2>Playoff and title chances over time</h2><div class='legend'><span><span class='key' style='background:var(--series-1)'></span>Playoffs</span><span><span class='key' style='background:var(--series-3)'></span>Title</span></div><div class="chart" data-chart><svg viewBox="0 0 760 240" role="img" aria-label="Chances of making the playoffs and of winning the title, by day"><line x1="48" x2="740" y1="212.0" y2="212.0" stroke="var(--grid)"/><text x="40" y="216.0" text-anchor="end">0%</text><line x1="48" x2="740" y1="162.0" y2="162.0" stroke="var(--grid)"/><text x="40" y="166.0" text-anchor="end">25%</text><line x1="48" x2="740" y1="112.0" y2="112.0" stroke="var(--grid)"/><text x="40" y="116.0" text-anchor="end">50%</text><line x1="48" x2="740" y1="62.0" y2="62.0" stroke="var(--grid)"/><text x="40" y="66.0" text-anchor="end">75%</text><line x1="48" x2="740" y1="12.0" y2="12.0" stroke="var(--grid)"/><text x="40" y="16.0" text-anchor="end">100%</text><polyline points="48.0,47.0 740.0,50.2" fill="none" stroke="var(--series-1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="740.0" cy="50.2" r="4" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"/><polyline points="48.0,207.0 740.0,207.5" fill="none" stroke="var(--series-3)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="740.0" cy="207.5" r="4" fill="var(--series-3)" stroke="var(--surface-1)" stroke-width="2"/><text x="48" y="234">Dec 2</text><text x="740" y="234" text-anchor="end">Dec 3</text><line class="cross" x1="0" x2="0" y1="12" y2="212" stroke="var(--axis)" style="display:none"/></svg><div class="tip"></div><script type="application/json">{"width": 760, "x": [48.0, 740.0], "label": ["Dec 2: projected 48 wins", "Dec 3: projected 47 wins"], "series": [{"name": "playoffs", "color": "var(--series-1)", "text": ["82%", "81%"]}, {"name": "title", "color": "var(--series-3)", "text": ["2%", "2%"]}]}</script></div><details><summary>Show the chart as a table</summary><div class='scroll'><table><tr><th></th><th class='num'>playoffs</th><th class='num'>title</th></tr><tr><td>Dec 2: projected 48 wins</td><td class='num'>82%</td><td class='num'>2%</td></tr><tr><td>Dec 3: projected 47 wins</td><td class='num'>81%</td><td class='num'>2%</td></tr></table></div></details></section>
 <section class="card"><h2>Rotation</h2>
 <p class="note">Each player's expected contribution to the next game, in points of lineup value: recent minutes times his
@@ -185,12 +200,27 @@ play-by-play rating above a replacement player.</p><div class='scroll'><table><t
 <section class="card"><h2>The model's picks for OKC</h2><div class='scroll'><table><tr><th>Date</th><th>Game</th><th class='num'>Model's chance</th><th>Result</th></tr><tr><td>2026-12-02</td><td>vs BKN</td><td class='num'>84%</td><td>L 111-119 &middot; <span class='miss'>&#10007; wrong</span></td></tr><tr><td>2026-11-30</td><td>@ BKN</td><td class='num'>74%</td><td>W 109-101 &middot; <span class='ok'>&#10003; right</span></td></tr></table></div></section>
 </main>
 <footer><div class="footer-inner">
-Updated 2026-12-03 11:34 ET &middot; Paper trading only, not betting advice. Every prediction is committed to
+Updated 2026-12-03 14:33 ET &middot; Paper trading only, not betting advice. Every prediction is committed to
 <a href="https://github.com/nojanpourjafar/nba-analyzer">the repository</a> before its game. Data: sportsdataverse (CC BY 4.0); injury reports
-from the NBA; odds from DraftKings via ESPN. JSON feed: <a href="../api/today.json">today</a>,
+from the NBA; odds from DraftKings via ESPN. <a href="../feed.xml">RSS feed of picks</a>. JSON feed: <a href="../api/today.json">today</a>,
 <a href="../api/teams.json">teams</a>.
 </div></footer>
 </div>
+<script>
+(() => {
+  const button = document.getElementById("theme-toggle");
+  if (!button) return;
+  const root = document.documentElement;
+  const dark = () => root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  const label = () => { button.textContent = dark() ? "Light mode" : "Dark mode"; };
+  button.addEventListener("click", () => {
+    root.dataset.theme = dark() ? "light" : "dark";
+    try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+    label();
+  });
+  label();
+})();
+</script>
 <script>
 document.querySelectorAll("[data-chart]").forEach((wrap) => {
   const data = JSON.parse(wrap.querySelector("script").textContent);
