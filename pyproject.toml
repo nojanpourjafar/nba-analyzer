@@ -34,3 +34,4 @@ select = ["E", "F", "I", "B", "UP", "RUF"]
 "nba_analyzer/charts.py" = ["E501"]  # SVG markup and JavaScript
 "nba_analyzer/layout.py" = ["E501"]  # the site's stylesheet and page frame
 "nba_analyzer/casestudy.py" = ["E501"]  # the case study's prose
+"nba_analyzer/timemachine.py" = ["E501"]  # the time machine's markup and JavaScript

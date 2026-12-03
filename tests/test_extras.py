@@ -170,3 +170,42 @@ def test_team_pages_list_next_games_and_tonight_lists_absences():
     page = render(empty, games, today, {}, datetime(2026, 12, 2, 18), matchup=matchup)
     assert "Biggest absences tonight" in page and "Joel Embiid" in page and "Bench" not in page
     assert 'id="theme-toggle"' in page and "feed.xml" in page
+
+
+def test_time_machine_embeds_every_game_without_market_prices():
+    import json
+    import re
+
+    from nba_analyzer.timemachine import render_time_machine, time_machine_data
+
+    pred = pd.DataFrame(
+        {
+            "game_id": ["1", "2", "3"],
+            "season": ["2024-25", "2024-25", "2025-26"],
+            "date": pd.to_datetime(["2024-12-30", "2024-12-30", "2025-10-21"]),
+            "home": ["SAC", "NOP", "OKC"],
+            "away": ["DAL", "LAC", "HOU"],
+            "p_home": [0.407, 0.31, 0.7],
+            "p_model": [0.691, 0.37, None],
+            "p_market": [0.737, 0.3, 0.7],
+            "home_pts": [110, 113, 125],
+            "away_pts": [100, 116, 124],
+            "home_loss": [0.04, None, 0.0],
+            "away_loss": [6.76, 0.7, 0.0],
+        }
+    )
+    data = time_machine_data(pred)
+    assert data["seasons"] == ["2024-25"]  # games the model didn't predict are left out
+    sac = data["games"][0]
+    assert [data["teams"][sac[2]], data["teams"][sac[3]], sac[4], sac[5], sac[6], sac[7], sac[9]] == [
+        "SAC",
+        "DAL",
+        0.691,
+        0.407,
+        110,
+        100,
+        6.8,
+    ]
+    page = render_time_machine(pred)
+    raw = re.search(r'id="tm-data">(.*?)</script>', page, re.S).group(1)
+    assert json.loads(raw) == data and "0.737" not in page  # no market prices published

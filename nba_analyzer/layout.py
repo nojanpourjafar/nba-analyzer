@@ -19,6 +19,7 @@ NAV = [
     ("matchup.html", "Matchup"),
     ("teams.html", "Teams"),
     ("players.html", "Players"),
+    ("timemachine.html", "Time machine"),
     ("about.html", "Case study"),
 ]
 
