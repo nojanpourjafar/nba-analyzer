@@ -1,12 +1,30 @@
 {
- "updated_et": "2026-12-03T15:20",
+ "updated_et": "2026-12-03T16:52",
  "games": [
   {
    "game_id": "0022600337",
    "home": "MIA",
    "away": "WAS",
    "tipoff_et": "2026-12-03T19:30:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-03T21:53:52Z",
+   "pick": "MIA",
+   "spread": {
+    "model": "MIA −10.5",
+    "market_at_pick": "MIA −10.5"
+   },
+   "p_home": {
+    "model": 0.8251,
+    "elo": 0.8006,
+    "market_at_pick": 0.7856
+   },
+   "why": {
+    "results_and_home_court": 0.6677,
+    "full_rosters": 0.8253,
+    "with_injury_report": 0.8251,
+    "home_missing": "",
+    "away_missing": ""
+   }
   },
   {
    "game_id": "0022600338",
