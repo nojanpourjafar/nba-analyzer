@@ -1,5 +1,5 @@
 {
- "updated_et": "2026-12-03T16:52",
+ "updated_et": "2026-12-03T21:43",
  "games": [
   {
    "game_id": "0022600337",
@@ -38,7 +38,25 @@
    "home": "POR",
    "away": "UTA",
    "tipoff_et": "2026-12-03T22:00:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-04T02:44:37Z",
+   "pick": "POR",
+   "spread": {
+    "model": "POR −9.5",
+    "market_at_pick": "POR −10.5"
+   },
+   "p_home": {
+    "model": 0.7988,
+    "elo": 0.7969,
+    "market_at_pick": 0.7771
+   },
+   "why": {
+    "results_and_home_court": 0.6657,
+    "full_rosters": 0.8258,
+    "with_injury_report": 0.7988,
+    "home_missing": "Damian Lillard −1.8; Robert Williams III −0.9",
+    "away_missing": "Svi Mykhailiuk −0.9; Josh Green −0.8"
+   }
   }
  ]
 }
