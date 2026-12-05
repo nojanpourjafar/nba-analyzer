@@ -1,36 +1,18 @@
 {
- "updated_et": "2026-12-04T22:09",
+ "updated_et": "2026-12-05T07:40",
  "games": [
   {
-   "game_id": "0022601202",
-   "home": "ATL",
-   "away": "PHI",
-   "tipoff_et": "2026-12-04T19:00:00",
-   "status": "predicted",
-   "predicted_at": "2026-12-04T21:30:33Z",
-   "pick": "ATL",
-   "spread": {
-    "model": "ATL −3.5",
-    "market_at_pick": "PHI −1.5"
-   },
-   "p_home": {
-    "model": 0.619,
-    "elo": 0.5585,
-    "market_at_pick": 0.4978
-   },
-   "why": {
-    "results_and_home_court": 0.559,
-    "full_rosters": 0.5923,
-    "with_injury_report": 0.619,
-    "home_missing": "",
-    "away_missing": "Dean Wade −0.7"
-   }
+   "game_id": "0022601201",
+   "home": "DET",
+   "away": "BOS",
+   "tipoff_et": "2026-12-05T19:30:00",
+   "status": "predicted in the 3 hours before tip-off"
   },
   {
-   "game_id": "0022601203",
-   "home": "DAL",
-   "away": "SAS",
-   "tipoff_et": "2026-12-04T21:30:00",
+   "game_id": "0022601204",
+   "home": "POR",
+   "away": "MEM",
+   "tipoff_et": "2026-12-05T22:00:00",
    "status": "predicted in the 3 hours before tip-off"
   }
  ]
