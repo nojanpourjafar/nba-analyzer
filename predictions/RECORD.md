@@ -1,13 +1,13 @@
 # Paper-trading record
 
-Updated 2026-12-04 16:29 ET. Each game is predicted in the 3 hours before tip-off, with the latest injury report, and committed to this repository before it starts; the commit history is the timestamp.
+Updated 2026-12-04 22:09 ET. Each game is predicted in the 3 hours before tip-off, with the latest injury report, and committed to this repository before it starts; the commit history is the timestamp.
 
 ## So far
 
 | model | games | accuracy | log loss | Brier |
 |---|---|---|---|---|
-| Model (Elo + lineups) | 35 | 57.1% | 0.7612 | 0.2766 |
-| Elo only | 35 | 60.0% | 0.7242 | 0.2597 |
+| Model (Elo + lineups) | 36 | 58.3% | 0.7534 | 0.2729 |
+| Elo only | 36 | 61.1% | 0.7203 | 0.2579 |
 
 ## Against the betting market
 
@@ -15,9 +15,9 @@ DraftKings moneylines via ESPN, margin removed, recorded by the same job before 
 
 |  | games | accuracy | log loss |
 |---|---|---|---|
-| Model | 13 | 69.2% | 0.6781 |
-| Elo only | 13 | 69.2% | 0.6436 |
-| Market when the pick was locked | 13 | 61.5% | 0.6511 |
+| Model | 14 | 71.4% | 0.6639 |
+| Elo only | 14 | 71.4% | 0.6392 |
+| Market when the pick was locked | 14 | 57.1% | 0.6545 |
 | Market at close | 5 | 80.0% | 0.5055 |
 | Model, same games as the close | 5 | 80.0% | 0.4732 |
 
@@ -25,13 +25,12 @@ Paper bets: 1 unit wherever the model's chance beats the market's by 5% or more,
 
 | bets | won-lost | units | return | beat the closing line |
 |---|---|---|---|---|
-| 5 | 4-1 | +1.14 | +22.8% | 0 of 2 |
+| 6 | 5-1 | +2.06 | +34.4% | 0 of 2 |
 
 ## Latest results
 
 | date | home | away | pick | confidence | score | correct |
 |---|---|---|---|---|---|---|
-| 2026-12-01 | POR | MIN | POR | 56% | 104-113 | no |
 | 2026-12-01 | GSW | UTA | GSW | 67% | 110-114 | no |
 | 2026-12-02 | DET | MEM | DET | 65% | 97-89 | yes |
 | 2026-12-02 | PHI | DEN | DEN | 74% | 119-103 | no |
@@ -46,9 +45,4 @@ Paper bets: 1 unit wherever the model's chance beats the market's by 5% or more,
 | 2026-12-02 | SAS | TOR | SAS | 82% | 120-109 | yes |
 | 2026-12-03 | MIA | WAS | MIA | 83% | 125-121 | yes |
 | 2026-12-03 | POR | UTA | POR | 80% | 118-109 | yes |
-
-## Upcoming
-
-| date | home | away | pick | confidence |
-|---|---|---|---|---|
-| 2026-12-04 | ATL | PHI | ATL | 62% |
+| 2026-12-04 | ATL | PHI | ATL | 62% | 107-98 | yes |
