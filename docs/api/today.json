@@ -1,12 +1,30 @@
 {
- "updated_et": "2026-12-05T07:40",
+ "updated_et": "2026-12-05T16:34",
  "games": [
   {
    "game_id": "0022601201",
    "home": "DET",
    "away": "BOS",
    "tipoff_et": "2026-12-05T19:30:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-05T21:35:38Z",
+   "pick": "BOS",
+   "spread": {
+    "model": "BOS −1.5",
+    "market_at_pick": "BOS −5.5"
+   },
+   "p_home": {
+    "model": 0.4401,
+    "elo": 0.5246,
+    "market_at_pick": 0.3417
+   },
+   "why": {
+    "results_and_home_court": 0.5455,
+    "full_rosters": 0.4841,
+    "with_injury_report": 0.4401,
+    "home_missing": "Cade Cunningham −1.1",
+    "away_missing": ""
+   }
   },
   {
    "game_id": "0022601204",
