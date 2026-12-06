@@ -1,5 +1,5 @@
 {
- "updated_et": "2026-12-05T16:34",
+ "updated_et": "2026-12-05T21:49",
  "games": [
   {
    "game_id": "0022601201",
@@ -31,7 +31,25 @@
    "home": "POR",
    "away": "MEM",
    "tipoff_et": "2026-12-05T22:00:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-06T02:50:28Z",
+   "pick": "MEM",
+   "spread": {
+    "model": "pick'em",
+    "market_at_pick": "POR −3.5"
+   },
+   "p_home": {
+    "model": 0.4961,
+    "elo": 0.6624,
+    "market_at_pick": 0.6038
+   },
+   "why": {
+    "results_and_home_court": 0.6016,
+    "full_rosters": 0.6337,
+    "with_injury_report": 0.4961,
+    "home_missing": "Jrue Holiday −2.3; Damian Lillard −1.5",
+    "away_missing": ""
+   }
   }
  ]
 }
