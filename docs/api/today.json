@@ -1,55 +1,54 @@
 {
- "updated_et": "2026-12-05T22:15",
+ "updated_et": "2026-12-06T07:00",
  "games": [
   {
-   "game_id": "0022601201",
-   "home": "DET",
-   "away": "BOS",
-   "tipoff_et": "2026-12-05T19:30:00",
-   "status": "predicted",
-   "predicted_at": "2026-12-05T21:35:38Z",
-   "pick": "BOS",
-   "spread": {
-    "model": "BOS −1.5",
-    "market_at_pick": "BOS −5.5"
-   },
-   "p_home": {
-    "model": 0.4401,
-    "elo": 0.5246,
-    "market_at_pick": 0.3417
-   },
-   "why": {
-    "results_and_home_court": 0.5455,
-    "full_rosters": 0.4841,
-    "with_injury_report": 0.4401,
-    "home_missing": "Cade Cunningham −1.1",
-    "away_missing": ""
-   }
+   "game_id": "0022601205",
+   "home": "HOU",
+   "away": "PHX",
+   "tipoff_et": "2026-12-06T15:30:00",
+   "status": "predicted in the 3 hours before tip-off"
   },
   {
-   "game_id": "0022601204",
-   "home": "POR",
-   "away": "MEM",
-   "tipoff_et": "2026-12-05T22:00:00",
-   "status": "predicted",
-   "predicted_at": "2026-12-06T02:50:28Z",
-   "pick": "MEM",
-   "spread": {
-    "model": "pick'em",
-    "market_at_pick": "POR −3.5"
-   },
-   "p_home": {
-    "model": 0.4961,
-    "elo": 0.6624,
-    "market_at_pick": 0.6038
-   },
-   "why": {
-    "results_and_home_court": 0.6016,
-    "full_rosters": 0.6337,
-    "with_injury_report": 0.4961,
-    "home_missing": "Jrue Holiday −2.3; Damian Lillard −1.5",
-    "away_missing": ""
-   }
+   "game_id": "0022601206",
+   "home": "UTA",
+   "away": "MIL",
+   "tipoff_et": "2026-12-06T17:00:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022601207",
+   "home": "CLE",
+   "away": "ORL",
+   "tipoff_et": "2026-12-06T18:00:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022601208",
+   "home": "NYK",
+   "away": "WAS",
+   "tipoff_et": "2026-12-06T18:00:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022601209",
+   "home": "MIN",
+   "away": "LAC",
+   "tipoff_et": "2026-12-06T19:00:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022601210",
+   "home": "OKC",
+   "away": "LAL",
+   "tipoff_et": "2026-12-06T19:00:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022601211",
+   "home": "DEN",
+   "away": "SAC",
+   "tipoff_et": "2026-12-06T21:00:00",
+   "status": "predicted in the 3 hours before tip-off"
   }
  ]
 }
