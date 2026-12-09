@@ -1,16 +1,16 @@
 name: Paper trading
 
-# Every hour through the NBA day: grade finished games and predict any game tipping off within
+# All through the NBA day: grade finished games and predict any game tipping off within
 # the next 3 hours, so predictions use nearly the injury news the backtest does. Each game gets
-# about three chances to be predicted, which also covers GitHub skipping a scheduled run. A game's
+# about twelve chances to be predicted, which also covers GitHub skipping scheduled runs. A game's
 # first prediction is never changed and games that may have started are skipped. The commit is
 # the public timestamp proving each prediction came before its game.
 on:
   schedule:
-    - cron: "17 0-3,13-23 * * *" # hourly, 8:17 AM to 10:17 PM ET in winter (9:17 to 11:17 in summer)
-    # GitHub skips many scheduled runs when it is busy, so a second slot each hour doubles the
-    # chances; a run with nothing new commits nothing.
-    - cron: "47 0-3,13-23 * * *"
+    # Every 15 minutes, 8 AM to 11 PM ET in winter (9 AM to midnight in summer). GitHub skips many
+    # scheduled runs and fires the rest in bursts: on Dec 3-8 a third of games got no run in their
+    # 3-hour window with two slots an hour, so there are four. A run with nothing new commits nothing.
+    - cron: "7,22,37,52 0-3,13-23 * * *"
   workflow_dispatch:
 
 permissions:

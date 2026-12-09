@@ -158,9 +158,12 @@ Games through December 1 were predicted up to a day ahead; from December 2 on, e
 predicted in the 3 hours before its tip-off. Locked predictions are never re-made with a newer
 model or fresher news.
 
-Missed games: Cleveland at Chicago on December 3, 2026 has no prediction. GitHub skipped every
-scheduled run in the three hours before its tip-off and the backup run came after it started,
-so no pick was made; a pick made after tip-off would not be a prediction.
+Missed games: from December 3 to 8, 2026, 9 of 31 games got no prediction because GitHub ran no
+scheduled job in the three hours before their tip-off (it skips many scheduled runs and fires the
+rest in bursts; on December 7 nothing ran between 9:17 AM and 10:31 PM ET). A pick made after
+tip-off would not be a prediction, so those games are simply absent: CLE-CHI (Dec 3), SAS-DAL
+(Dec 4), PHX-HOU and SAC-DEN (Dec 6), MIA-IND, CHA-TOR, BKN-CHI and GSW-NOP (Dec 7), BOS-ATL
+(Dec 8). From December 9 the job is scheduled every 15 minutes instead of twice an hour.
 
 <details>
 <summary><b>Tuning without fooling yourself</b></summary>

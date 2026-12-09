@@ -49,7 +49,7 @@ each season predicted by a model fitted only on earlier seasons:
 
 ## The live site
 
-An hourly [GitHub Actions job](.github/workflows/paper_trade.yml) predicts each game in the 3
+A [GitHub Actions job](.github/workflows/paper_trade.yml), scheduled every 15 minutes, predicts each game in the 3
 hours before tip-off with exactly the evaluated model and the NBA's latest injury report, then
 rebuilds **[the site](https://nojanpourjafar.github.io/nba-analyzer/)**:
 
