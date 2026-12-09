@@ -1,37 +1,4 @@
 {
- "updated_et": "2026-12-08T19:06",
- "games": [
-  {
-   "game_id": "0022601229",
-   "home": "ATL",
-   "away": "BOS",
-   "tipoff_et": "2026-12-08T19:00:00",
-   "status": "predicted in the 3 hours before tip-off"
-  },
-  {
-   "game_id": "0022601230",
-   "home": "MEM",
-   "away": "SAS",
-   "tipoff_et": "2026-12-08T21:30:00",
-   "status": "predicted",
-   "predicted_at": "2026-12-09T00:06:58Z",
-   "pick": "SAS",
-   "spread": {
-    "model": "SAS −7",
-    "market_at_pick": "SAS −9.5"
-   },
-   "p_home": {
-    "model": 0.2727,
-    "elo": 0.324,
-    "market_at_pick": 0.2332
-   },
-   "why": {
-    "results_and_home_court": 0.463,
-    "full_rosters": 0.3406,
-    "with_injury_report": 0.2727,
-    "home_missing": "Ty Jerome −1.2; Cedric Coward (questionable) −1.1",
-    "away_missing": "Luke Kornet −0.7"
-   }
-  }
- ]
+ "updated_et": "2026-12-09T06:18",
+ "games": []
 }

@@ -1,13 +1,13 @@
 # Paper-trading record
 
-Updated 2026-12-08 19:06 ET. Each game is predicted in the 3 hours before tip-off, with the latest injury report, and committed to this repository before it starts; the commit history is the timestamp.
+Updated 2026-12-09 06:18 ET. Each game is predicted in the 3 hours before tip-off, with the latest injury report, and committed to this repository before it starts; the commit history is the timestamp.
 
 ## So far
 
 | model | games | accuracy | log loss | Brier |
 |---|---|---|---|---|
-| Model (Elo + lineups) | 43 | 60.5% | 0.7554 | 0.2731 |
-| Elo only | 43 | 58.1% | 0.7397 | 0.2670 |
+| Model (Elo + lineups) | 44 | 61.4% | 0.7454 | 0.2686 |
+| Elo only | 44 | 59.1% | 0.7318 | 0.2634 |
 
 ## Against the betting market
 
@@ -15,9 +15,9 @@ DraftKings moneylines via ESPN, margin removed, recorded by the same job before 
 
 |  | games | accuracy | log loss |
 |---|---|---|---|
-| Model | 21 | 71.4% | 0.6978 |
-| Elo only | 21 | 61.9% | 0.7060 |
-| Market when the pick was locked | 21 | 52.4% | 0.6841 |
+| Model | 22 | 72.7% | 0.6805 |
+| Elo only | 22 | 63.6% | 0.6917 |
+| Market when the pick was locked | 22 | 54.5% | 0.6650 |
 | Market at close | 7 | 71.4% | 0.5729 |
 | Model, same games as the close | 7 | 85.7% | 0.5308 |
 
@@ -31,7 +31,6 @@ Paper bets: 1 unit wherever the model's chance beats the market's by 5% or more,
 
 | date | home | away | pick | confidence | score | correct |
 |---|---|---|---|---|---|---|
-| 2026-12-02 | OKC | BKN | OKC | 84% | 111-119 | no |
 | 2026-12-02 | PHX | SAC | PHX | 83% | 116-101 | yes |
 | 2026-12-02 | LAC | MIN | MIN | 60% | 122-124 | yes |
 | 2026-12-02 | ATL | IND | ATL | 71% | 119-127 | no |
@@ -46,9 +45,4 @@ Paper bets: 1 unit wherever the model's chance beats the market's by 5% or more,
 | 2026-12-06 | NYK | WAS | NYK | 82% | 112-115 | no |
 | 2026-12-06 | MIN | LAC | MIN | 70% | 105-104 | yes |
 | 2026-12-06 | OKC | LAL | OKC | 54% | 113-117 | no |
-
-## Upcoming
-
-| date | home | away | pick | confidence |
-|---|---|---|---|---|
-| 2026-12-08 | MEM | SAS | SAS | 73% |
+| 2026-12-08 | MEM | SAS | SAS | 73% | 91-109 | yes |
