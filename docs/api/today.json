@@ -1,46 +1,18 @@
 {
- "updated_et": "2026-12-13T00:11",
+ "updated_et": "2026-12-15T05:46",
  "games": [
   {
-   "game_id": "0022600349",
-   "home": "BKN",
-   "away": "BOS",
-   "tipoff_et": "2026-12-13T15:00:00",
+   "game_id": "0022600366",
+   "home": "CLE",
+   "away": "SAS",
+   "tipoff_et": "2026-12-15T20:00:00",
    "status": "predicted in the 3 hours before tip-off"
   },
   {
-   "game_id": "0022600350",
-   "home": "OKC",
-   "away": "TOR",
-   "tipoff_et": "2026-12-13T15:30:00",
-   "status": "predicted in the 3 hours before tip-off"
-  },
-  {
-   "game_id": "0022600351",
-   "home": "IND",
-   "away": "DET",
-   "tipoff_et": "2026-12-13T17:00:00",
-   "status": "predicted in the 3 hours before tip-off"
-  },
-  {
-   "game_id": "0022600352",
-   "home": "CHI",
-   "away": "HOU",
-   "tipoff_et": "2026-12-13T18:00:00",
-   "status": "predicted in the 3 hours before tip-off"
-  },
-  {
-   "game_id": "0022600353",
-   "home": "SAS",
-   "away": "LAC",
-   "tipoff_et": "2026-12-13T19:00:00",
-   "status": "predicted in the 3 hours before tip-off"
-  },
-  {
-   "game_id": "0022600354",
-   "home": "SAC",
-   "away": "NOP",
-   "tipoff_et": "2026-12-13T21:00:00",
+   "game_id": "0022600367",
+   "home": "POR",
+   "away": "DEN",
+   "tipoff_et": "2026-12-15T23:00:00",
    "status": "predicted in the 3 hours before tip-off"
   }
  ]
