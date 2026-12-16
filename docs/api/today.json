@@ -1,18 +1,95 @@
 {
- "updated_et": "2026-12-15T05:46",
+ "updated_et": "2026-12-16T01:31",
  "games": [
   {
-   "game_id": "0022600366",
-   "home": "CLE",
-   "away": "SAS",
-   "tipoff_et": "2026-12-15T20:00:00",
+   "game_id": "0022600368",
+   "home": "BOS",
+   "away": "WAS",
+   "tipoff_et": "2026-12-16T19:00:00",
    "status": "predicted in the 3 hours before tip-off"
   },
   {
-   "game_id": "0022600367",
-   "home": "POR",
-   "away": "DEN",
-   "tipoff_et": "2026-12-15T23:00:00",
+   "game_id": "0022600369",
+   "home": "CHA",
+   "away": "LAC",
+   "tipoff_et": "2026-12-16T19:00:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600370",
+   "home": "DET",
+   "away": "PHX",
+   "tipoff_et": "2026-12-16T19:00:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600371",
+   "home": "IND",
+   "away": "GSW",
+   "tipoff_et": "2026-12-16T19:00:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600372",
+   "home": "ORL",
+   "away": "CLE",
+   "tipoff_et": "2026-12-16T19:00:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600373",
+   "home": "BKN",
+   "away": "DAL",
+   "tipoff_et": "2026-12-16T19:30:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600374",
+   "home": "TOR",
+   "away": "SAS",
+   "tipoff_et": "2026-12-16T19:30:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600375",
+   "home": "CHI",
+   "away": "UTA",
+   "tipoff_et": "2026-12-16T20:00:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600376",
+   "home": "MEM",
+   "away": "MIA",
+   "tipoff_et": "2026-12-16T20:00:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600377",
+   "home": "NOP",
+   "away": "NYK",
+   "tipoff_et": "2026-12-16T20:00:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600378",
+   "home": "OKC",
+   "away": "SAC",
+   "tipoff_et": "2026-12-16T20:00:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600379",
+   "home": "HOU",
+   "away": "MIL",
+   "tipoff_et": "2026-12-16T20:30:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600380",
+   "home": "MIN",
+   "away": "LAL",
+   "tipoff_et": "2026-12-16T21:30:00",
    "status": "predicted in the 3 hours before tip-off"
   }
  ]
