@@ -1,5 +1,5 @@
 {
- "updated_et": "2026-12-16T16:41",
+ "updated_et": "2026-12-16T20:57",
  "games": [
   {
    "game_id": "0022600368",
@@ -216,7 +216,25 @@
    "home": "MIN",
    "away": "LAL",
    "tipoff_et": "2026-12-16T21:30:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-17T01:58:35Z",
+   "pick": "LAL",
+   "spread": {
+    "model": "LAL −1",
+    "market_at_pick": "LAL −1.5"
+   },
+   "p_home": {
+    "model": 0.467,
+    "elo": 0.5536,
+    "market_at_pick": 0.4956
+   },
+   "why": {
+    "results_and_home_court": 0.5566,
+    "full_rosters": 0.5396,
+    "with_injury_report": 0.467,
+    "home_missing": "Joan Beringer −1.2; Bones Hyland (questionable) −0.5",
+    "away_missing": ""
+   }
   }
  ]
 }
