@@ -1,240 +1,26 @@
 {
- "updated_et": "2026-12-16T20:57",
+ "updated_et": "2026-12-17T03:21",
  "games": [
   {
-   "game_id": "0022600368",
-   "home": "BOS",
-   "away": "WAS",
-   "tipoff_et": "2026-12-16T19:00:00",
-   "status": "predicted",
-   "predicted_at": "2026-12-16T21:42:46Z",
-   "pick": "BOS",
-   "spread": {
-    "model": "BOS −12.5",
-    "market_at_pick": "BOS −11.5"
-   },
-   "p_home": {
-    "model": 0.8631,
-    "elo": 0.8786,
-    "market_at_pick": 0.8113
-   },
-   "why": {
-    "results_and_home_court": 0.7159,
-    "full_rosters": 0.9099,
-    "with_injury_report": 0.8631,
-    "home_missing": "Derrick White −2.8",
-    "away_missing": ""
-   }
-  },
-  {
-   "game_id": "0022600369",
-   "home": "CHA",
-   "away": "LAC",
-   "tipoff_et": "2026-12-16T19:00:00",
-   "status": "predicted",
-   "predicted_at": "2026-12-16T21:42:46Z",
-   "pick": "CHA",
-   "spread": {
-    "model": "CHA −2.5",
-    "market_at_pick": "CHA −3.5"
-   },
-   "p_home": {
-    "model": 0.5811,
-    "elo": 0.5886,
-    "market_at_pick": 0.5912
-   },
-   "why": {
-    "results_and_home_court": 0.5705,
-    "full_rosters": 0.5768,
-    "with_injury_report": 0.5811,
-    "home_missing": "",
-    "away_missing": ""
-   }
-  },
-  {
-   "game_id": "0022600370",
-   "home": "DET",
-   "away": "PHX",
-   "tipoff_et": "2026-12-16T19:00:00",
-   "status": "predicted",
-   "predicted_at": "2026-12-16T21:42:46Z",
-   "pick": "DET",
-   "spread": {
-    "model": "DET −4.5",
-    "market_at_pick": "DET −5.5"
-   },
-   "p_home": {
-    "model": 0.6525,
-    "elo": 0.6712,
-    "market_at_pick": 0.6419
-   },
-   "why": {
-    "results_and_home_court": 0.6045,
-    "full_rosters": 0.6793,
-    "with_injury_report": 0.6525,
-    "home_missing": "Paul Reed −1.0; Isaiah Joe (questionable) −1.0; Javonte Green −0.6",
-    "away_missing": "Collin Gillespie −1.6; Luke Kennard −0.5"
-   }
-  },
-  {
-   "game_id": "0022600371",
+   "game_id": "0022600381",
    "home": "IND",
-   "away": "GSW",
-   "tipoff_et": "2026-12-16T19:00:00",
-   "status": "predicted",
-   "predicted_at": "2026-12-16T21:42:46Z",
-   "pick": "IND",
-   "spread": {
-    "model": "IND −2.5",
-    "market_at_pick": "IND −4.5"
-   },
-   "p_home": {
-    "model": 0.5942,
-    "elo": 0.4765,
-    "market_at_pick": 0.6145
-   },
-   "why": {
-    "results_and_home_court": 0.5263,
-    "full_rosters": 0.5472,
-    "with_injury_report": 0.5942,
-    "home_missing": "Quenton Jackson −0.4",
-    "away_missing": "Stephen Curry −1.5; Draymond Green (questionable) −0.4"
-   }
+   "away": "POR",
+   "tipoff_et": "2026-12-17T19:00:00",
+   "status": "predicted in the 3 hours before tip-off"
   },
   {
-   "game_id": "0022600372",
-   "home": "ORL",
-   "away": "CLE",
-   "tipoff_et": "2026-12-16T19:00:00",
-   "status": "predicted",
-   "predicted_at": "2026-12-16T21:42:46Z",
-   "pick": "ORL",
-   "spread": {
-    "model": "ORL −2",
-    "market_at_pick": "ORL −2.5"
-   },
-   "p_home": {
-    "model": 0.5728,
-    "elo": 0.6938,
-    "market_at_pick": 0.5635
-   },
-   "why": {
-    "results_and_home_court": 0.6144,
-    "full_rosters": 0.6701,
-    "with_injury_report": 0.5728,
-    "home_missing": "Franz Wagner −2.5",
-    "away_missing": ""
-   }
-  },
-  {
-   "game_id": "0022600373",
-   "home": "BKN",
+   "game_id": "0022600382",
+   "home": "PHI",
    "away": "DAL",
-   "tipoff_et": "2026-12-16T19:30:00",
-   "status": "predicted",
-   "predicted_at": "2026-12-16T21:42:46Z",
-   "pick": "DAL",
-   "spread": {
-    "model": "DAL −1",
-    "market_at_pick": "DAL −4.5"
-   },
-   "p_home": {
-    "model": 0.4665,
-    "elo": 0.3927,
-    "market_at_pick": 0.3704
-   },
-   "why": {
-    "results_and_home_court": 0.4926,
-    "full_rosters": 0.4415,
-    "with_injury_report": 0.4665,
-    "home_missing": "",
-    "away_missing": "P.J. Washington −0.6"
-   }
-  },
-  {
-   "game_id": "0022600374",
-   "home": "TOR",
-   "away": "SAS",
-   "tipoff_et": "2026-12-16T19:30:00",
-   "status": "predicted",
-   "predicted_at": "2026-12-16T21:42:46Z",
-   "pick": "TOR",
-   "spread": {
-    "model": "TOR −1.5",
-    "market_at_pick": "TOR −4.5"
-   },
-   "p_home": {
-    "model": 0.5488,
-    "elo": 0.3608,
-    "market_at_pick": 0.5986
-   },
-   "why": {
-    "results_and_home_court": 0.4791,
-    "full_rosters": 0.3555,
-    "with_injury_report": 0.5488,
-    "home_missing": "",
-    "away_missing": "Victor Wembanyama (questionable) −2.3; De'Aaron Fox −1.3; Dylan Harper (questionable) −0.6; Luke Kornet −0.5"
-   }
-  },
-  {
-   "game_id": "0022600375",
-   "home": "CHI",
-   "away": "UTA",
-   "tipoff_et": "2026-12-16T20:00:00",
+   "tipoff_et": "2026-12-17T19:00:00",
    "status": "predicted in the 3 hours before tip-off"
   },
   {
-   "game_id": "0022600376",
-   "home": "MEM",
-   "away": "MIA",
-   "tipoff_et": "2026-12-16T20:00:00",
+   "game_id": "0022600383",
+   "home": "DEN",
+   "away": "ATL",
+   "tipoff_et": "2026-12-17T21:00:00",
    "status": "predicted in the 3 hours before tip-off"
-  },
-  {
-   "game_id": "0022600377",
-   "home": "NOP",
-   "away": "NYK",
-   "tipoff_et": "2026-12-16T20:00:00",
-   "status": "predicted in the 3 hours before tip-off"
-  },
-  {
-   "game_id": "0022600378",
-   "home": "OKC",
-   "away": "SAC",
-   "tipoff_et": "2026-12-16T20:00:00",
-   "status": "predicted in the 3 hours before tip-off"
-  },
-  {
-   "game_id": "0022600379",
-   "home": "HOU",
-   "away": "MIL",
-   "tipoff_et": "2026-12-16T20:30:00",
-   "status": "predicted in the 3 hours before tip-off"
-  },
-  {
-   "game_id": "0022600380",
-   "home": "MIN",
-   "away": "LAL",
-   "tipoff_et": "2026-12-16T21:30:00",
-   "status": "predicted",
-   "predicted_at": "2026-12-17T01:58:35Z",
-   "pick": "LAL",
-   "spread": {
-    "model": "LAL −1",
-    "market_at_pick": "LAL −1.5"
-   },
-   "p_home": {
-    "model": 0.467,
-    "elo": 0.5536,
-    "market_at_pick": 0.4956
-   },
-   "why": {
-    "results_and_home_court": 0.5566,
-    "full_rosters": 0.5396,
-    "with_injury_report": 0.467,
-    "home_missing": "Joan Beringer −1.2; Bones Hyland (questionable) −0.5",
-    "away_missing": ""
-   }
   }
  ]
 }
