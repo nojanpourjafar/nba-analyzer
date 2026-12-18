@@ -1,5 +1,5 @@
 {
- "updated_et": "2026-12-17T17:28",
+ "updated_et": "2026-12-17T20:44",
  "games": [
   {
    "game_id": "0022600381",
@@ -56,7 +56,25 @@
    "home": "DEN",
    "away": "ATL",
    "tipoff_et": "2026-12-17T21:00:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-18T01:45:32Z",
+   "pick": "DEN",
+   "spread": {
+    "model": "DEN −5",
+    "market_at_pick": "DEN −4.5"
+   },
+   "p_home": {
+    "model": 0.6786,
+    "elo": 0.5327,
+    "market_at_pick": 0.6145
+   },
+   "why": {
+    "results_and_home_court": 0.5483,
+    "full_rosters": 0.634,
+    "with_injury_report": 0.6786,
+    "home_missing": "",
+    "away_missing": "Jalen Johnson −1.2"
+   }
   }
  ]
 }
