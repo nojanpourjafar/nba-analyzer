@@ -1,6 +1,6 @@
 # Paper-trading record
 
-Updated 2026-12-18 02:24 ET. Each game is predicted in the 3 hours before tip-off, with the latest injury report, and committed to this repository before it starts; the commit history is the timestamp.
+Updated 2026-12-18 16:54 ET. Each game is predicted in the 3 hours before tip-off, with the latest injury report, and committed to this repository before it starts; the commit history is the timestamp.
 
 ## So far
 
@@ -46,3 +46,14 @@ Paper bets: 1 unit wherever the model's chance beats the market's by 5% or more,
 | 2026-12-17 | IND | POR | IND | 52% | 100-108 | no |
 | 2026-12-17 | PHI | DAL | PHI | 69% | 111-108 | yes |
 | 2026-12-17 | DEN | ATL | DEN | 68% | 115-122 | no |
+
+## Upcoming
+
+| date | home | away | pick | confidence |
+|---|---|---|---|---|
+| 2026-12-18 | CHA | OKC | OKC | 62% |
+| 2026-12-18 | WAS | NYK | NYK | 75% |
+| 2026-12-18 | BOS | UTA | BOS | 91% |
+| 2026-12-18 | BKN | ORL | ORL | 56% |
+| 2026-12-18 | DET | CLE | DET | 55% |
+| 2026-12-18 | TOR | GSW | TOR | 58% |

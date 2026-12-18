@@ -1,12 +1,30 @@
 {
- "updated_et": "2026-12-18T02:24",
+ "updated_et": "2026-12-18T16:54",
  "games": [
   {
    "game_id": "0022600384",
    "home": "CHA",
    "away": "OKC",
    "tipoff_et": "2026-12-18T19:00:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-18T21:55:55Z",
+   "pick": "OKC",
+   "spread": {
+    "model": "OKC −3.5",
+    "market_at_pick": "OKC −3.5"
+   },
+   "p_home": {
+    "model": 0.3794,
+    "elo": 0.413,
+    "market_at_pick": 0.4014
+   },
+   "why": {
+    "results_and_home_court": 0.5003,
+    "full_rosters": 0.3477,
+    "with_injury_report": 0.3794,
+    "home_missing": "Coby White −1.2",
+    "away_missing": "Alex Caruso −2.0"
+   }
   },
   {
    "game_id": "0022600385",
@@ -20,35 +38,125 @@
    "home": "WAS",
    "away": "NYK",
    "tipoff_et": "2026-12-18T19:00:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-18T21:55:55Z",
+   "pick": "NYK",
+   "spread": {
+    "model": "NYK −7.5",
+    "market_at_pick": "NYK −7.5"
+   },
+   "p_home": {
+    "model": 0.2466,
+    "elo": 0.2597,
+    "market_at_pick": 0.3088
+   },
+   "why": {
+    "results_and_home_court": 0.4315,
+    "full_rosters": 0.2427,
+    "with_injury_report": 0.2466,
+    "home_missing": "Alex Sarr (questionable) −0.7",
+    "away_missing": "Miles McBride −0.6"
+   }
   },
   {
    "game_id": "0022600387",
    "home": "BOS",
    "away": "UTA",
    "tipoff_et": "2026-12-18T19:30:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-18T21:55:55Z",
+   "pick": "BOS",
+   "spread": {
+    "model": "BOS −15",
+    "market_at_pick": "BOS −12.5"
+   },
+   "p_home": {
+    "model": 0.9123,
+    "elo": 0.8665,
+    "market_at_pick": 0.8251
+   },
+   "why": {
+    "results_and_home_court": 0.7078,
+    "full_rosters": 0.909,
+    "with_injury_report": 0.9123,
+    "home_missing": "Baylor Scheierman (questionable) −0.5",
+    "away_missing": "Darryn Peterson −0.7"
+   }
   },
   {
    "game_id": "0022600388",
    "home": "BKN",
    "away": "ORL",
    "tipoff_et": "2026-12-18T19:30:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-18T21:55:55Z",
+   "pick": "ORL",
+   "spread": {
+    "model": "ORL −1.5",
+    "market_at_pick": "ORL −3.5"
+   },
+   "p_home": {
+    "model": 0.4415,
+    "elo": 0.3571,
+    "market_at_pick": 0.4082
+   },
+   "why": {
+    "results_and_home_court": 0.4768,
+    "full_rosters": 0.3298,
+    "with_injury_report": 0.4415,
+    "home_missing": "",
+    "away_missing": "Franz Wagner −2.2; Wendell Carter Jr. (questionable) −0.7"
+   }
   },
   {
    "game_id": "0022600389",
    "home": "DET",
    "away": "CLE",
    "tipoff_et": "2026-12-18T19:30:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-18T21:55:55Z",
+   "pick": "DET",
+   "spread": {
+    "model": "DET −1.5",
+    "market_at_pick": "DET −1.5"
+   },
+   "p_home": {
+    "model": 0.5483,
+    "elo": 0.6681,
+    "market_at_pick": 0.5033
+   },
+   "why": {
+    "results_and_home_court": 0.6033,
+    "full_rosters": 0.6373,
+    "with_injury_report": 0.5483,
+    "home_missing": "Isaiah Joe (questionable) −0.9; Paul Reed −0.8; Javonte Green −0.5",
+    "away_missing": ""
+   }
   },
   {
    "game_id": "0022600390",
    "home": "TOR",
    "away": "GSW",
    "tipoff_et": "2026-12-18T19:00:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-18T21:55:55Z",
+   "pick": "TOR",
+   "spread": {
+    "model": "TOR −2",
+    "market_at_pick": "GSW −2.5"
+   },
+   "p_home": {
+    "model": 0.5752,
+    "elo": 0.5667,
+    "market_at_pick": 0.4286
+   },
+   "why": {
+    "results_and_home_court": 0.5616,
+    "full_rosters": 0.5876,
+    "with_injury_report": 0.5752,
+    "home_missing": "Scottie Barnes −1.9",
+    "away_missing": "Draymond Green −0.8; Stephen Curry (questionable) −0.7; De'Anthony Melton (questionable) −0.5"
+   }
   },
   {
    "game_id": "0022600391",
