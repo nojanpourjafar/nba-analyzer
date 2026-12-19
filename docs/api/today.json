@@ -1,5 +1,5 @@
 {
- "updated_et": "2026-12-19T15:31",
+ "updated_et": "2026-12-19T18:29",
  "games": [
   {
    "game_id": "0022600396",
@@ -31,21 +31,75 @@
    "home": "ATL",
    "away": "ORL",
    "tipoff_et": "2026-12-19T19:00:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-19T23:30:22Z",
+   "pick": "ATL",
+   "spread": {
+    "model": "pick'em",
+    "market_at_pick": "ATL −3.5"
+   },
+   "p_home": {
+    "model": 0.5022,
+    "elo": 0.6115,
+    "market_at_pick": 0.5912
+   },
+   "why": {
+    "results_and_home_court": 0.5796,
+    "full_rosters": 0.4942,
+    "with_injury_report": 0.5022,
+    "home_missing": "Jalen Johnson −1.0; Aaron Wiggins −1.0",
+    "away_missing": "Franz Wagner −2.2"
+   }
   },
   {
    "game_id": "0022600398",
    "home": "DAL",
    "away": "CHI",
    "tipoff_et": "2026-12-19T20:00:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-19T23:30:22Z",
+   "pick": "DAL",
+   "spread": {
+    "model": "DAL −5",
+    "market_at_pick": "DAL −6.5"
+   },
+   "p_home": {
+    "model": 0.672,
+    "elo": 0.6286,
+    "market_at_pick": 0.669
+   },
+   "why": {
+    "results_and_home_court": 0.5867,
+    "full_rosters": 0.6896,
+    "with_injury_report": 0.672,
+    "home_missing": "Kyrie Irving −1.9; P.J. Washington −0.5",
+    "away_missing": "Jalen Smith −1.5"
+   }
   },
   {
    "game_id": "0022600399",
    "home": "DEN",
    "away": "LAL",
    "tipoff_et": "2026-12-19T21:00:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-19T23:30:22Z",
+   "pick": "DEN",
+   "spread": {
+    "model": "DEN −4.5",
+    "market_at_pick": "DEN −7.5"
+   },
+   "p_home": {
+    "model": 0.6629,
+    "elo": 0.4466,
+    "market_at_pick": 0.6969
+   },
+   "why": {
+    "results_and_home_court": 0.5139,
+    "full_rosters": 0.5303,
+    "with_injury_report": 0.6629,
+    "home_missing": "",
+    "away_missing": "Luka Dončić −2.8; Matisse Thybulle (questionable) −0.6"
+   }
   }
  ]
 }
