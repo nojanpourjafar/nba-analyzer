@@ -1,6 +1,6 @@
 # Paper-trading record
 
-Updated 2026-12-19 01:32 ET. Each game is predicted in the 3 hours before tip-off, with the latest injury report, and committed to this repository before it starts; the commit history is the timestamp.
+Updated 2026-12-19 15:31 ET. Each game is predicted in the 3 hours before tip-off, with the latest injury report, and committed to this repository before it starts; the commit history is the timestamp.
 
 ## So far
 
@@ -46,3 +46,9 @@ Paper bets: 1 unit wherever the model's chance beats the market's by 5% or more,
 | 2026-12-18 | BKN | ORL | ORL | 56% | 97-101 | yes |
 | 2026-12-18 | DET | CLE | DET | 55% | 118-109 | yes |
 | 2026-12-18 | TOR | GSW | TOR | 58% | 115-112 | yes |
+
+## Upcoming
+
+| date | home | away | pick | confidence |
+|---|---|---|---|---|
+| 2026-12-19 | CHA | POR | POR | 50% |

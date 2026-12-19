@@ -1,12 +1,30 @@
 {
- "updated_et": "2026-12-19T01:32",
+ "updated_et": "2026-12-19T15:31",
  "games": [
   {
    "game_id": "0022600396",
    "home": "CHA",
    "away": "POR",
    "tipoff_et": "2026-12-19T18:00:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-19T20:32:50Z",
+   "pick": "POR",
+   "spread": {
+    "model": "pick'em",
+    "market_at_pick": "POR −3.5"
+   },
+   "p_home": {
+    "model": 0.4963,
+    "elo": 0.466,
+    "market_at_pick": 0.4066
+   },
+   "why": {
+    "results_and_home_court": 0.5217,
+    "full_rosters": 0.4635,
+    "with_injury_report": 0.4963,
+    "home_missing": "",
+    "away_missing": "Jrue Holiday (questionable) −0.6"
+   }
   },
   {
    "game_id": "0022600397",
