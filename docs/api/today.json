@@ -1,19 +1,55 @@
 {
- "updated_et": "2026-12-20T03:33",
+ "updated_et": "2026-12-20T12:44",
  "games": [
   {
    "game_id": "0022600400",
    "home": "BKN",
    "away": "WAS",
    "tipoff_et": "2026-12-20T15:00:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-20T17:45:01Z",
+   "pick": "BKN",
+   "spread": {
+    "model": "BKN −5.5",
+    "market_at_pick": "BKN −2.5"
+   },
+   "p_home": {
+    "model": 0.6831,
+    "elo": 0.5789,
+    "market_at_pick": 0.5514
+   },
+   "why": {
+    "results_and_home_court": 0.5664,
+    "full_rosters": 0.6392,
+    "with_injury_report": 0.6831,
+    "home_missing": "",
+    "away_missing": "Anthony Davis (questionable) −1.1"
+   }
   },
   {
    "game_id": "0022600401",
    "home": "TOR",
    "away": "HOU",
    "tipoff_et": "2026-12-20T15:30:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-20T17:45:01Z",
+   "pick": "HOU",
+   "spread": {
+    "model": "HOU −8.5",
+    "market_at_pick": "HOU −8.5"
+   },
+   "p_home": {
+    "model": 0.2193,
+    "elo": 0.3496,
+    "market_at_pick": 0.2777
+   },
+   "why": {
+    "results_and_home_court": 0.4735,
+    "full_rosters": 0.2961,
+    "with_injury_report": 0.2193,
+    "home_missing": "Scottie Barnes −1.7; Jakob Poeltl (questionable) −0.8; Jamal Shead (questionable) −0.5",
+    "away_missing": "Steven Adams −0.7"
+   }
   },
   {
    "game_id": "0022600402",
