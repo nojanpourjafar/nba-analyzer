@@ -1,6 +1,6 @@
 # Paper-trading record
 
-Updated 2026-12-20 12:44 ET. Each game is predicted in the 3 hours before tip-off, with the latest injury report, and committed to this repository before it starts; the commit history is the timestamp.
+Updated 2026-12-20 15:49 ET. Each game is predicted in the 3 hours before tip-off, with the latest injury report, and committed to this repository before it starts; the commit history is the timestamp.
 
 ## So far
 
@@ -53,3 +53,6 @@ Paper bets: 1 unit wherever the model's chance beats the market's by 5% or more,
 |---|---|---|---|---|
 | 2026-12-20 | BKN | WAS | BKN | 68% |
 | 2026-12-20 | TOR | HOU | HOU | 78% |
+| 2026-12-20 | MEM | PHX | MEM | 61% |
+| 2026-12-20 | CLE | UTA | CLE | 82% |
+| 2026-12-20 | MIA | SAC | MIA | 88% |
