@@ -1,105 +1,75 @@
 {
- "updated_et": "2026-12-19T21:21",
+ "updated_et": "2026-12-20T03:33",
  "games": [
   {
-   "game_id": "0022600396",
-   "home": "CHA",
-   "away": "POR",
-   "tipoff_et": "2026-12-19T18:00:00",
-   "status": "predicted",
-   "predicted_at": "2026-12-19T20:32:50Z",
-   "pick": "POR",
-   "spread": {
-    "model": "pick'em",
-    "market_at_pick": "POR −3.5"
-   },
-   "p_home": {
-    "model": 0.4963,
-    "elo": 0.466,
-    "market_at_pick": 0.4066
-   },
-   "why": {
-    "results_and_home_court": 0.5217,
-    "full_rosters": 0.4635,
-    "with_injury_report": 0.4963,
-    "home_missing": "",
-    "away_missing": "Jrue Holiday (questionable) −0.6"
-   }
+   "game_id": "0022600400",
+   "home": "BKN",
+   "away": "WAS",
+   "tipoff_et": "2026-12-20T15:00:00",
+   "status": "predicted in the 3 hours before tip-off"
   },
   {
-   "game_id": "0022600397",
+   "game_id": "0022600401",
+   "home": "TOR",
+   "away": "HOU",
+   "tipoff_et": "2026-12-20T15:30:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600402",
+   "home": "MEM",
+   "away": "PHX",
+   "tipoff_et": "2026-12-20T16:00:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600403",
+   "home": "CLE",
+   "away": "UTA",
+   "tipoff_et": "2026-12-20T18:00:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600404",
+   "home": "MIA",
+   "away": "SAC",
+   "tipoff_et": "2026-12-20T18:00:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600405",
    "home": "ATL",
-   "away": "ORL",
-   "tipoff_et": "2026-12-19T19:00:00",
-   "status": "predicted",
-   "predicted_at": "2026-12-19T23:30:22Z",
-   "pick": "ATL",
-   "spread": {
-    "model": "pick'em",
-    "market_at_pick": "ATL −3.5"
-   },
-   "p_home": {
-    "model": 0.5022,
-    "elo": 0.6115,
-    "market_at_pick": 0.5912
-   },
-   "why": {
-    "results_and_home_court": 0.5796,
-    "full_rosters": 0.4942,
-    "with_injury_report": 0.5022,
-    "home_missing": "Jalen Johnson −1.0; Aaron Wiggins −1.0",
-    "away_missing": "Franz Wagner −2.2"
-   }
+   "away": "OKC",
+   "tipoff_et": "2026-12-20T19:00:00",
+   "status": "predicted in the 3 hours before tip-off"
   },
   {
-   "game_id": "0022600398",
-   "home": "DAL",
-   "away": "CHI",
-   "tipoff_et": "2026-12-19T20:00:00",
-   "status": "predicted",
-   "predicted_at": "2026-12-19T23:30:22Z",
-   "pick": "DAL",
-   "spread": {
-    "model": "DAL −5",
-    "market_at_pick": "DAL −6.5"
-   },
-   "p_home": {
-    "model": 0.672,
-    "elo": 0.6286,
-    "market_at_pick": 0.669
-   },
-   "why": {
-    "results_and_home_court": 0.5867,
-    "full_rosters": 0.6896,
-    "with_injury_report": 0.672,
-    "home_missing": "Kyrie Irving −1.9; P.J. Washington −0.5",
-    "away_missing": "Jalen Smith −1.5"
-   }
+   "game_id": "0022600406",
+   "home": "NOP",
+   "away": "SAS",
+   "tipoff_et": "2026-12-20T19:00:00",
+   "status": "predicted in the 3 hours before tip-off"
   },
   {
-   "game_id": "0022600399",
-   "home": "DEN",
-   "away": "LAL",
-   "tipoff_et": "2026-12-19T21:00:00",
-   "status": "predicted",
-   "predicted_at": "2026-12-19T23:30:22Z",
-   "pick": "DEN",
-   "spread": {
-    "model": "DEN −4.5",
-    "market_at_pick": "DEN −7.5"
-   },
-   "p_home": {
-    "model": 0.6629,
-    "elo": 0.4466,
-    "market_at_pick": 0.6969
-   },
-   "why": {
-    "results_and_home_court": 0.5139,
-    "full_rosters": 0.5303,
-    "with_injury_report": 0.6629,
-    "home_missing": "",
-    "away_missing": "Luka Dončić −2.8; Matisse Thybulle (questionable) −0.6"
-   }
+   "game_id": "0022600407",
+   "home": "BOS",
+   "away": "DET",
+   "tipoff_et": "2026-12-20T20:00:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600408",
+   "home": "MIL",
+   "away": "GSW",
+   "tipoff_et": "2026-12-20T20:00:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600409",
+   "home": "LAC",
+   "away": "IND",
+   "tipoff_et": "2026-12-20T22:00:00",
+   "status": "predicted in the 3 hours before tip-off"
   }
  ]
 }
