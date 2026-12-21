@@ -1,5 +1,5 @@
 {
- "updated_et": "2026-12-20T15:49",
+ "updated_et": "2026-12-20T19:03",
  "games": [
   {
    "game_id": "0022600400",
@@ -145,21 +145,75 @@
    "home": "BOS",
    "away": "DET",
    "tipoff_et": "2026-12-20T20:00:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-21T00:04:49Z",
+   "pick": "BOS",
+   "spread": {
+    "model": "BOS −5",
+    "market_at_pick": "BOS −8.5"
+   },
+   "p_home": {
+    "model": 0.6696,
+    "elo": 0.6518,
+    "market_at_pick": 0.7478
+   },
+   "why": {
+    "results_and_home_court": 0.5962,
+    "full_rosters": 0.7294,
+    "with_injury_report": 0.6696,
+    "home_missing": "Neemias Queta −1.8",
+    "away_missing": ""
+   }
   },
   {
    "game_id": "0022600408",
    "home": "MIL",
    "away": "GSW",
    "tipoff_et": "2026-12-20T20:00:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-21T00:04:49Z",
+   "pick": "GSW",
+   "spread": {
+    "model": "GSW −3",
+    "market_at_pick": "GSW −7.5"
+   },
+   "p_home": {
+    "model": 0.4002,
+    "elo": 0.3622,
+    "market_at_pick": 0.3088
+   },
+   "why": {
+    "results_and_home_court": 0.4789,
+    "full_rosters": 0.3522,
+    "with_injury_report": 0.4002,
+    "home_missing": "Tyler Herro −0.8; Jaime Jaquez Jr. −0.5",
+    "away_missing": "Stephen Curry (questionable) −0.9; Draymond Green −0.7; De'Anthony Melton (questionable) −0.4"
+   }
   },
   {
    "game_id": "0022600409",
    "home": "LAC",
    "away": "IND",
    "tipoff_et": "2026-12-20T22:00:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-21T00:04:49Z",
+   "pick": "IND",
+   "spread": {
+    "model": "IND −1",
+    "market_at_pick": "IND −4.5"
+   },
+   "p_home": {
+    "model": 0.471,
+    "elo": 0.502,
+    "market_at_pick": 0.3766
+   },
+   "why": {
+    "results_and_home_court": 0.5359,
+    "full_rosters": 0.4324,
+    "with_injury_report": 0.471,
+    "home_missing": "",
+    "away_missing": "Tyrese Haliburton −0.7"
+   }
   }
  ]
 }
