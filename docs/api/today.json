@@ -1,5 +1,5 @@
 {
- "updated_et": "2026-12-21T16:39",
+ "updated_et": "2026-12-21T21:55",
  "games": [
   {
    "game_id": "0022600410",
@@ -152,14 +152,50 @@
    "home": "LAL",
    "away": "IND",
    "tipoff_et": "2026-12-21T22:00:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-22T02:56:36Z",
+   "pick": "LAL",
+   "spread": {
+    "model": "LAL −8.5",
+    "market_at_pick": "LAL −10.5"
+   },
+   "p_home": {
+    "model": 0.7761,
+    "elo": 0.807,
+    "market_at_pick": 0.7707
+   },
+   "why": {
+    "results_and_home_court": 0.6715,
+    "full_rosters": 0.7379,
+    "with_injury_report": 0.7761,
+    "home_missing": "",
+    "away_missing": "Tyrese Haliburton −0.7"
+   }
   },
   {
    "game_id": "0022600419",
    "home": "LAC",
    "away": "DEN",
    "tipoff_et": "2026-12-21T22:30:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-22T02:56:36Z",
+   "pick": "DEN",
+   "spread": {
+    "model": "DEN −8.5",
+    "market_at_pick": "DEN −10.5"
+   },
+   "p_home": {
+    "model": 0.2236,
+    "elo": 0.3149,
+    "market_at_pick": 0.214
+   },
+   "why": {
+    "results_and_home_court": 0.4566,
+    "full_rosters": 0.276,
+    "with_injury_report": 0.2236,
+    "home_missing": "Darius Garland −1.2; Isaiah Jackson −0.6",
+    "away_missing": ""
+   }
   }
  ]
 }

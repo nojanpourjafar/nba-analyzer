@@ -70,3 +70,7 @@ game_id,kind,captured_at,provider,home_ml,away_ml,home_spread,p_market
 0022600412,at_pick,2026-12-21T21:40:15Z,DraftKings,-537.0,406.0,11.5,0.8101
 0022600413,at_pick,2026-12-21T21:40:15Z,DraftKings,278.0,-348.0,-9.5,0.254
 0022600414,at_pick,2026-12-21T21:40:15Z,DraftKings,-281.0,230.0,7.5,0.7088
+0022600418,at_pick,2026-12-22T02:56:36Z,DraftKings,-406.0,319.0,10.5,0.7707
+0022600419,at_pick,2026-12-22T02:56:36Z,DraftKings,349.0,-449.0,-10.5,0.214
+0022600418,closing,2026-12-22T02:56:36Z,DraftKings,-406.0,319.0,10.5,0.7707
+0022600419,closing,2026-12-22T02:56:36Z,DraftKings,349.0,-449.0,-10.5,0.214
