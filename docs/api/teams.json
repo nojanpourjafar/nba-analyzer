@@ -1,10 +1,10 @@
 {
- "updated_et": "2026-12-21T21:55",
+ "updated_et": "2026-12-22T05:02",
  "teams": [
   {
    "team": "BOS",
    "power_rank": 1,
-   "chance_vs_average_team": 0.7668,
+   "chance_vs_average_team": 0.7554,
    "elo": 1668.6,
    "likely_out": [
     {
@@ -19,15 +19,15 @@
      55.0,
      66.0
     ],
-    "playoffs": 0.9999,
-    "conference_title": 0.6017,
-    "title": 0.3666
+    "playoffs": 1.0,
+    "conference_title": 0.6097,
+    "title": 0.3647
    }
   },
   {
    "team": "HOU",
    "power_rank": 2,
-   "chance_vs_average_team": 0.7643,
+   "chance_vs_average_team": 0.7528,
    "elo": 1633.2,
    "likely_out": [
     {
@@ -42,87 +42,119 @@
      53.0,
      64.0
     ],
-    "playoffs": 0.9983,
-    "conference_title": 0.3344,
-    "title": 0.1913
+    "playoffs": 0.9986,
+    "conference_title": 0.3282,
+    "title": 0.1866
+   }
+  },
+  {
+   "team": "SAS",
+   "power_rank": 3,
+   "chance_vs_average_team": 0.7193,
+   "elo": 1682.0,
+   "likely_out": [
+    {
+     "player": "De'Aaron Fox",
+     "lineup_value": 1.13
+    },
+    {
+     "player": "Tobias Harris",
+     "lineup_value": 0.33
+    }
+   ],
+   "projection": {
+    "record_now": "25-6",
+    "wins": 60.2,
+    "wins_80pct_range": [
+     55.0,
+     66.0
+    ],
+    "playoffs": 0.9996,
+    "conference_title": 0.3358,
+    "title": 0.1926
    }
   },
   {
    "team": "LAL",
-   "power_rank": 3,
-   "chance_vs_average_team": 0.7098,
+   "power_rank": 4,
+   "chance_vs_average_team": 0.6809,
    "elo": 1629.5,
-   "likely_out": [],
+   "likely_out": [
+    {
+     "player": "Matisse Thybulle",
+     "lineup_value": 0.47
+    }
+   ],
    "projection": {
-    "record_now": "22-6",
-    "wins": 55.8,
+    "record_now": "23-6",
+    "wins": 56.1,
     "wins_80pct_range": [
      50.0,
      62.0
     ],
-    "playoffs": 0.9861,
-    "conference_title": 0.1213,
-    "title": 0.0542
+    "playoffs": 0.9886,
+    "conference_title": 0.1285,
+    "title": 0.0578
    }
   },
   {
    "team": "MIA",
-   "power_rank": 4,
-   "chance_vs_average_team": 0.6755,
+   "power_rank": 5,
+   "chance_vs_average_team": 0.6596,
    "elo": 1564.7,
    "likely_out": [],
    "projection": {
-    "record_now": "19-9",
-    "wins": 51.8,
+    "record_now": "20-9",
+    "wins": 52.0,
     "wins_80pct_range": [
-     45.0,
+     46.0,
      58.0
     ],
-    "playoffs": 0.9812,
-    "conference_title": 0.1071,
-    "title": 0.0377
+    "playoffs": 0.9819,
+    "conference_title": 0.1094,
+    "title": 0.0383
    }
   },
   {
    "team": "DEN",
-   "power_rank": 5,
-   "chance_vs_average_team": 0.6696,
+   "power_rank": 6,
+   "chance_vs_average_team": 0.6556,
    "elo": 1534.6,
    "likely_out": [],
    "projection": {
-    "record_now": "14-12",
-    "wins": 47.9,
+    "record_now": "15-12",
+    "wins": 48.2,
     "wins_80pct_range": [
-     41.0,
-     54.0
+     42.0,
+     55.0
     ],
-    "playoffs": 0.8242,
-    "conference_title": 0.0495,
-    "title": 0.0184
+    "playoffs": 0.8441,
+    "conference_title": 0.0529,
+    "title": 0.0213
    }
   },
   {
    "team": "DET",
-   "power_rank": 6,
-   "chance_vs_average_team": 0.6573,
+   "power_rank": 7,
+   "chance_vs_average_team": 0.643,
    "elo": 1586.5,
    "likely_out": [],
    "projection": {
     "record_now": "16-12",
     "wins": 48.8,
     "wins_80pct_range": [
-     42.0,
+     43.0,
      55.0
     ],
-    "playoffs": 0.944,
-    "conference_title": 0.0806,
-    "title": 0.0267
+    "playoffs": 0.9427,
+    "conference_title": 0.0772,
+    "title": 0.0244
    }
   },
   {
    "team": "CLE",
-   "power_rank": 7,
-   "chance_vs_average_team": 0.6064,
+   "power_rank": 8,
+   "chance_vs_average_team": 0.6019,
    "elo": 1494.1,
    "likely_out": [],
    "projection": {
@@ -132,56 +164,15 @@
      36.0,
      48.0
     ],
-    "playoffs": 0.6684,
-    "conference_title": 0.0322,
-    "title": 0.0093
-   }
-  },
-  {
-   "team": "POR",
-   "power_rank": 8,
-   "chance_vs_average_team": 0.5852,
-   "elo": 1542.4,
-   "likely_out": [],
-   "projection": {
-    "record_now": "17-11",
-    "wins": 44.8,
-    "wins_80pct_range": [
-     38.0,
-     51.0
-    ],
-    "playoffs": 0.6192,
-    "conference_title": 0.0088,
-    "title": 0.0028
-   }
-  },
-  {
-   "team": "MEM",
-   "power_rank": 9,
-   "chance_vs_average_team": 0.5808,
-   "elo": 1506.3,
-   "likely_out": [
-    {
-     "player": "Ty Jerome",
-     "lineup_value": 0.62
-    }
-   ],
-   "projection": {
-    "record_now": "19-11",
-    "wins": 45.4,
-    "wins_80pct_range": [
-     39.0,
-     52.0
-    ],
-    "playoffs": 0.6616,
-    "conference_title": 0.0148,
-    "title": 0.0041
+    "playoffs": 0.6732,
+    "conference_title": 0.0318,
+    "title": 0.0088
    }
   },
   {
    "team": "MIN",
-   "power_rank": 10,
-   "chance_vs_average_team": 0.5782,
+   "power_rank": 9,
+   "chance_vs_average_team": 0.5788,
    "elo": 1595.2,
    "likely_out": [
     {
@@ -190,25 +181,71 @@
     },
     {
      "player": "Bones Hyland",
-     "lineup_value": 0.86
+     "lineup_value": 0.43
     }
    ],
    "projection": {
-    "record_now": "20-9",
-    "wins": 49.4,
+    "record_now": "20-10",
+    "wins": 48.9,
     "wins_80pct_range": [
      43.0,
-     56.0
+     55.0
     ],
-    "playoffs": 0.8723,
-    "conference_title": 0.0381,
-    "title": 0.0128
+    "playoffs": 0.8541,
+    "conference_title": 0.0378,
+    "title": 0.0126
+   }
+  },
+  {
+   "team": "MEM",
+   "power_rank": 10,
+   "chance_vs_average_team": 0.5622,
+   "elo": 1506.3,
+   "likely_out": [
+    {
+     "player": "Ty Jerome",
+     "lineup_value": 0.62
+    }
+   ],
+   "projection": {
+    "record_now": "20-11",
+    "wins": 45.7,
+    "wins_80pct_range": [
+     39.0,
+     52.0
+    ],
+    "playoffs": 0.671,
+    "conference_title": 0.0172,
+    "title": 0.0046
+   }
+  },
+  {
+   "team": "POR",
+   "power_rank": 11,
+   "chance_vs_average_team": 0.5462,
+   "elo": 1542.4,
+   "likely_out": [
+    {
+     "player": "Jrue Holiday",
+     "lineup_value": 0.58
+    }
+   ],
+   "projection": {
+    "record_now": "17-12",
+    "wins": 44.3,
+    "wins_80pct_range": [
+     38.0,
+     51.0
+    ],
+    "playoffs": 0.5793,
+    "conference_title": 0.0108,
+    "title": 0.0028
    }
   },
   {
    "team": "OKC",
-   "power_rank": 11,
-   "chance_vs_average_team": 0.5468,
+   "power_rank": 12,
+   "chance_vs_average_team": 0.5313,
    "elo": 1570.1,
    "likely_out": [
     {
@@ -227,15 +264,15 @@
      42.0,
      54.0
     ],
-    "playoffs": 0.8536,
-    "conference_title": 0.0711,
-    "title": 0.0322
+    "playoffs": 0.8551,
+    "conference_title": 0.0683,
+    "title": 0.0312
    }
   },
   {
    "team": "ATL",
-   "power_rank": 12,
-   "chance_vs_average_team": 0.5345,
+   "power_rank": 13,
+   "chance_vs_average_team": 0.5189,
    "elo": 1562.1,
    "likely_out": [
     {
@@ -254,15 +291,15 @@
      40.0,
      53.0
     ],
-    "playoffs": 0.8713,
-    "conference_title": 0.0303,
-    "title": 0.0065
+    "playoffs": 0.879,
+    "conference_title": 0.0304,
+    "title": 0.008
    }
   },
   {
    "team": "PHX",
-   "power_rank": 13,
-   "chance_vs_average_team": 0.528,
+   "power_rank": 14,
+   "chance_vs_average_team": 0.5123,
    "elo": 1531.0,
    "likely_out": [
     {
@@ -275,21 +312,21 @@
     }
    ],
    "projection": {
-    "record_now": "14-14",
-    "wins": 43.0,
+    "record_now": "15-14",
+    "wins": 43.6,
     "wins_80pct_range": [
-     36.0,
-     49.0
+     37.0,
+     50.0
     ],
-    "playoffs": 0.5269,
-    "conference_title": 0.0171,
-    "title": 0.0047
+    "playoffs": 0.5598,
+    "conference_title": 0.0143,
+    "title": 0.0045
    }
   },
   {
    "team": "ORL",
-   "power_rank": 14,
-   "chance_vs_average_team": 0.5154,
+   "power_rank": 15,
+   "chance_vs_average_team": 0.4997,
    "elo": 1518.5,
    "likely_out": [
     {
@@ -303,51 +340,20 @@
    ],
    "projection": {
     "record_now": "15-13",
-    "wins": 45.4,
+    "wins": 45.3,
     "wins_80pct_range": [
      39.0,
      52.0
     ],
-    "playoffs": 0.8337,
-    "conference_title": 0.0506,
-    "title": 0.015
-   }
-  },
-  {
-   "team": "SAS",
-   "power_rank": 15,
-   "chance_vs_average_team": 0.515,
-   "elo": 1682.0,
-   "likely_out": [
-    {
-     "player": "Victor Wembanyama",
-     "lineup_value": 5.04
-    },
-    {
-     "player": "De'Aaron Fox",
-     "lineup_value": 1.13
-    },
-    {
-     "player": "Devin Vassell",
-     "lineup_value": 1.04
-    }
-   ],
-   "projection": {
-    "record_now": "24-6",
-    "wins": 60.2,
-    "wins_80pct_range": [
-     54.0,
-     66.0
-    ],
-    "playoffs": 0.9989,
-    "conference_title": 0.3388,
-    "title": 0.189
+    "playoffs": 0.8402,
+    "conference_title": 0.0512,
+    "title": 0.0162
    }
   },
   {
    "team": "CHA",
    "power_rank": 16,
-   "chance_vs_average_team": 0.5085,
+   "chance_vs_average_team": 0.4928,
    "elo": 1483.9,
    "likely_out": [],
    "projection": {
@@ -357,15 +363,38 @@
      27.0,
      40.0
     ],
-    "playoffs": 0.1319,
-    "conference_title": 0.0021,
-    "title": 0.0003
+    "playoffs": 0.133,
+    "conference_title": 0.0014,
+    "title": 0.0004
+   }
+  },
+  {
+   "team": "IND",
+   "power_rank": 17,
+   "chance_vs_average_team": 0.4891,
+   "elo": 1462.5,
+   "likely_out": [
+    {
+     "player": "Tyrese Haliburton",
+     "lineup_value": 0.72
+    }
+   ],
+   "projection": {
+    "record_now": "12-17",
+    "wins": 38.0,
+    "wins_80pct_range": [
+     32.0,
+     44.0
+    ],
+    "playoffs": 0.3743,
+    "conference_title": 0.0093,
+    "title": 0.0016
    }
   },
   {
    "team": "PHI",
-   "power_rank": 17,
-   "chance_vs_average_team": 0.4953,
+   "power_rank": 18,
+   "chance_vs_average_team": 0.4778,
    "elo": 1516.1,
    "likely_out": [
     {
@@ -380,42 +409,15 @@
      39.0,
      52.0
     ],
-    "playoffs": 0.8302,
-    "conference_title": 0.0159,
-    "title": 0.0042
-   }
-  },
-  {
-   "team": "IND",
-   "power_rank": 18,
-   "chance_vs_average_team": 0.4852,
-   "elo": 1462.5,
-   "likely_out": [
-    {
-     "player": "Tyrese Haliburton",
-     "lineup_value": 0.72
-    },
-    {
-     "player": "T.J. McConnell",
-     "lineup_value": 0.48
-    }
-   ],
-   "projection": {
-    "record_now": "12-16",
-    "wins": 38.4,
-    "wins_80pct_range": [
-     32.0,
-     45.0
-    ],
-    "playoffs": 0.3908,
-    "conference_title": 0.0084,
-    "title": 0.0015
+    "playoffs": 0.8307,
+    "conference_title": 0.0172,
+    "title": 0.0041
    }
   },
   {
    "team": "NYK",
    "power_rank": 19,
-   "chance_vs_average_team": 0.4826,
+   "chance_vs_average_team": 0.467,
    "elo": 1558.5,
    "likely_out": [
     {
@@ -433,20 +435,20 @@
    ],
    "projection": {
     "record_now": "15-14",
-    "wins": 45.8,
+    "wins": 45.7,
     "wins_80pct_range": [
-     40.0,
+     39.0,
      52.0
     ],
-    "playoffs": 0.8664,
-    "conference_title": 0.0645,
-    "title": 0.0197
+    "playoffs": 0.8673,
+    "conference_title": 0.0556,
+    "title": 0.0176
    }
   },
   {
    "team": "TOR",
    "power_rank": 20,
-   "chance_vs_average_team": 0.4481,
+   "chance_vs_average_team": 0.4327,
    "elo": 1503.5,
    "likely_out": [
     {
@@ -465,15 +467,15 @@
      32.0,
      44.0
     ],
-    "playoffs": 0.3678,
-    "conference_title": 0.0061,
-    "title": 0.0016
+    "playoffs": 0.3596,
+    "conference_title": 0.0064,
+    "title": 0.0008
    }
   },
   {
    "team": "DAL",
    "power_rank": 21,
-   "chance_vs_average_team": 0.4303,
+   "chance_vs_average_team": 0.415,
    "elo": 1506.3,
    "likely_out": [
     {
@@ -492,15 +494,33 @@
      35.0,
      49.0
     ],
-    "playoffs": 0.4041,
-    "conference_title": 0.004,
-    "title": 0.001
+    "playoffs": 0.401,
+    "conference_title": 0.0047,
+    "title": 0.0006
+   }
+  },
+  {
+   "team": "BKN",
+   "power_rank": 22,
+   "chance_vs_average_team": 0.4122,
+   "elo": 1384.8,
+   "likely_out": [],
+   "projection": {
+    "record_now": "11-18",
+    "wins": 30.9,
+    "wins_80pct_range": [
+     25.0,
+     37.0
+    ],
+    "playoffs": 0.0473,
+    "conference_title": 0.0001,
+    "title": 0.0
    }
   },
   {
    "team": "GSW",
-   "power_rank": 22,
-   "chance_vs_average_team": 0.4142,
+   "power_rank": 23,
+   "chance_vs_average_team": 0.3991,
    "elo": 1484.3,
    "likely_out": [
     {
@@ -518,20 +538,56 @@
    ],
    "projection": {
     "record_now": "15-13",
-    "wins": 39.5,
+    "wins": 39.6,
     "wins_80pct_range": [
      33.0,
      46.0
     ],
-    "playoffs": 0.2528,
-    "conference_title": 0.0021,
+    "playoffs": 0.2478,
+    "conference_title": 0.0015,
     "title": 0.0004
    }
   },
   {
+   "team": "LAC",
+   "power_rank": 24,
+   "chance_vs_average_team": 0.3974,
+   "elo": 1418.1,
+   "likely_out": [],
+   "projection": {
+    "record_now": "5-23",
+    "wins": 25.1,
+    "wins_80pct_range": [
+     19.0,
+     31.0
+    ],
+    "playoffs": 0.0006,
+    "conference_title": 0.0,
+    "title": 0.0
+   }
+  },
+  {
+   "team": "NOP",
+   "power_rank": 25,
+   "chance_vs_average_team": 0.3354,
+   "elo": 1380.9,
+   "likely_out": [],
+   "projection": {
+    "record_now": "8-23",
+    "wins": 23.0,
+    "wins_80pct_range": [
+     18.0,
+     28.0
+    ],
+    "playoffs": 0.0002,
+    "conference_title": 0.0,
+    "title": 0.0
+   }
+  },
+  {
    "team": "CHI",
-   "power_rank": 23,
-   "chance_vs_average_team": 0.3534,
+   "power_rank": 26,
+   "chance_vs_average_team": 0.3296,
    "elo": 1443.2,
    "likely_out": [
     {
@@ -540,66 +596,21 @@
     }
    ],
    "projection": {
-    "record_now": "12-16",
-    "wins": 32.4,
+    "record_now": "12-17",
+    "wins": 32.1,
     "wins_80pct_range": [
      26.0,
-     39.0
+     38.0
     ],
-    "playoffs": 0.0707,
-    "conference_title": 0.0004,
-    "title": 0.0
-   }
-  },
-  {
-   "team": "NOP",
-   "power_rank": 24,
-   "chance_vs_average_team": 0.3523,
-   "elo": 1380.9,
-   "likely_out": [],
-   "projection": {
-    "record_now": "8-22",
-    "wins": 23.2,
-    "wins_80pct_range": [
-     18.0,
-     29.0
-    ],
-    "playoffs": 0.0001,
-    "conference_title": 0.0,
-    "title": 0.0
-   }
-  },
-  {
-   "team": "LAC",
-   "power_rank": 25,
-   "chance_vs_average_team": 0.3465,
-   "elo": 1418.1,
-   "likely_out": [
-    {
-     "player": "Darius Garland",
-     "lineup_value": 1.17
-    },
-    {
-     "player": "Isaiah Jackson",
-     "lineup_value": 0.55
-    }
-   ],
-   "projection": {
-    "record_now": "5-22",
-    "wins": 25.4,
-    "wins_80pct_range": [
-     19.0,
-     32.0
-    ],
-    "playoffs": 0.0017,
-    "conference_title": 0.0,
-    "title": 0.0
+    "playoffs": 0.0648,
+    "conference_title": 0.0003,
+    "title": 0.0001
    }
   },
   {
    "team": "WAS",
-   "power_rank": 26,
-   "chance_vs_average_team": 0.3412,
+   "power_rank": 27,
+   "chance_vs_average_team": 0.3272,
    "elo": 1354.9,
    "likely_out": [],
    "projection": {
@@ -609,15 +620,15 @@
      21.0,
      32.0
     ],
-    "playoffs": 0.0042,
-    "conference_title": 0.0001,
+    "playoffs": 0.0059,
+    "conference_title": 0.0,
     "title": 0.0
    }
   },
   {
    "team": "UTA",
-   "power_rank": 27,
-   "chance_vs_average_team": 0.3073,
+   "power_rank": 28,
+   "chance_vs_average_team": 0.2941,
    "elo": 1367.1,
    "likely_out": [
     {
@@ -638,63 +649,9 @@
    }
   },
   {
-   "team": "BKN",
-   "power_rank": 28,
-   "chance_vs_average_team": 0.2874,
-   "elo": 1384.8,
-   "likely_out": [
-    {
-     "player": "Day'Ron Sharpe",
-     "lineup_value": 2.67
-    },
-    {
-     "player": "Mikel Brown Jr.",
-     "lineup_value": 0.67
-    },
-    {
-     "player": "Trey Murphy III",
-     "lineup_value": 0.42
-    }
-   ],
-   "projection": {
-    "record_now": "10-18",
-    "wins": 30.4,
-    "wins_80pct_range": [
-     24.0,
-     37.0
-    ],
-    "playoffs": 0.0395,
-    "conference_title": 0.0,
-    "title": 0.0
-   }
-  },
-  {
-   "team": "SAC",
-   "power_rank": 29,
-   "chance_vs_average_team": 0.2558,
-   "elo": 1326.6,
-   "likely_out": [
-    {
-     "player": "Keegan Murray",
-     "lineup_value": 0.71
-    }
-   ],
-   "projection": {
-    "record_now": "4-24",
-    "wins": 17.7,
-    "wins_80pct_range": [
-     13.0,
-     23.0
-    ],
-    "playoffs": 0.0,
-    "conference_title": 0.0,
-    "title": 0.0
-   }
-  },
-  {
    "team": "MIL",
-   "power_rank": 30,
-   "chance_vs_average_team": 0.2526,
+   "power_rank": 29,
+   "chance_vs_average_team": 0.261,
    "elo": 1340.4,
    "likely_out": [
     {
@@ -707,11 +664,34 @@
     }
    ],
    "projection": {
-    "record_now": "5-25",
-    "wins": 19.5,
+    "record_now": "5-26",
+    "wins": 19.4,
     "wins_80pct_range": [
      14.0,
      25.0
+    ],
+    "playoffs": 0.0001,
+    "conference_title": 0.0,
+    "title": 0.0
+   }
+  },
+  {
+   "team": "SAC",
+   "power_rank": 30,
+   "chance_vs_average_team": 0.244,
+   "elo": 1326.6,
+   "likely_out": [
+    {
+     "player": "Keegan Murray",
+     "lineup_value": 0.71
+    }
+   ],
+   "projection": {
+    "record_now": "4-24",
+    "wins": 17.8,
+    "wins_80pct_range": [
+     13.0,
+     23.0
     ],
     "playoffs": 0.0,
     "conference_title": 0.0,
