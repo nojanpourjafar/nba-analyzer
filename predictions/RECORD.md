@@ -1,6 +1,6 @@
 # Paper-trading record
 
-Updated 2026-12-23 01:31 ET. Each game is predicted in the 3 hours before tip-off, with the latest injury report, and committed to this repository before it starts; the commit history is the timestamp.
+Updated 2026-12-23 18:51 ET. Each game is predicted in the 3 hours before tip-off, with the latest injury report, and committed to this repository before it starts; the commit history is the timestamp.
 
 ## So far
 
@@ -46,3 +46,20 @@ Paper bets: 1 unit wherever the model's chance beats the market's by 5% or more,
 | 2026-12-21 | LAL | IND | LAL | 78% | 109-108 | yes |
 | 2026-12-21 | LAC | DEN | DEN | 78% | 88-126 | yes |
 | 2026-12-22 | OKC | DET | DET | 55% | 117-127 | yes |
+
+## Upcoming
+
+| date | home | away | pick | confidence |
+|---|---|---|---|---|
+| 2026-12-23 | ATL | DET | DET | 55% |
+| 2026-12-23 | ORL | CHA | ORL | 65% |
+| 2026-12-23 | WAS | CLE | CLE | 80% |
+| 2026-12-23 | BOS | POR | BOS | 84% |
+| 2026-12-23 | BKN | SAS | SAS | 75% |
+| 2026-12-23 | MIA | CHI | MIA | 83% |
+| 2026-12-23 | NYK | UTA | NYK | 78% |
+| 2026-12-23 | PHI | HOU | HOU | 78% |
+| 2026-12-23 | MEM | TOR | MEM | 68% |
+| 2026-12-23 | MIL | MIN | MIN | 78% |
+| 2026-12-23 | NOP | OKC | OKC | 70% |
+| 2026-12-23 | PHX | IND | PHX | 63% |
