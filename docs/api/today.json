@@ -1,43 +1,109 @@
 {
- "updated_et": "2026-12-22T19:26",
+ "updated_et": "2026-12-23T01:31",
  "games": [
   {
-   "game_id": "0022600420",
-   "home": "WAS",
-   "away": "TOR",
-   "tipoff_et": "2026-12-22T19:00:00",
+   "game_id": "0022600423",
+   "home": "ATL",
+   "away": "DET",
+   "tipoff_et": "2026-12-23T19:00:00",
    "status": "predicted in the 3 hours before tip-off"
   },
   {
-   "game_id": "0022600421",
-   "home": "OKC",
-   "away": "DET",
-   "tipoff_et": "2026-12-22T20:00:00",
-   "status": "predicted",
-   "predicted_at": "2026-12-23T00:27:01Z",
-   "pick": "DET",
-   "spread": {
-    "model": "DET −1.5",
-    "market_at_pick": "OKC −1.5"
-   },
-   "p_home": {
-    "model": 0.4479,
-    "elo": 0.5228,
-    "market_at_pick": 0.511
-   },
-   "why": {
-    "results_and_home_court": 0.544,
-    "full_rosters": 0.586,
-    "with_injury_report": 0.4479,
-    "home_missing": "Alex Caruso −2.0; Ajay Mitchell −1.6",
-    "away_missing": "John Collins (questionable) −0.3"
-   }
+   "game_id": "0022600424",
+   "home": "ORL",
+   "away": "CHA",
+   "tipoff_et": "2026-12-23T19:00:00",
+   "status": "predicted in the 3 hours before tip-off"
   },
   {
-   "game_id": "0022600422",
-   "home": "GSW",
+   "game_id": "0022600425",
+   "home": "WAS",
+   "away": "CLE",
+   "tipoff_et": "2026-12-23T19:00:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600426",
+   "home": "BOS",
+   "away": "POR",
+   "tipoff_et": "2026-12-23T19:30:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600427",
+   "home": "BKN",
+   "away": "SAS",
+   "tipoff_et": "2026-12-23T19:30:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600428",
+   "home": "MIA",
+   "away": "CHI",
+   "tipoff_et": "2026-12-23T19:30:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600429",
+   "home": "NYK",
+   "away": "UTA",
+   "tipoff_et": "2026-12-23T19:30:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600430",
+   "home": "PHI",
+   "away": "HOU",
+   "tipoff_et": "2026-12-23T19:30:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600431",
+   "home": "MEM",
+   "away": "TOR",
+   "tipoff_et": "2026-12-23T20:00:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600432",
+   "home": "MIL",
+   "away": "MIN",
+   "tipoff_et": "2026-12-23T20:00:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600433",
+   "home": "NOP",
+   "away": "OKC",
+   "tipoff_et": "2026-12-23T20:00:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600434",
+   "home": "PHX",
+   "away": "IND",
+   "tipoff_et": "2026-12-23T21:00:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600435",
+   "home": "LAL",
+   "away": "DEN",
+   "tipoff_et": "2026-12-23T22:00:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600436",
+   "home": "SAC",
    "away": "DAL",
-   "tipoff_et": "2026-12-22T22:30:00",
+   "tipoff_et": "2026-12-23T22:00:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600437",
+   "home": "LAC",
+   "away": "GSW",
+   "tipoff_et": "2026-12-23T22:30:00",
    "status": "predicted in the 3 hours before tip-off"
   }
  ]
