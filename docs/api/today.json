@@ -1,5 +1,5 @@
 {
- "updated_et": "2026-12-22T05:02",
+ "updated_et": "2026-12-22T19:26",
  "games": [
   {
    "game_id": "0022600420",
@@ -13,7 +13,25 @@
    "home": "OKC",
    "away": "DET",
    "tipoff_et": "2026-12-22T20:00:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-23T00:27:01Z",
+   "pick": "DET",
+   "spread": {
+    "model": "DET −1.5",
+    "market_at_pick": "OKC −1.5"
+   },
+   "p_home": {
+    "model": 0.4479,
+    "elo": 0.5228,
+    "market_at_pick": 0.511
+   },
+   "why": {
+    "results_and_home_court": 0.544,
+    "full_rosters": 0.586,
+    "with_injury_report": 0.4479,
+    "home_missing": "Alex Caruso −2.0; Ajay Mitchell −1.6",
+    "away_missing": "John Collins (questionable) −0.3"
+   }
   },
   {
    "game_id": "0022600422",
