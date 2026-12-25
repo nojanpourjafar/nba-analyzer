@@ -1,5 +1,5 @@
 {
- "updated_et": "2026-12-25T14:17",
+ "updated_et": "2026-12-25T18:29",
  "games": [
   {
    "game_id": "0022600010",
@@ -63,7 +63,25 @@
    "home": "MIN",
    "away": "OKC",
    "tipoff_et": "2026-12-25T20:00:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-25T23:30:08Z",
+   "pick": "OKC",
+   "spread": {
+    "model": "OKC −0.5",
+    "market_at_pick": "MIN −4.5"
+   },
+   "p_home": {
+    "model": 0.4889,
+    "elo": 0.5721,
+    "market_at_pick": 0.6145
+   },
+   "why": {
+    "results_and_home_court": 0.5633,
+    "full_rosters": 0.5382,
+    "with_injury_report": 0.4889,
+    "home_missing": "Jonathan Kuminga −1.2; Bones Hyland −0.7; Joan Beringer −0.6",
+    "away_missing": "Ajay Mitchell −1.2"
+   }
   },
   {
    "game_id": "0022600014",
