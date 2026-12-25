@@ -96,3 +96,6 @@ game_id,kind,captured_at,provider,home_ml,away_ml,home_spread,p_market
 0022600428,closing,2026-12-23T23:52:44Z,DraftKings,-345.0,276.0,8.5,0.7446
 0022600429,closing,2026-12-23T23:52:44Z,DraftKings,-325.0,262.0,8.5,0.7346
 0022600430,closing,2026-12-23T23:52:44Z,DraftKings,181.0,-218.0,-5.5,0.3417
+0022600011,at_pick,2026-12-25T19:18:36Z,Draft Kings,-230.0,191.0,6.5,0.6698
+0022600012,at_pick,2026-12-25T19:18:36Z,Draft Kings,-117.0,-101.0,1.5,0.5176
+0022600011,closing,2026-12-25T19:18:36Z,Draft Kings,-230.0,191.0,6.5,0.6698

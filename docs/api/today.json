@@ -1,5 +1,5 @@
 {
- "updated_et": "2026-12-25T06:03",
+ "updated_et": "2026-12-25T14:17",
  "games": [
   {
    "game_id": "0022600010",
@@ -13,14 +13,50 @@
    "home": "BOS",
    "away": "MIA",
    "tipoff_et": "2026-12-25T14:30:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-25T19:18:36Z",
+   "pick": "BOS",
+   "spread": {
+    "model": "BOS −7.5",
+    "market_at_pick": "BOS −6.5"
+   },
+   "p_home": {
+    "model": 0.7446,
+    "elo": 0.715,
+    "market_at_pick": 0.6698
+   },
+   "why": {
+    "results_and_home_court": 0.6239,
+    "full_rosters": 0.7445,
+    "with_injury_report": 0.7446,
+    "home_missing": "",
+    "away_missing": ""
+   }
   },
   {
    "game_id": "0022600012",
    "home": "LAL",
    "away": "PHI",
    "tipoff_et": "2026-12-25T17:00:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-25T19:18:36Z",
+   "pick": "LAL",
+   "spread": {
+    "model": "LAL −5.5",
+    "market_at_pick": "LAL −1.5"
+   },
+   "p_home": {
+    "model": 0.6846,
+    "elo": 0.6945,
+    "market_at_pick": 0.5176
+   },
+   "why": {
+    "results_and_home_court": 0.6146,
+    "full_rosters": 0.7049,
+    "with_injury_report": 0.6846,
+    "home_missing": "Luka Dončić −2.3",
+    "away_missing": "Joel Embiid −1.5"
+   }
   },
   {
    "game_id": "0022600013",

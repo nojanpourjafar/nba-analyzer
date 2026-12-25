@@ -1,10 +1,10 @@
 {
- "updated_et": "2026-12-25T06:03",
+ "updated_et": "2026-12-25T14:17",
  "teams": [
   {
    "team": "BOS",
    "power_rank": 1,
-   "chance_vs_average_team": 0.8098,
+   "chance_vs_average_team": 0.8103,
    "elo": 1670.6,
    "likely_out": [],
    "projection": {
@@ -22,7 +22,7 @@
   {
    "team": "SAS",
    "power_rank": 2,
-   "chance_vs_average_team": 0.7607,
+   "chance_vs_average_team": 0.7613,
    "elo": 1685.2,
    "likely_out": [
     {
@@ -45,7 +45,7 @@
   {
    "team": "HOU",
    "power_rank": 3,
-   "chance_vs_average_team": 0.7468,
+   "chance_vs_average_team": 0.7475,
    "elo": 1643.7,
    "likely_out": [
     {
@@ -68,7 +68,7 @@
   {
    "team": "DET",
    "power_rank": 4,
-   "chance_vs_average_team": 0.6468,
+   "chance_vs_average_team": 0.6475,
    "elo": 1582.2,
    "likely_out": [],
    "projection": {
@@ -86,7 +86,7 @@
   {
    "team": "DEN",
    "power_rank": 5,
-   "chance_vs_average_team": 0.6459,
+   "chance_vs_average_team": 0.6466,
    "elo": 1564.9,
    "likely_out": [
     {
@@ -109,7 +109,7 @@
   {
    "team": "MIA",
    "power_rank": 6,
-   "chance_vs_average_team": 0.6418,
+   "chance_vs_average_team": 0.6426,
    "elo": 1539.6,
    "likely_out": [],
    "projection": {
@@ -127,7 +127,7 @@
   {
    "team": "CLE",
    "power_rank": 7,
-   "chance_vs_average_team": 0.6253,
+   "chance_vs_average_team": 0.626,
    "elo": 1507.2,
    "likely_out": [],
    "projection": {
@@ -145,7 +145,7 @@
   {
    "team": "MEM",
    "power_rank": 8,
-   "chance_vs_average_team": 0.6012,
+   "chance_vs_average_team": 0.602,
    "elo": 1525.0,
    "likely_out": [
     {
@@ -168,7 +168,7 @@
   {
    "team": "OKC",
    "power_rank": 9,
-   "chance_vs_average_team": 0.5958,
+   "chance_vs_average_team": 0.5966,
    "elo": 1566.9,
    "likely_out": [
     {
@@ -191,7 +191,7 @@
   {
    "team": "LAL",
    "power_rank": 10,
-   "chance_vs_average_team": 0.5931,
+   "chance_vs_average_team": 0.5939,
    "elo": 1611.3,
    "likely_out": [
     {
@@ -212,40 +212,9 @@
    }
   },
   {
-   "team": "MIN",
-   "power_rank": 11,
-   "chance_vs_average_team": 0.5597,
-   "elo": 1588.6,
-   "likely_out": [
-    {
-     "player": "Bones Hyland",
-     "lineup_value": 0.7
-    },
-    {
-     "player": "Joan Beringer",
-     "lineup_value": 0.64
-    },
-    {
-     "player": "Jonathan Kuminga",
-     "lineup_value": 0.61
-    }
-   ],
-   "projection": {
-    "record_now": "21-10",
-    "wins": 49.3,
-    "wins_80pct_range": [
-     43.0,
-     55.0
-    ],
-    "playoffs": 0.8747,
-    "conference_title": 0.0395,
-    "title": 0.0139
-   }
-  },
-  {
    "team": "NYK",
-   "power_rank": 12,
-   "chance_vs_average_team": 0.5547,
+   "power_rank": 11,
+   "chance_vs_average_team": 0.5555,
    "elo": 1533.0,
    "likely_out": [
     {
@@ -271,8 +240,8 @@
   },
   {
    "team": "PHX",
-   "power_rank": 13,
-   "chance_vs_average_team": 0.5393,
+   "power_rank": 12,
+   "chance_vs_average_team": 0.5401,
    "elo": 1517.2,
    "likely_out": [
     {
@@ -298,8 +267,8 @@
   },
   {
    "team": "ATL",
-   "power_rank": 14,
-   "chance_vs_average_team": 0.5375,
+   "power_rank": 13,
+   "chance_vs_average_team": 0.5383,
    "elo": 1574.6,
    "likely_out": [
     {
@@ -324,9 +293,40 @@
    }
   },
   {
+   "team": "MIN",
+   "power_rank": 14,
+   "chance_vs_average_team": 0.5355,
+   "elo": 1588.6,
+   "likely_out": [
+    {
+     "player": "Jonathan Kuminga",
+     "lineup_value": 1.22
+    },
+    {
+     "player": "Bones Hyland",
+     "lineup_value": 0.7
+    },
+    {
+     "player": "Joan Beringer",
+     "lineup_value": 0.64
+    }
+   ],
+   "projection": {
+    "record_now": "21-10",
+    "wins": 49.3,
+    "wins_80pct_range": [
+     43.0,
+     55.0
+    ],
+    "playoffs": 0.8747,
+    "conference_title": 0.0395,
+    "title": 0.0139
+   }
+  },
+  {
    "team": "ORL",
    "power_rank": 15,
-   "chance_vs_average_team": 0.5177,
+   "chance_vs_average_team": 0.5185,
    "elo": 1510.9,
    "likely_out": [
     {
@@ -353,7 +353,7 @@
   {
    "team": "IND",
    "power_rank": 16,
-   "chance_vs_average_team": 0.5087,
+   "chance_vs_average_team": 0.5095,
    "elo": 1484.5,
    "likely_out": [
     {
@@ -376,7 +376,7 @@
   {
    "team": "POR",
    "power_rank": 17,
-   "chance_vs_average_team": 0.4898,
+   "chance_vs_average_team": 0.4907,
    "elo": 1521.7,
    "likely_out": [
     {
@@ -399,7 +399,7 @@
   {
    "team": "PHI",
    "power_rank": 18,
-   "chance_vs_average_team": 0.4517,
+   "chance_vs_average_team": 0.4526,
    "elo": 1497.4,
    "likely_out": [
     {
@@ -422,7 +422,7 @@
   {
    "team": "DAL",
    "power_rank": 19,
-   "chance_vs_average_team": 0.4482,
+   "chance_vs_average_team": 0.449,
    "elo": 1518.1,
    "likely_out": [
     {
@@ -453,7 +453,7 @@
   {
    "team": "CHA",
    "power_rank": 20,
-   "chance_vs_average_team": 0.4274,
+   "chance_vs_average_team": 0.4282,
    "elo": 1504.7,
    "likely_out": [
     {
@@ -476,7 +476,7 @@
   {
    "team": "BKN",
    "power_rank": 21,
-   "chance_vs_average_team": 0.4248,
+   "chance_vs_average_team": 0.4256,
    "elo": 1402.0,
    "likely_out": [],
    "projection": {
@@ -494,7 +494,7 @@
   {
    "team": "GSW",
    "power_rank": 22,
-   "chance_vs_average_team": 0.4244,
+   "chance_vs_average_team": 0.4252,
    "elo": 1471.2,
    "likely_out": [
     {
@@ -521,7 +521,7 @@
   {
    "team": "TOR",
    "power_rank": 23,
-   "chance_vs_average_team": 0.4112,
+   "chance_vs_average_team": 0.412,
    "elo": 1481.6,
    "likely_out": [
     {
@@ -548,7 +548,7 @@
   {
    "team": "LAC",
    "power_rank": 24,
-   "chance_vs_average_team": 0.3585,
+   "chance_vs_average_team": 0.3592,
    "elo": 1412.0,
    "likely_out": [
     {
@@ -571,7 +571,7 @@
   {
    "team": "CHI",
    "power_rank": 25,
-   "chance_vs_average_team": 0.3564,
+   "chance_vs_average_team": 0.3572,
    "elo": 1468.3,
    "likely_out": [
     {
@@ -598,7 +598,7 @@
   {
    "team": "UTA",
    "power_rank": 26,
-   "chance_vs_average_team": 0.3178,
+   "chance_vs_average_team": 0.3185,
    "elo": 1384.3,
    "likely_out": [
     {
@@ -621,7 +621,7 @@
   {
    "team": "NOP",
    "power_rank": 27,
-   "chance_vs_average_team": 0.2638,
+   "chance_vs_average_team": 0.2644,
    "elo": 1369.8,
    "likely_out": [
     {
@@ -644,7 +644,7 @@
   {
    "team": "MIL",
    "power_rank": 28,
-   "chance_vs_average_team": 0.2566,
+   "chance_vs_average_team": 0.2572,
    "elo": 1336.1,
    "likely_out": [
     {
@@ -671,7 +671,7 @@
   {
    "team": "WAS",
    "power_rank": 29,
-   "chance_vs_average_team": 0.2533,
+   "chance_vs_average_team": 0.2539,
    "elo": 1359.4,
    "likely_out": [
     {
@@ -694,7 +694,7 @@
   {
    "team": "SAC",
    "power_rank": 30,
-   "chance_vs_average_team": 0.2269,
+   "chance_vs_average_team": 0.2275,
    "elo": 1317.9,
    "likely_out": [
     {
