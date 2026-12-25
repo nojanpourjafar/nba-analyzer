@@ -1,4 +1,40 @@
 {
- "updated_et": "2026-12-24T14:30",
- "games": []
+ "updated_et": "2026-12-25T06:03",
+ "games": [
+  {
+   "game_id": "0022600010",
+   "home": "NYK",
+   "away": "SAS",
+   "tipoff_et": "2026-12-25T12:00:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600011",
+   "home": "BOS",
+   "away": "MIA",
+   "tipoff_et": "2026-12-25T14:30:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600012",
+   "home": "LAL",
+   "away": "PHI",
+   "tipoff_et": "2026-12-25T17:00:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600013",
+   "home": "MIN",
+   "away": "OKC",
+   "tipoff_et": "2026-12-25T20:00:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600014",
+   "home": "GSW",
+   "away": "DEN",
+   "tipoff_et": "2026-12-25T22:30:00",
+   "status": "predicted in the 3 hours before tip-off"
+  }
+ ]
 }
