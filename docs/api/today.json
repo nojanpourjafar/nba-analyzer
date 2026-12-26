@@ -1,5 +1,5 @@
 {
- "updated_et": "2026-12-25T18:29",
+ "updated_et": "2026-12-25T22:21",
  "games": [
   {
    "game_id": "0022600010",
@@ -88,7 +88,25 @@
    "home": "GSW",
    "away": "DEN",
    "tipoff_et": "2026-12-25T22:30:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-26T03:22:20Z",
+   "pick": "DEN",
+   "spread": {
+    "model": "DEN −3",
+    "market_at_pick": "DEN −3.5"
+   },
+   "p_home": {
+    "model": 0.3914,
+    "elo": 0.4077,
+    "market_at_pick": 0.4153
+   },
+   "why": {
+    "results_and_home_court": 0.4973,
+    "full_rosters": 0.3834,
+    "with_injury_report": 0.3914,
+    "home_missing": "De'Anthony Melton −0.4",
+    "away_missing": "DeMar DeRozan −0.4"
+   }
   }
  ]
 }
