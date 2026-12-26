@@ -1,5 +1,5 @@
 {
- "updated_et": "2026-12-26T13:01",
+ "updated_et": "2026-12-26T16:43",
  "games": [
   {
    "game_id": "0022600438",
@@ -38,21 +38,75 @@
    "home": "UTA",
    "away": "IND",
    "tipoff_et": "2026-12-26T17:00:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-26T21:44:09Z",
+   "pick": "IND",
+   "spread": {
+    "model": "IND −5.5",
+    "market_at_pick": "IND −2.5"
+   },
+   "p_home": {
+    "model": 0.3056,
+    "elo": 0.3975,
+    "market_at_pick": 0.4493
+   },
+   "why": {
+    "results_and_home_court": 0.4929,
+    "full_rosters": 0.3378,
+    "with_injury_report": 0.3056,
+    "home_missing": "Jusuf Nurkić (questionable) −0.8; Lauri Markkanen (questionable) −0.6; Darryn Peterson −0.5",
+    "away_missing": "Tyrese Haliburton −0.7"
+   }
   },
   {
    "game_id": "0022600441",
    "home": "BKN",
    "away": "NOP",
    "tipoff_et": "2026-12-26T18:00:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-26T21:44:09Z",
+   "pick": "BKN",
+   "spread": {
+    "model": "BKN −4",
+    "market_at_pick": "BKN −1.5"
+   },
+   "p_home": {
+    "model": 0.6461,
+    "elo": 0.5857,
+    "market_at_pick": 0.5407
+   },
+   "why": {
+    "results_and_home_court": 0.5685,
+    "full_rosters": 0.6464,
+    "with_injury_report": 0.6461,
+    "home_missing": "",
+    "away_missing": ""
+   }
   },
   {
    "game_id": "0022600442",
    "home": "ORL",
    "away": "TOR",
    "tipoff_et": "2026-12-26T19:00:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-26T21:44:09Z",
+   "pick": "ORL",
+   "spread": {
+    "model": "ORL −3.5",
+    "market_at_pick": "ORL −3.5"
+   },
+   "p_home": {
+    "model": 0.6311,
+    "elo": 0.5818,
+    "market_at_pick": 0.6032
+   },
+   "why": {
+    "results_and_home_court": 0.5669,
+    "full_rosters": 0.651,
+    "with_injury_report": 0.6311,
+    "home_missing": "Goga Bitadze −1.1; Franz Wagner −1.1",
+    "away_missing": "Scottie Barnes −1.0; Jakob Poeltl (questionable) −0.5"
+   }
   },
   {
    "game_id": "0022600443",
