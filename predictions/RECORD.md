@@ -1,13 +1,13 @@
 # Paper-trading record
 
-Updated 2026-12-25 22:21 ET. Each game is predicted in the 3 hours before tip-off, with the latest injury report, and committed to this repository before it starts; the commit history is the timestamp.
+Updated 2026-12-26 05:28 ET. Each game is predicted in the 3 hours before tip-off, with the latest injury report, and committed to this repository before it starts; the commit history is the timestamp.
 
 ## So far
 
 | model | games | accuracy | log loss | Brier |
 |---|---|---|---|---|
-| Model (Elo + lineups) | 95 | 64.2% | 0.6880 | 0.2453 |
-| Elo only | 95 | 61.1% | 0.6734 | 0.2388 |
+| Model (Elo + lineups) | 97 | 64.9% | 0.6859 | 0.2443 |
+| Elo only | 97 | 60.8% | 0.6736 | 0.2389 |
 
 ## Against the betting market
 
@@ -15,24 +15,22 @@ DraftKings moneylines via ESPN, margin removed, recorded by the same job before 
 
 |  | games | accuracy | log loss |
 |---|---|---|---|
-| Model | 73 | 68.5% | 0.6512 |
-| Elo only | 73 | 63.0% | 0.6437 |
-| Market when the pick was locked | 73 | 61.6% | 0.6308 |
-| Market at close | 25 | 68.0% | 0.5905 |
-| Model, same games as the close | 25 | 72.0% | 0.6193 |
+| Model | 75 | 69.3% | 0.6494 |
+| Elo only | 75 | 62.7% | 0.6448 |
+| Market when the pick was locked | 75 | 61.3% | 0.6338 |
+| Market at close | 26 | 69.2% | 0.5885 |
+| Model, same games as the close | 26 | 73.1% | 0.6146 |
 
 Paper bets: 1 unit wherever the model's chance beats the market's by 5% or more, at the line when the pick was locked. The backtest found no edge, so expect a slow loss.
 
 | bets | won-lost | units | return | beat the closing line |
 |---|---|---|---|---|
-| 39 | 20-19 | -5.93 | -15.2% | 0 of 15 |
+| 40 | 21-19 | -4.44 | -11.1% | 0 of 15 |
 
 ## Latest results
 
 | date | home | away | pick | confidence | score | correct |
 |---|---|---|---|---|---|---|
-| 2026-12-22 | OKC | DET | DET | 55% | 117-127 | yes |
-| 2026-12-23 | ATL | DET | DET | 55% | 129-102 | no |
 | 2026-12-23 | ORL | CHA | ORL | 65% | 114-129 | no |
 | 2026-12-23 | WAS | CLE | CLE | 80% | 112-125 | yes |
 | 2026-12-23 | BOS | POR | BOS | 84% | 107-104 | yes |
@@ -46,10 +44,5 @@ Paper bets: 1 unit wherever the model's chance beats the market's by 5% or more,
 | 2026-12-23 | PHX | IND | PHX | 63% | 82-111 | no |
 | 2026-12-25 | BOS | MIA | BOS | 74% | 131-85 | yes |
 | 2026-12-25 | LAL | PHI | LAL | 68% | 104-126 | no |
-
-## Upcoming
-
-| date | home | away | pick | confidence |
-|---|---|---|---|---|
-| 2026-12-25 | MIN | OKC | OKC | 51% |
-| 2026-12-25 | GSW | DEN | DEN | 61% |
+| 2026-12-25 | MIN | OKC | OKC | 51% | 107-114 | yes |
+| 2026-12-25 | GSW | DEN | DEN | 61% | 108-116 | yes |

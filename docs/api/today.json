@@ -1,112 +1,61 @@
 {
- "updated_et": "2026-12-25T22:21",
+ "updated_et": "2026-12-26T05:28",
  "games": [
   {
-   "game_id": "0022600010",
-   "home": "NYK",
-   "away": "SAS",
-   "tipoff_et": "2026-12-25T12:00:00",
+   "game_id": "0022600438",
+   "home": "WAS",
+   "away": "POR",
+   "tipoff_et": "2026-12-26T13:00:00",
    "status": "predicted in the 3 hours before tip-off"
   },
   {
-   "game_id": "0022600011",
-   "home": "BOS",
-   "away": "MIA",
-   "tipoff_et": "2026-12-25T14:30:00",
-   "status": "predicted",
-   "predicted_at": "2026-12-25T19:18:36Z",
-   "pick": "BOS",
-   "spread": {
-    "model": "BOS −7.5",
-    "market_at_pick": "BOS −6.5"
-   },
-   "p_home": {
-    "model": 0.7446,
-    "elo": 0.715,
-    "market_at_pick": 0.6698
-   },
-   "why": {
-    "results_and_home_court": 0.6239,
-    "full_rosters": 0.7445,
-    "with_injury_report": 0.7446,
-    "home_missing": "",
-    "away_missing": ""
-   }
+   "game_id": "0022600439",
+   "home": "ATL",
+   "away": "CHA",
+   "tipoff_et": "2026-12-26T15:30:00",
+   "status": "predicted in the 3 hours before tip-off"
   },
   {
-   "game_id": "0022600012",
-   "home": "LAL",
-   "away": "PHI",
-   "tipoff_et": "2026-12-25T17:00:00",
-   "status": "predicted",
-   "predicted_at": "2026-12-25T19:18:36Z",
-   "pick": "LAL",
-   "spread": {
-    "model": "LAL −5.5",
-    "market_at_pick": "LAL −1.5"
-   },
-   "p_home": {
-    "model": 0.6846,
-    "elo": 0.6945,
-    "market_at_pick": 0.5176
-   },
-   "why": {
-    "results_and_home_court": 0.6146,
-    "full_rosters": 0.7049,
-    "with_injury_report": 0.6846,
-    "home_missing": "Luka Dončić −2.3",
-    "away_missing": "Joel Embiid −1.5"
-   }
+   "game_id": "0022600440",
+   "home": "UTA",
+   "away": "IND",
+   "tipoff_et": "2026-12-26T17:00:00",
+   "status": "predicted in the 3 hours before tip-off"
   },
   {
-   "game_id": "0022600013",
-   "home": "MIN",
-   "away": "OKC",
-   "tipoff_et": "2026-12-25T20:00:00",
-   "status": "predicted",
-   "predicted_at": "2026-12-25T23:30:08Z",
-   "pick": "OKC",
-   "spread": {
-    "model": "OKC −0.5",
-    "market_at_pick": "MIN −4.5"
-   },
-   "p_home": {
-    "model": 0.4889,
-    "elo": 0.5721,
-    "market_at_pick": 0.6145
-   },
-   "why": {
-    "results_and_home_court": 0.5633,
-    "full_rosters": 0.5382,
-    "with_injury_report": 0.4889,
-    "home_missing": "Jonathan Kuminga −1.2; Bones Hyland −0.7; Joan Beringer −0.6",
-    "away_missing": "Ajay Mitchell −1.2"
-   }
+   "game_id": "0022600441",
+   "home": "BKN",
+   "away": "NOP",
+   "tipoff_et": "2026-12-26T18:00:00",
+   "status": "predicted in the 3 hours before tip-off"
   },
   {
-   "game_id": "0022600014",
-   "home": "GSW",
-   "away": "DEN",
-   "tipoff_et": "2026-12-25T22:30:00",
-   "status": "predicted",
-   "predicted_at": "2026-12-26T03:22:20Z",
-   "pick": "DEN",
-   "spread": {
-    "model": "DEN −3",
-    "market_at_pick": "DEN −3.5"
-   },
-   "p_home": {
-    "model": 0.3914,
-    "elo": 0.4077,
-    "market_at_pick": 0.4153
-   },
-   "why": {
-    "results_and_home_court": 0.4973,
-    "full_rosters": 0.3834,
-    "with_injury_report": 0.3914,
-    "home_missing": "De'Anthony Melton −0.4",
-    "away_missing": "DeMar DeRozan −0.4"
-   }
+   "game_id": "0022600442",
+   "home": "ORL",
+   "away": "TOR",
+   "tipoff_et": "2026-12-26T19:00:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600443",
+   "home": "CHI",
+   "away": "DET",
+   "tipoff_et": "2026-12-26T20:00:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600444",
+   "home": "DAL",
+   "away": "PHX",
+   "tipoff_et": "2026-12-26T20:00:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600445",
+   "home": "LAC",
+   "away": "MEM",
+   "tipoff_et": "2026-12-26T22:30:00",
+   "status": "predicted in the 3 hours before tip-off"
   }
  ]
 }
