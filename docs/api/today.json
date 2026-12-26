@@ -1,5 +1,5 @@
 {
- "updated_et": "2026-12-26T05:28",
+ "updated_et": "2026-12-26T13:01",
  "games": [
   {
    "game_id": "0022600438",
@@ -13,7 +13,25 @@
    "home": "ATL",
    "away": "CHA",
    "tipoff_et": "2026-12-26T15:30:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-26T18:02:46Z",
+   "pick": "ATL",
+   "spread": {
+    "model": "ATL −6",
+    "market_at_pick": "ATL −5.5"
+   },
+   "p_home": {
+    "model": 0.7081,
+    "elo": 0.6373,
+    "market_at_pick": 0.6456
+   },
+   "why": {
+    "results_and_home_court": 0.5897,
+    "full_rosters": 0.6368,
+    "with_injury_report": 0.7081,
+    "home_missing": "Aaron Wiggins −0.7; Jalen Johnson −0.6",
+    "away_missing": "Moussa Diabaté −1.9; Coby White −1.1; Grayson Allen (questionable) −0.4"
+   }
   },
   {
    "game_id": "0022600440",
