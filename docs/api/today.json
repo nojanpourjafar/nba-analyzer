@@ -1,12 +1,30 @@
 {
- "updated_et": "2026-12-27T02:07",
+ "updated_et": "2026-12-27T13:28",
  "games": [
   {
    "game_id": "0022600446",
    "home": "HOU",
    "away": "OKC",
    "tipoff_et": "2026-12-27T15:30:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-27T18:28:55Z",
+   "pick": "HOU",
+   "spread": {
+    "model": "HOU −14.5",
+    "market_at_pick": "HOU −17.5"
+   },
+   "p_home": {
+    "model": 0.9015,
+    "elo": 0.6364,
+    "market_at_pick": 0.8932
+   },
+   "why": {
+    "results_and_home_court": 0.5891,
+    "full_rosters": 0.6847,
+    "with_injury_report": 0.9015,
+    "home_missing": "",
+    "away_missing": "Shai Gilgeous-Alexander −3.9; Isaiah Hartenstein −2.1; Alex Caruso −1.6; Ajay Mitchell −1.0"
+   }
   },
   {
    "game_id": "0022600447",
