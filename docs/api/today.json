@@ -1,5 +1,5 @@
 {
- "updated_et": "2026-12-26T16:43",
+ "updated_et": "2026-12-26T20:03",
  "games": [
   {
    "game_id": "0022600438",
@@ -127,7 +127,25 @@
    "home": "LAC",
    "away": "MEM",
    "tipoff_et": "2026-12-26T22:30:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-27T01:04:48Z",
+   "pick": "MEM",
+   "spread": {
+    "model": "MEM −6.5",
+    "market_at_pick": "MEM −9.5"
+   },
+   "p_home": {
+    "model": 0.2759,
+    "elo": 0.38,
+    "market_at_pick": 0.2338
+   },
+   "why": {
+    "results_and_home_court": 0.4855,
+    "full_rosters": 0.3123,
+    "with_injury_report": 0.2759,
+    "home_missing": "Darius Garland −0.9; Isaiah Jackson −0.4",
+    "away_missing": "Ty Jerome −0.3"
+   }
   }
  ]
 }
