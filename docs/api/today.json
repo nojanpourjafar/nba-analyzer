@@ -1,26 +1,80 @@
 {
- "updated_et": "2026-12-28T05:21",
+ "updated_et": "2026-12-28T18:20",
  "games": [
   {
    "game_id": "0022600458",
    "home": "TOR",
    "away": "NOP",
    "tipoff_et": "2026-12-28T19:30:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-28T23:21:30Z",
+   "pick": "TOR",
+   "spread": {
+    "model": "TOR −4.5",
+    "market_at_pick": "TOR −4.5"
+   },
+   "p_home": {
+    "model": 0.6538,
+    "elo": 0.6879,
+    "market_at_pick": 0.616
+   },
+   "why": {
+    "results_and_home_court": 0.6118,
+    "full_rosters": 0.6933,
+    "with_injury_report": 0.6538,
+    "home_missing": "Scottie Barnes −1.1",
+    "away_missing": ""
+   }
   },
   {
    "game_id": "0022600459",
    "home": "BOS",
    "away": "CLE",
    "tipoff_et": "2026-12-28T20:00:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-28T23:21:30Z",
+   "pick": "BOS",
+   "spread": {
+    "model": "BOS −9",
+    "market_at_pick": "BOS −9.5"
+   },
+   "p_home": {
+    "model": 0.7864,
+    "elo": 0.8071,
+    "market_at_pick": 0.7707
+   },
+   "why": {
+    "results_and_home_court": 0.6709,
+    "full_rosters": 0.7793,
+    "with_injury_report": 0.7864,
+    "home_missing": "",
+    "away_missing": ""
+   }
   },
   {
    "game_id": "0022600460",
    "home": "PHX",
    "away": "GSW",
    "tipoff_et": "2026-12-28T21:00:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-28T23:21:30Z",
+   "pick": "PHX",
+   "spread": {
+    "model": "PHX −9",
+    "market_at_pick": "PHX −9.5"
+   },
+   "p_home": {
+    "model": 0.7838,
+    "elo": 0.6656,
+    "market_at_pick": 0.7573
+   },
+   "why": {
+    "results_and_home_court": 0.602,
+    "full_rosters": 0.6625,
+    "with_injury_report": 0.7838,
+    "home_missing": "Dillon Brooks −0.6",
+    "away_missing": "Stephen Curry −2.9; Al Horford −0.8; Draymond Green −0.4"
+   }
   },
   {
    "game_id": "0022600461",
