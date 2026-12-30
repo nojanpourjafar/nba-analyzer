@@ -1,5 +1,5 @@
 {
- "updated_et": "2026-12-29T15:45",
+ "updated_et": "2026-12-29T20:43",
  "games": [
   {
    "game_id": "0022600462",
@@ -48,21 +48,75 @@
    "home": "POR",
    "away": "BKN",
    "tipoff_et": "2026-12-29T22:00:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-30T01:44:22Z",
+   "pick": "POR",
+   "spread": {
+    "model": "POR −5",
+    "market_at_pick": "POR −9.5"
+   },
+   "p_home": {
+    "model": 0.6699,
+    "elo": 0.6811,
+    "market_at_pick": 0.7518
+   },
+   "why": {
+    "results_and_home_court": 0.609,
+    "full_rosters": 0.6604,
+    "with_injury_report": 0.6699,
+    "home_missing": "",
+    "away_missing": ""
+   }
   },
   {
    "game_id": "0022600469",
    "home": "SAC",
    "away": "PHI",
    "tipoff_et": "2026-12-29T22:00:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-30T01:44:22Z",
+   "pick": "PHI",
+   "spread": {
+    "model": "PHI −6.5",
+    "market_at_pick": "PHI −8.5"
+   },
+   "p_home": {
+    "model": 0.2783,
+    "elo": 0.2628,
+    "market_at_pick": 0.2489
+   },
+   "why": {
+    "results_and_home_court": 0.4308,
+    "full_rosters": 0.2353,
+    "with_injury_report": 0.2783,
+    "home_missing": "Keegan Murray −0.4",
+    "away_missing": "LeBron James (questionable) −0.8; Joel Embiid (questionable) −0.8"
+   }
   },
   {
    "game_id": "0022600470",
    "home": "LAL",
    "away": "HOU",
    "tipoff_et": "2026-12-29T22:30:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-30T01:44:22Z",
+   "pick": "HOU",
+   "spread": {
+    "model": "HOU −4",
+    "market_at_pick": "HOU −3.5"
+   },
+   "p_home": {
+    "model": 0.3661,
+    "elo": 0.4937,
+    "market_at_pick": 0.4176
+   },
+   "why": {
+    "results_and_home_court": 0.5317,
+    "full_rosters": 0.3732,
+    "with_injury_report": 0.3661,
+    "home_missing": "Luka Dončić (questionable) −0.8",
+    "away_missing": "Tari Eason (questionable) −0.6"
+   }
   }
  ]
 }
