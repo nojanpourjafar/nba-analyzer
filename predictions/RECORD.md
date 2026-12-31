@@ -1,13 +1,13 @@
 # Paper-trading record
 
-Updated 2026-12-30 20:10 ET. Each game is predicted in the 3 hours before tip-off, with the latest injury report, and committed to this repository before it starts; the commit history is the timestamp.
+Updated 2026-12-31 03:05 ET. Each game is predicted in the 3 hours before tip-off, with the latest injury report, and committed to this repository before it starts; the commit history is the timestamp.
 
 ## So far
 
 | model | games | accuracy | log loss | Brier |
 |---|---|---|---|---|
-| Model (Elo + lineups) | 118 | 66.1% | 0.6717 | 0.2364 |
-| Elo only | 118 | 62.7% | 0.6478 | 0.2273 |
+| Model (Elo + lineups) | 121 | 66.1% | 0.6681 | 0.2348 |
+| Elo only | 121 | 62.8% | 0.6471 | 0.2270 |
 
 ## Against the betting market
 
@@ -15,25 +15,22 @@ DraftKings moneylines via ESPN, margin removed, recorded by the same job before 
 
 |  | games | accuracy | log loss |
 |---|---|---|---|
-| Model | 96 | 69.8% | 0.6399 |
-| Elo only | 96 | 64.6% | 0.6194 |
-| Market when the pick was locked | 96 | 64.6% | 0.6268 |
-| Market at close | 32 | 71.9% | 0.5854 |
-| Model, same games as the close | 32 | 71.9% | 0.6047 |
+| Model | 99 | 69.7% | 0.6365 |
+| Elo only | 99 | 64.6% | 0.6194 |
+| Market when the pick was locked | 99 | 64.6% | 0.6271 |
+| Market at close | 34 | 73.5% | 0.5785 |
+| Model, same games as the close | 34 | 73.5% | 0.5873 |
 
 Paper bets: 1 unit wherever the model's chance beats the market's by 5% or more, at the line when the pick was locked. The backtest found no edge, so expect a slow loss.
 
 | bets | won-lost | units | return | beat the closing line |
 |---|---|---|---|---|
-| 48 | 25-23 | -5.83 | -12.1% | 0 of 18 |
+| 50 | 27-23 | -4.76 | -9.5% | 0 of 20 |
 
 ## Latest results
 
 | date | home | away | pick | confidence | score | correct |
 |---|---|---|---|---|---|---|
-| 2026-12-27 | CLE | WAS | CLE | 84% | 123-104 | yes |
-| 2026-12-27 | MIA | CHA | MIA | 78% | 123-129 | no |
-| 2026-12-27 | NYK | BKN | NYK | 73% | 115-106 | yes |
 | 2026-12-27 | ORL | MIL | ORL | 75% | 113-92 | yes |
 | 2026-12-27 | SAC | UTA | SAC | 51% | 117-122 | no |
 | 2026-12-27 | DET | POR | DET | 65% | 104-97 | yes |
@@ -46,11 +43,6 @@ Paper bets: 1 unit wherever the model's chance beats the market's by 5% or more,
 | 2026-12-29 | POR | BKN | POR | 67% | 132-118 | yes |
 | 2026-12-29 | SAC | PHI | PHI | 72% | 85-128 | yes |
 | 2026-12-29 | LAL | HOU | HOU | 63% | 131-113 | no |
-
-## Upcoming
-
-| date | home | away | pick | confidence |
-|---|---|---|---|---|
-| 2026-12-30 | PHX | PHI | PHX | 70% |
-| 2026-12-30 | UTA | NYK | NYK | 77% |
-| 2026-12-30 | GSW | HOU | HOU | 62% |
+| 2026-12-30 | PHX | PHI | PHX | 70% | 123-117 | yes |
+| 2026-12-30 | UTA | NYK | NYK | 77% | 111-115 | yes |
+| 2026-12-30 | GSW | HOU | HOU | 62% | 106-105 | no |
