@@ -1,5 +1,5 @@
 {
- "updated_et": "2026-12-31T03:05",
+ "updated_et": "2026-12-31T15:30",
  "games": [
   {
    "game_id": "0022600477",
@@ -34,14 +34,50 @@
    "home": "MIN",
    "away": "DEN",
    "tipoff_et": "2026-12-31T16:00:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-31T20:31:22Z",
+   "pick": "DEN",
+   "spread": {
+    "model": "DEN −0.5",
+    "market_at_pick": "DEN −1.5"
+   },
+   "p_home": {
+    "model": 0.4826,
+    "elo": 0.5697,
+    "market_at_pick": 0.4675
+   },
+   "why": {
+    "results_and_home_court": 0.5625,
+    "full_rosters": 0.525,
+    "with_injury_report": 0.4826,
+    "home_missing": "Jonathan Kuminga −1.0; Bones Hyland −0.5",
+    "away_missing": "Derrick Jones Jr. −0.6"
+   }
   },
   {
    "game_id": "0022600482",
    "home": "SAC",
    "away": "BKN",
    "tipoff_et": "2026-12-31T18:00:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-31T20:31:22Z",
+   "pick": "BKN",
+   "spread": {
+    "model": "BKN −5",
+    "market_at_pick": "BKN −5.5"
+   },
+   "p_home": {
+    "model": 0.3243,
+    "elo": 0.4078,
+    "market_at_pick": 0.3635
+   },
+   "why": {
+    "results_and_home_court": 0.4965,
+    "full_rosters": 0.3427,
+    "with_injury_report": 0.3243,
+    "home_missing": "De'Andre Hunter −0.3",
+    "away_missing": ""
+   }
   },
   {
    "game_id": "0022600483",

@@ -1,6 +1,6 @@
 # Paper-trading record
 
-Updated 2026-12-31 03:05 ET. Each game is predicted in the 3 hours before tip-off, with the latest injury report, and committed to this repository before it starts; the commit history is the timestamp.
+Updated 2026-12-31 15:30 ET. Each game is predicted in the 3 hours before tip-off, with the latest injury report, and committed to this repository before it starts; the commit history is the timestamp.
 
 ## So far
 
@@ -46,3 +46,10 @@ Paper bets: 1 unit wherever the model's chance beats the market's by 5% or more,
 | 2026-12-30 | PHX | PHI | PHX | 70% | 123-117 | yes |
 | 2026-12-30 | UTA | NYK | NYK | 77% | 111-115 | yes |
 | 2026-12-30 | GSW | HOU | HOU | 62% | 106-105 | no |
+
+## Upcoming
+
+| date | home | away | pick | confidence |
+|---|---|---|---|---|
+| 2026-12-31 | MIN | DEN | DEN | 52% |
+| 2026-12-31 | SAC | BKN | BKN | 68% |
