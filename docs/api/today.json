@@ -1,5 +1,5 @@
 {
- "updated_et": "2026-12-30T03:44",
+ "updated_et": "2026-12-30T20:10",
  "games": [
   {
    "game_id": "0022600471",
@@ -27,21 +27,75 @@
    "home": "PHX",
    "away": "PHI",
    "tipoff_et": "2026-12-30T21:00:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-31T01:11:37Z",
+   "pick": "PHX",
+   "spread": {
+    "model": "PHX −6",
+    "market_at_pick": "PHX −3.5"
+   },
+   "p_home": {
+    "model": 0.7039,
+    "elo": 0.5901,
+    "market_at_pick": 0.6002
+   },
+   "why": {
+    "results_and_home_court": 0.5708,
+    "full_rosters": 0.591,
+    "with_injury_report": 0.7039,
+    "home_missing": "Dillon Brooks −0.4",
+    "away_missing": "LeBron James −1.8; Joel Embiid −1.7"
+   }
   },
   {
    "game_id": "0022600475",
    "home": "UTA",
    "away": "NYK",
    "tipoff_et": "2026-12-30T21:00:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-31T01:11:37Z",
+   "pick": "NYK",
+   "spread": {
+    "model": "NYK −8",
+    "market_at_pick": "NYK −5.5"
+   },
+   "p_home": {
+    "model": 0.2346,
+    "elo": 0.3364,
+    "market_at_pick": 0.3466
+   },
+   "why": {
+    "results_and_home_court": 0.4654,
+    "full_rosters": 0.2829,
+    "with_injury_report": 0.2346,
+    "home_missing": "Jusuf Nurkić −1.2; Jaxson Hayes −0.4",
+    "away_missing": ""
+   }
   },
   {
    "game_id": "0022600476",
    "home": "GSW",
    "away": "HOU",
    "tipoff_et": "2026-12-30T22:00:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2026-12-31T01:11:37Z",
+   "pick": "HOU",
+   "spread": {
+    "model": "HOU −3.5",
+    "market_at_pick": "HOU −4.5"
+   },
+   "p_home": {
+    "model": 0.3836,
+    "elo": 0.4006,
+    "market_at_pick": 0.3766
+   },
+   "why": {
+    "results_and_home_court": 0.4934,
+    "full_rosters": 0.2892,
+    "with_injury_report": 0.3836,
+    "home_missing": "Stephen Curry −2.6; Gary Payton II −0.5; Draymond Green −0.4",
+    "away_missing": "Kevin Durant −2.5; Fred VanVleet −2.0; Alperen Sengun (questionable) −1.0; Tari Eason (questionable) −0.5"
+   }
   }
  ]
 }
