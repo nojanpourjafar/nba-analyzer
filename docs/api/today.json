@@ -1,5 +1,5 @@
 {
- "updated_et": "2026-12-31T15:30",
+ "updated_et": "2026-12-31T20:39",
  "games": [
   {
    "game_id": "0022600477",
@@ -98,7 +98,25 @@
    "home": "PHX",
    "away": "NYK",
    "tipoff_et": "2026-12-31T21:00:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2027-01-01T01:40:22Z",
+   "pick": "PHX",
+   "spread": {
+    "model": "PHX −2.5",
+    "market_at_pick": "NYK −1.5"
+   },
+   "p_home": {
+    "model": 0.5896,
+    "elo": 0.5135,
+    "market_at_pick": 0.478
+   },
+   "why": {
+    "results_and_home_court": 0.5397,
+    "full_rosters": 0.5102,
+    "with_injury_report": 0.5896,
+    "home_missing": "Dillon Brooks −0.4; Dejounte Murray (questionable) −0.3",
+    "away_missing": "OG Anunoby −1.4; Landry Shamet −1.0"
+   }
   }
  ]
 }
