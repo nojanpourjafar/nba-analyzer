@@ -1,12 +1,30 @@
 {
- "updated_et": "2027-01-01T03:57",
+ "updated_et": "2027-01-01T15:49",
  "games": [
   {
    "game_id": "0022600486",
    "home": "WAS",
    "away": "SAS",
    "tipoff_et": "2027-01-01T17:00:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2027-01-01T20:50:55Z",
+   "pick": "SAS",
+   "spread": {
+    "model": "SAS −10.5",
+    "market_at_pick": "SAS −11.5"
+   },
+   "p_home": {
+    "model": 0.1694,
+    "elo": 0.1759,
+    "market_at_pick": 0.1884
+   },
+   "why": {
+    "results_and_home_court": 0.3797,
+    "full_rosters": 0.1387,
+    "with_injury_report": 0.1694,
+    "home_missing": "Alex Sarr (questionable) −0.7; Kyshawn George −0.6",
+    "away_missing": "Stephon Castle −1.5; Julian Champagnie −1.0"
+   }
   },
   {
    "game_id": "0022600487",
