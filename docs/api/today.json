@@ -1,122 +1,47 @@
 {
- "updated_et": "2026-12-31T20:39",
+ "updated_et": "2027-01-01T03:57",
  "games": [
   {
-   "game_id": "0022600477",
-   "home": "CHA",
+   "game_id": "0022600486",
+   "home": "WAS",
    "away": "SAS",
-   "tipoff_et": "2026-12-31T13:00:00",
+   "tipoff_et": "2027-01-01T17:00:00",
    "status": "predicted in the 3 hours before tip-off"
   },
   {
-   "game_id": "0022600478",
-   "home": "ATL",
-   "away": "MIL",
-   "tipoff_et": "2026-12-31T15:00:00",
-   "status": "predicted in the 3 hours before tip-off"
-  },
-  {
-   "game_id": "0022600479",
-   "home": "CLE",
-   "away": "LAC",
-   "tipoff_et": "2026-12-31T15:00:00",
-   "status": "predicted in the 3 hours before tip-off"
-  },
-  {
-   "game_id": "0022600480",
-   "home": "IND",
+   "game_id": "0022600487",
+   "home": "DET",
    "away": "ORL",
-   "tipoff_et": "2026-12-31T15:00:00",
+   "tipoff_et": "2027-01-01T19:30:00",
    "status": "predicted in the 3 hours before tip-off"
   },
   {
-   "game_id": "0022600481",
-   "home": "MIN",
-   "away": "DEN",
-   "tipoff_et": "2026-12-31T16:00:00",
-   "status": "predicted",
-   "predicted_at": "2026-12-31T20:31:22Z",
-   "pick": "DEN",
-   "spread": {
-    "model": "DEN −0.5",
-    "market_at_pick": "DEN −1.5"
-   },
-   "p_home": {
-    "model": 0.4826,
-    "elo": 0.5697,
-    "market_at_pick": 0.4675
-   },
-   "why": {
-    "results_and_home_court": 0.5625,
-    "full_rosters": 0.525,
-    "with_injury_report": 0.4826,
-    "home_missing": "Jonathan Kuminga −1.0; Bones Hyland −0.5",
-    "away_missing": "Derrick Jones Jr. −0.6"
-   }
-  },
-  {
-   "game_id": "0022600482",
-   "home": "SAC",
-   "away": "BKN",
-   "tipoff_et": "2026-12-31T18:00:00",
-   "status": "predicted",
-   "predicted_at": "2026-12-31T20:31:22Z",
-   "pick": "BKN",
-   "spread": {
-    "model": "BKN −5",
-    "market_at_pick": "BKN −5.5"
-   },
-   "p_home": {
-    "model": 0.3243,
-    "elo": 0.4078,
-    "market_at_pick": 0.3635
-   },
-   "why": {
-    "results_and_home_court": 0.4965,
-    "full_rosters": 0.3427,
-    "with_injury_report": 0.3243,
-    "home_missing": "De'Andre Hunter −0.3",
-    "away_missing": ""
-   }
-  },
-  {
-   "game_id": "0022600483",
-   "home": "NOP",
-   "away": "LAL",
-   "tipoff_et": "2026-12-31T20:00:00",
+   "game_id": "0022600488",
+   "home": "TOR",
+   "away": "LAC",
+   "tipoff_et": "2027-01-01T19:30:00",
    "status": "predicted in the 3 hours before tip-off"
   },
   {
-   "game_id": "0022600484",
-   "home": "OKC",
-   "away": "MIA",
-   "tipoff_et": "2026-12-31T20:00:00",
+   "game_id": "0022600489",
+   "home": "MIL",
+   "away": "PHI",
+   "tipoff_et": "2027-01-01T20:00:00",
    "status": "predicted in the 3 hours before tip-off"
   },
   {
-   "game_id": "0022600485",
-   "home": "PHX",
-   "away": "NYK",
-   "tipoff_et": "2026-12-31T21:00:00",
-   "status": "predicted",
-   "predicted_at": "2027-01-01T01:40:22Z",
-   "pick": "PHX",
-   "spread": {
-    "model": "PHX −2.5",
-    "market_at_pick": "NYK −1.5"
-   },
-   "p_home": {
-    "model": 0.5896,
-    "elo": 0.5135,
-    "market_at_pick": 0.478
-   },
-   "why": {
-    "results_and_home_court": 0.5397,
-    "full_rosters": 0.5102,
-    "with_injury_report": 0.5896,
-    "home_missing": "Dillon Brooks −0.4; Dejounte Murray (questionable) −0.3",
-    "away_missing": "OG Anunoby −1.4; Landry Shamet −1.0"
-   }
+   "game_id": "0022600490",
+   "home": "HOU",
+   "away": "DAL",
+   "tipoff_et": "2027-01-01T20:30:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600491",
+   "home": "UTA",
+   "away": "BOS",
+   "tipoff_et": "2027-01-01T21:30:00",
+   "status": "predicted in the 3 hours before tip-off"
   }
  ]
 }
