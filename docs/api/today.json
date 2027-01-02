@@ -1,83 +1,75 @@
 {
- "updated_et": "2027-01-01T20:47",
+ "updated_et": "2027-01-02T03:37",
  "games": [
   {
-   "game_id": "0022600486",
-   "home": "WAS",
-   "away": "SAS",
-   "tipoff_et": "2027-01-01T17:00:00",
-   "status": "predicted",
-   "predicted_at": "2027-01-01T20:50:55Z",
-   "pick": "SAS",
-   "spread": {
-    "model": "SAS −10.5",
-    "market_at_pick": "SAS −11.5"
-   },
-   "p_home": {
-    "model": 0.1694,
-    "elo": 0.1759,
-    "market_at_pick": 0.1884
-   },
-   "why": {
-    "results_and_home_court": 0.3797,
-    "full_rosters": 0.1387,
-    "with_injury_report": 0.1694,
-    "home_missing": "Alex Sarr (questionable) −0.7; Kyshawn George −0.6",
-    "away_missing": "Stephon Castle −1.5; Julian Champagnie −1.0"
-   }
-  },
-  {
-   "game_id": "0022600487",
-   "home": "DET",
-   "away": "ORL",
-   "tipoff_et": "2027-01-01T19:30:00",
+   "game_id": "0022600492",
+   "home": "CHA",
+   "away": "CLE",
+   "tipoff_et": "2027-01-02T13:00:00",
    "status": "predicted in the 3 hours before tip-off"
   },
   {
-   "game_id": "0022600488",
-   "home": "TOR",
-   "away": "LAC",
-   "tipoff_et": "2027-01-01T19:30:00",
+   "game_id": "0022600493",
+   "home": "DEN",
+   "away": "NYK",
+   "tipoff_et": "2027-01-02T17:00:00",
    "status": "predicted in the 3 hours before tip-off"
   },
   {
-   "game_id": "0022600489",
-   "home": "MIL",
-   "away": "PHI",
-   "tipoff_et": "2027-01-01T20:00:00",
+   "game_id": "0022600494",
+   "home": "IND",
+   "away": "MIN",
+   "tipoff_et": "2027-01-02T19:00:00",
    "status": "predicted in the 3 hours before tip-off"
   },
   {
-   "game_id": "0022600490",
-   "home": "HOU",
+   "game_id": "0022600495",
+   "home": "NOP",
+   "away": "MIA",
+   "tipoff_et": "2027-01-02T19:00:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600496",
+   "home": "ATL",
    "away": "DAL",
-   "tipoff_et": "2027-01-01T20:30:00",
+   "tipoff_et": "2027-01-02T19:30:00",
    "status": "predicted in the 3 hours before tip-off"
   },
   {
-   "game_id": "0022600491",
-   "home": "UTA",
+   "game_id": "0022600497",
+   "home": "CHI",
+   "away": "LAL",
+   "tipoff_et": "2027-01-02T20:00:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600498",
+   "home": "OKC",
+   "away": "UTA",
+   "tipoff_et": "2027-01-02T20:00:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600499",
+   "home": "GSW",
+   "away": "BKN",
+   "tipoff_et": "2027-01-02T20:30:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600500",
+   "home": "PHX",
+   "away": "SAC",
+   "tipoff_et": "2027-01-02T21:00:00",
+   "status": "predicted in the 3 hours before tip-off"
+  },
+  {
+   "game_id": "0022600501",
+   "home": "POR",
    "away": "BOS",
-   "tipoff_et": "2027-01-01T21:30:00",
-   "status": "predicted",
-   "predicted_at": "2027-01-02T01:48:40Z",
-   "pick": "BOS",
-   "spread": {
-    "model": "BOS −11.5",
-    "market_at_pick": "BOS −8.5"
-   },
-   "p_home": {
-    "model": 0.152,
-    "elo": 0.1697,
-    "market_at_pick": 0.2596
-   },
-   "why": {
-    "results_and_home_court": 0.3756,
-    "full_rosters": 0.1238,
-    "with_injury_report": 0.152,
-    "home_missing": "Jusuf Nurkić −1.1; Ace Bailey −0.4; Jaxson Hayes −0.3",
-    "away_missing": "Jayson Tatum −2.5; Mitchell Robinson −0.9"
-   }
+   "tipoff_et": "2027-01-02T22:00:00",
+   "status": "predicted in the 3 hours before tip-off"
   }
  ]
 }
