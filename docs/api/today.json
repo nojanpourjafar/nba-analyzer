@@ -1,5 +1,5 @@
 {
- "updated_et": "2027-01-01T15:49",
+ "updated_et": "2027-01-01T20:47",
  "games": [
   {
    "game_id": "0022600486",
@@ -59,7 +59,25 @@
    "home": "UTA",
    "away": "BOS",
    "tipoff_et": "2027-01-01T21:30:00",
-   "status": "predicted in the 3 hours before tip-off"
+   "status": "predicted",
+   "predicted_at": "2027-01-02T01:48:40Z",
+   "pick": "BOS",
+   "spread": {
+    "model": "BOS −11.5",
+    "market_at_pick": "BOS −8.5"
+   },
+   "p_home": {
+    "model": 0.152,
+    "elo": 0.1697,
+    "market_at_pick": 0.2596
+   },
+   "why": {
+    "results_and_home_court": 0.3756,
+    "full_rosters": 0.1238,
+    "with_injury_report": 0.152,
+    "home_missing": "Jusuf Nurkić −1.1; Ace Bailey −0.4; Jaxson Hayes −0.3",
+    "away_missing": "Jayson Tatum −2.5; Mitchell Robinson −0.9"
+   }
   }
  ]
 }
